@@ -404,6 +404,22 @@ class Eventora_Event
      */
     public function price_text()
     {
+        if ($this->takes_registrations()) {
+            $prices = array_map('floatval', wp_list_pluck($this->tickets(), 'price'));
+            $paid   = array_filter($prices);
+            if (!$paid) {
+                return __('Free', 'eventora');
+            }
+            $text = Eventora_Attendees::money(min($paid));
+            if (count($paid) < count($prices)) {
+                /* translators: %s: highest price */
+                $text = sprintf(__('Free – %s', 'eventora'), Eventora_Attendees::money(max($paid)));
+            } elseif (count(array_unique($paid)) > 1) {
+                /* translators: %s: lowest price */
+                $text = sprintf(__('From %s', 'eventora'), $text);
+            }
+            return apply_filters('eventora_price_text', $text, min($prices), eventora_setting('currency', 'EUR'), $this);
+        }
         if ('paid' !== $this->meta('ticket_type')) {
             return __('Free', 'eventora');
         }
@@ -430,6 +446,101 @@ class Eventora_Event
         $symbol = $symbols[$currency] ?? $currency;
         $text   = in_array($currency, ['PLN', 'SEK', 'NOK', 'DKK', 'CZK', 'CHF'], true) ? $amount . ' ' . $symbol : $symbol . $amount;
         return apply_filters('eventora_price_text', $text, $price, $currency, $this);
+    }
+
+    /**
+     * Does this event take registrations on the site?
+     *
+     * @return bool
+     */
+    public function takes_registrations()
+    {
+        return eventora_setting('reg_enabled') && '1' === (string) $this->meta('registration') && $this->tickets();
+    }
+
+    /**
+     * Ticket types.
+     *
+     * @return array
+     */
+    public function tickets()
+    {
+        $tickets = get_post_meta($this->id, '_eventora_tickets', true);
+        return is_array($tickets) ? array_values($tickets) : [];
+    }
+
+    /**
+     * One ticket type.
+     *
+     * @param string $id Ticket ID.
+     * @return array|null
+     */
+    public function ticket($id)
+    {
+        foreach ($this->tickets() as $ticket) {
+            if ((string) $ticket['id'] === (string) $id) {
+                return $ticket;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Places left overall (null = no limit).
+     *
+     * @return int|null
+     */
+    public function places_left()
+    {
+        $cap = $this->meta('capacity');
+        if ('' === $cap || null === $cap) {
+            return null;
+        }
+        $counts = Eventora_Attendees::counts($this->id);
+        return max(0, (int) $cap - $counts['taken']);
+    }
+
+    /**
+     * Tickets of one type left (null = no limit).
+     *
+     * @param array $ticket Ticket.
+     * @return int|null
+     */
+    public function ticket_left($ticket)
+    {
+        $left = $this->places_left();
+        if ('' !== (string) $ticket['qty']) {
+            $counts = Eventora_Attendees::counts($this->id);
+            $own    = max(0, (int) $ticket['qty'] - ($counts['by_ticket'][$ticket['id']] ?? 0));
+            $left   = null === $left ? $own : min($left, $own);
+        }
+        return $left;
+    }
+
+    /**
+     * Sold out?
+     *
+     * @return bool
+     */
+    public function sold_out()
+    {
+        foreach ($this->tickets() as $ticket) {
+            $left = $this->ticket_left($ticket);
+            if (null === $left || $left > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * First event of a repeating series (or 0).
+     *
+     * @return int
+     */
+    public function series_parent()
+    {
+        return (int) get_post_meta($this->id, '_eventora_recur_parent', true);
     }
 
     /**

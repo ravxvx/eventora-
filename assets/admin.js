@@ -26,6 +26,63 @@
         show(wrap.querySelector('.eventora-tabs .nav-tab[data-tab="' + initial + '"]') ? initial : 'general');
     }
 
+    function ticketEditors(root) {
+        root.querySelectorAll('.eventora-tickets-editor').forEach(function (ed) {
+            var rows = ed.querySelector('.eventora-ticket-rows');
+            var tpl = ed.querySelector('.eventora-ticket-template');
+            var add = ed.querySelector('.eventora-add-ticket');
+            var n = 1000;
+            if (add && tpl) {
+                add.addEventListener('click', function () {
+                    n++;
+                    var html = tpl.innerHTML.split('__i__').join(String(n));
+                    var holder = document.createElement('div');
+                    holder.innerHTML = html;
+                    var row = holder.firstElementChild;
+                    rows.appendChild(row);
+                    var first = row.querySelector('input[type="text"]');
+                    if (first) { first.focus(); }
+                });
+            }
+            ed.addEventListener('click', function (e) {
+                var btn = e.target.closest('.eventora-remove-ticket');
+                if (!btn) { return; }
+                var row = btn.closest('.eventora-ticket-row');
+                if (rows.querySelectorAll('.eventora-ticket-row').length > 1) {
+                    row.parentNode.removeChild(row);
+                } else {
+                    row.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+                }
+            });
+        });
+    }
+
+    function extraToggles(root, toggle) {
+        var repeat = root.querySelector('[name="event_repeat"]');
+        var reg = root.querySelector('[name="event_registration"]');
+        var ticket = root.querySelector('[name="event_ticket_type"]');
+        function sync() {
+            if (repeat) {
+                var on = repeat.value !== 'none';
+                toggle('event_repeat_interval', on);
+                toggle('event_repeat_until', on);
+                toggle('event_repeat_days', repeat.value === 'weekly');
+            }
+            if (reg) {
+                var r = reg.checked;
+                toggle('event_tickets', r);
+                toggle('event_capacity', r);
+                toggle('event_ticket_type', !r);
+                toggle('event_ticket_url', !r);
+                toggle('event_register_email', !r);
+                toggle('event_price', !r && ticket && ticket.value === 'paid');
+            }
+        }
+        [repeat, reg, ticket].forEach(function (el) { if (el) { el.addEventListener('change', sync); } });
+        sync();
+        ticketEditors(root);
+    }
+
     function eventBox() {
         var box = document.querySelector('.eventora-admin-box');
         if (!box) {
@@ -50,7 +107,7 @@
             }
         }
         [attendance, ticket, allDay].forEach(function (el) { if (el) { el.addEventListener('change', sync); } });
-        sync();
+        sync();    extraToggles(box, toggle);
     }
 
     function fieldEditor() {
@@ -63,7 +120,29 @@
         });
     }
 
+    function attendees() {
+        var all = document.querySelector('.eventora-check-all');
+        if (all) {
+            all.addEventListener('change', function () {
+                document.querySelectorAll('.eventora-attendees input[name="ids[]"]').forEach(function (b) { b.checked = all.checked; });
+            });
+        }
+        var cfg = window.eventoraAdmin || {};
+        document.querySelectorAll('.eventora-confirm-send').forEach(function (b) {
+            b.addEventListener('click', function (e) {
+                if (!window.confirm(cfg.confirmSend)) { e.preventDefault(); }
+            });
+        });
+        var bulk = document.getElementById('eventora-bulk');
+        if (bulk && bulk.form) {
+            bulk.form.addEventListener('submit', function (e) {
+                if (bulk.value === 'delete' && !window.confirm(cfg.confirmBulk)) { e.preventDefault(); }
+            });
+        }
+    }
+
     function ready() {
+        attendees();
         settingsTabs();
         eventBox();
         fieldEditor();

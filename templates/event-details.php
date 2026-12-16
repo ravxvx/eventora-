@@ -123,7 +123,28 @@ $eventora_types   = get_the_terms($eventora_e->id, Eventora_Post_Types::TYPE);
         <?php endforeach; ?>
     </dl>
 
-    <?php if ($eventora_e->registration_open() && ($eventora_ticket || $eventora_email)) : ?>
+    <?php if ($eventora_e->takes_registrations()) : ?>
+        <?php $eventora_left = $eventora_e->places_left(); ?>
+        <p class="eventora-details__actions">
+            <?php if ($eventora_e->registration_open() && !$eventora_e->sold_out()) : ?>
+                <a class="eventora-button eventora-button--primary" href="#eventora-register">
+                    <?php echo 'paid' === $eventora_e->meta('ticket_type') ? esc_html__('Get tickets', 'eventora') : esc_html__('Register', 'eventora'); ?>
+                </a>
+                <?php if (null !== $eventora_left && eventora_setting('reg_show_remaining')) : ?>
+                    <span class="eventora-muted">
+                        <?php
+                        /* translators: %d: number of places */
+                        printf(esc_html(_n('%d place left', '%d places left', $eventora_left, 'eventora')), (int) $eventora_left);
+                        ?>
+                    </span>
+                <?php endif; ?>
+            <?php elseif ($eventora_e->registration_open()) : ?>
+                <span class="eventora-badge eventora-badge--soldout"><?php esc_html_e('Sold out', 'eventora'); ?></span>
+            <?php elseif (!$eventora_e->has_ended() && 'cancelled' !== $eventora_e->status()) : ?>
+                <span class="eventora-muted"><?php esc_html_e('Registration is closed.', 'eventora'); ?></span>
+            <?php endif; ?>
+        </p>
+    <?php elseif ($eventora_e->registration_open() && ($eventora_ticket || $eventora_email)) : ?>
         <p class="eventora-details__actions">
             <?php if ($eventora_ticket) : ?>
                 <a class="eventora-button eventora-button--primary" href="<?php echo esc_url($eventora_ticket); ?>" target="_blank" rel="noopener">

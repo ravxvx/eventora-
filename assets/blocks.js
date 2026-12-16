@@ -65,6 +65,17 @@
             }
         },
         'eventora/submit-event': { title: __('Submit event form', 'eventora'), description: __('Visitors submit events from the front end.', 'eventora'), icon: 'edit' },
+        'eventora/registration': {
+            title: __('Event registration form', 'eventora'),
+            description: __('Ticket and registration form of one event. Leave the ID at 0 on event pages.', 'eventora'),
+            icon: 'tickets-alt',
+            controls: function (props) {
+                return panel(__('Settings', 'eventora'), [
+                    el(c.TextControl, { key: 'i', type: 'number', label: __('Event ID', 'eventora'), value: props.attributes.id, onChange: function (v) { props.setAttributes({ id: parseInt(v, 10) || 0 }); } })
+                ]);
+            }
+        },
+        'eventora/my-tickets': { title: __('My tickets', 'eventora'), description: __('Bookings of the logged-in visitor.', 'eventora'), icon: 'tickets-alt' },
         'eventora/dashboard': { title: __('Event dashboard', 'eventora'), description: __('Users manage their events, organizers and venues.', 'eventora'), icon: 'dashboard' },
         'eventora/organizers': { title: __('Organizer directory', 'eventora'), description: __('All organizers, A to Z.', 'eventora'), icon: 'groups' },
         'eventora/venues': { title: __('Venue directory', 'eventora'), description: __('All venues, A to Z.', 'eventora'), icon: 'location' }

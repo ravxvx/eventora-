@@ -101,6 +101,20 @@ class Eventora_Blocks
                     return Eventora_Shortcodes::submit_event();
                 },
             ],
+            'registration' => [
+                [
+                    'id' => $num(0),
+                ],
+                static function ($a) {
+                    return Eventora_Shortcodes::registration(['id' => (int) $a['id']]);
+                },
+            ],
+            'my-tickets'   => [
+                [],
+                static function () {
+                    return Eventora_Shortcodes::my_tickets();
+                },
+            ],
             'dashboard'    => [
                 [],
                 static function () {

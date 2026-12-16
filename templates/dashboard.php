@@ -16,8 +16,9 @@ $eventora_tabs = [
     'events'     => __('My events', 'eventora'),
     'organizers' => __('My organizers', 'eventora'),
     'venues'     => __('My venues', 'eventora'),
+    'tickets'    => __('My tickets', 'eventora'),
 ];
-$eventora_base = remove_query_arg(['eventora_tab', 'eventora_new', 'eventora_edit', 'eventora_done', 'eventora_what', 'eventora_msg', 'eventora_p']);
+$eventora_base = remove_query_arg(['eventora_tab', 'eventora_new', 'eventora_edit', 'eventora_done', 'eventora_what', 'eventora_msg', 'eventora_p', 'eventora_attendees']);
 ?>
 <div class="eventora eventora-dashboard">
     <nav class="eventora-tabs" aria-label="<?php esc_attr_e('Dashboard', 'eventora'); ?>">

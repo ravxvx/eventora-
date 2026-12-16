@@ -28,6 +28,10 @@ class Eventora_Install
         if (!wp_next_scheduled(self::CRON)) {
             wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', self::CRON);
         }
+        if (!wp_next_scheduled(Eventora_Notifications::CRON)) {
+            wp_schedule_event(time() + 300, 'hourly', Eventora_Notifications::CRON);
+        }
+        Eventora_Attendees::install();
         update_option('eventora_version', EVENTORA_VERSION);
         flush_rewrite_rules();
     }
@@ -40,6 +44,7 @@ class Eventora_Install
     public static function deactivate()
     {
         wp_clear_scheduled_hook(self::CRON);
+        wp_clear_scheduled_hook(Eventora_Notifications::CRON);
         flush_rewrite_rules();
     }
 
@@ -54,6 +59,7 @@ class Eventora_Install
             'page_listings'  => [__('Events', 'eventora'), '<!-- wp:eventora/events {"align":"wide"} /-->'],
             'page_submit'    => [__('Submit an event', 'eventora'), '<!-- wp:eventora/submit-event /-->'],
             'page_dashboard' => [__('Event dashboard', 'eventora'), '<!-- wp:eventora/dashboard {"align":"wide"} /-->'],
+            'page_tickets'   => [__('My tickets', 'eventora'), '<!-- wp:eventora/my-tickets /-->'],
         ];
         $ids = [];
         foreach ($pages as $key => $page) {

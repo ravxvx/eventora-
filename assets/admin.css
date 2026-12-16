@@ -30,3 +30,24 @@
 .eventora-fields-table .col-order { width: 70px; }
 .eventora-fields-table textarea { width: 100%; margin-top: 4px; }
 .eventora-shortcodes .eventora-opts { display: inline-block; white-space: normal; word-break: break-word; }
+
+/* Ticket editor in the event box */
+.eventora-admin-box .eventora-ticket-row { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; padding: 10px 34px 10px 10px; margin-bottom: 8px; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.eventora-admin-box .eventora-ticket-row label { display: grid; gap: 2px; }
+.eventora-admin-box .eventora-ticket-row input { width: 100%; }
+.eventora-admin-box .eventora-ticket-desc { grid-column: 1 / -1; }
+.eventora-admin-box .eventora-remove-ticket { position: absolute; top: 6px; right: 8px; font-size: 20px; text-decoration: none; color: #b32d2e; }
+.eventora-admin-box [data-field="event_tickets"] { grid-column: 1 / -1; }
+
+/* Attendees screen */
+.eventora-attendee-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0; }
+.eventora-summary { background: #fff; border: 1px solid #dcdcde; padding: 12px 16px; margin: 12px 0; }
+.eventora-summary h2 { margin: 0 0 8px; }
+.eventora-summary ul { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 8px; }
+.eventora-pill { display: inline-block; background: #f0f0f1; border-radius: 999px; padding: 2px 10px; margin: 0 4px 4px 0; }
+.eventora-status--confirmed { color: #008a20; font-weight: 600; }
+.eventora-status--pending { color: #996800; font-weight: 600; }
+.eventora-status--cancelled { color: #b32d2e; }
+.eventora-attendee-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 20px; }
+.eventora-tool-box { background: #fff; border: 1px solid #dcdcde; padding: 12px 16px; }
+.eventora-tool-box h2 { margin-top: 0; }

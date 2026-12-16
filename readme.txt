@@ -1,18 +1,18 @@
 === Eventora ===
 Contributors: ravxvx
-Tags: events, event calendar, event listings, event management, events manager
+Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Event listings for any site: organizers, venues, front-end submission with moderation, a user dashboard, filters, a month calendar and schema.org.
+Events with listings, calendar, repeating events, registrations, tickets with QR codes, phone check-in and attendee emails.
 
 == Description ==
 
-Eventora turns WordPress into an events website. Add events yourself, or let organizers submit them from the front end, approve them, and show them in searchable listings, a month calendar and a "what's next" list. It works with any theme, the block editor and page builders. Made by SmartSite.ie.
+Eventora turns WordPress into an events website. Add events yourself, or let organizers submit them from the front end, approve them, and show them in searchable listings, a month calendar and a "what's next" list. Take registrations, sell tickets with QR codes (paid online through WooCommerce, or reserved and paid later), check people in and out at the door with a phone, and send reminders and follow-ups automatically. It works with any theme, the block editor and page builders. Made by SmartSite.ie.
 
 Everything listed below is in the free plugin. There are no paid add-ons and no account to create.
 
@@ -25,7 +25,30 @@ Everything listed below is in the free plugin. There are no paid add-ons and no 
 * Ticket price (free or paid), ticket or registration link, registration email and registration deadline
 * Event status: scheduled, cancelled, postponed, rescheduled or moved online
 * Video (YouTube, Vimeo) on the event page
-* One-click "Duplicate" for repeating events
+* Repeating events: daily, weekly (on chosen weekdays) or monthly, every 1, 2, 3… days, weeks or months, until a date. Each date gets its own page, tickets and attendees, and the event page lists the other dates
+* One-click "Duplicate"
+
+= Registrations and tickets =
+
+* Switch on registrations per event and add ticket types: name, price (0 = free), quantity and a short description
+* Total number of places across all ticket types, "places left" and "Sold out"
+* Booking form on the event page: several ticket types in one booking, a live total, optional phone number, "news about future events" opt-in and a terms checkbox
+* Paid tickets: pay online through WooCommerce, with any payment method you set up there (cards, PayPal, Przelewy24, bank transfer…), or reserve now and pay later (you confirm the payment in Attendees)
+* Every ticket has its own QR code and a short code, on the booking page (printable) and in the confirmation email
+* Attendees can cancel their own free or unpaid booking before the event
+* Logged-in visitors see their bookings under "My tickets"
+
+= Check-in app for the door =
+
+A phone-friendly check-in page for organizers and staff: pick the event, see registered / inside / left counts, scan tickets with the phone camera, type a code, or search the guest list. Check in, check out and undo with one tap. Warnings for tickets that are already used, unpaid, cancelled or for another event. No app to install: scanning a ticket QR code with any phone camera opens the check-in page with that ticket.
+
+= Attendee management and emails =
+
+* Events > Attendees: filter by event, status and check-in, search, mark as paid, cancel, check in or out, resend tickets, add guests by hand, and export to CSV (with the news opt-in for your mailing tool)
+* Event summary: confirmed, awaiting payment, places left, inside now and revenue
+* Automatic reminder before the event and a "thank you" follow-up after it (optionally only to people who came), with your own texts
+* Email all attendees of an event (or only those who came, or those who did not)
+* Event authors get an email for every new or cancelled booking, and can see their attendees in the front-end dashboard
 
 = Listings that visitors can search =
 
@@ -68,11 +91,11 @@ Rename, reorder, hide or require any field of the event, organizer and venue for
 
 = Blocks, shortcodes and widget =
 
-Blocks: Event listings, Upcoming events, Event calendar, Submit event form, Event dashboard, Organizer directory and Venue directory.
+Blocks: Event listings, Upcoming events, Event calendar, Submit event form, Event dashboard, Organizer directory, Venue directory, Event registration form and My tickets.
 
 Elementor widgets: when Elementor is active, an "Eventora" group appears in the Elementor panel with Event listings, Upcoming events, Event calendar, Submit event form and Event dashboard widgets (with an accent color setting).
 
-Shortcodes for any page builder: `[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]` and `[eventora_venue]`. All options are listed under Eventora > Shortcodes.
+Shortcodes for any page builder: `[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]`, `[eventora_venue]`, `[eventora_registration]` and `[eventora_my_tickets]`. All options are listed under Eventora > Shortcodes.
 
 A classic "Upcoming events" widget is included for older themes.
 
@@ -80,17 +103,20 @@ A classic "Upcoming events" widget is included for older themes.
 
 * Every front-end template can be overridden by copying it to `yourtheme/eventora/`
 * Filters: `eventora_fields`, `eventora_query_args`, `eventora_schema`, `eventora_email`, `eventora_price_text`, `eventora_template_file`, `eventora_add_content`
-* Actions: `eventora_frontend_saved`, `eventora_user_registered`
+* Actions: `eventora_frontend_saved`, `eventora_user_registered`, `eventora_booking_created`, `eventora_booking_status`, `eventora_attendee_checked`, `eventora_event_fields_saved`
+* More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`
 * Event dates are stored as UTC timestamps in `_eventora_start_ts` and `_eventora_end_ts`, and exposed in the REST API
 
 = Privacy =
 
-Eventora does not send any data to SmartSite.ie or any other service. Visitors' browsers contact other services only for links they click (Google Maps, Google Calendar, share links) and, if you switch it on, for the embedded Google map on event pages.
+Eventora does not send any data to SmartSite.ie or any other service. Visitors' browsers contact other services only for links they click (Google Maps, Google Calendar, share links) and, if you switch it on, for the embedded Google map on event pages. QR codes are made on your own server.
+
+Bookings (name, email, optional phone, tickets, check-in times) are stored in your database. They are included in WordPress's Export Personal Data and Erase Personal Data tools, and a suggested text is added to the privacy policy guide.
 
 == Installation ==
 
 1. Install and activate the plugin.
-2. Click "Create the pages" in the welcome message. This adds an Events page, a Submit an event page and an Event dashboard page.
+2. Click "Create the pages" in the welcome message. This adds an Events page, a Submit an event page, an Event dashboard page and a My tickets page.
 3. Add events under Eventora > Add event, or open the Submit an event page.
 4. Adjust who can submit events and other options under Eventora > Settings.
 
@@ -114,7 +140,15 @@ New events wait under Eventora > All events with the status "Pending". Publish t
 
 = Can I sell tickets? =
 
-Eventora shows the price and links to your ticket page (for example your shop, Eventbrite or Tito). It does not take payments itself.
+Yes. Switch on "Take registrations and sell tickets on this site" for the event and add ticket types. Free tickets are confirmed at once. For paid tickets, install WooCommerce and visitors pay at your WooCommerce checkout with any payment method you set up there; the tickets are confirmed when the order is paid and cancelled if it is cancelled or refunded. Without WooCommerce, or if you prefer, places are reserved and you mark them as paid in Events > Attendees. You can still link to an outside ticket page instead.
+
+= How does check-in work? =
+
+Open Events > Attendees > "Open check-in app" (or the link in Settings > Registrations and tickets) on a phone, logged in as the event author or an editor. Tap "Scan QR code" (Chrome on Android), or scan the ticket with the phone's own camera app (iPhone and Android): the code opens the check-in page with that ticket ready to check in. You can also type the code or search by name.
+
+= How do repeating events work? =
+
+Choose "Repeats" in the event's date section. Eventora creates a separate event for every date (up to 100), so each date has its own tickets and attendees. Editing the first event updates all dates that were not edited on their own; dates that already have bookings are never deleted.
 
 = What happens to events that have ended? =
 
@@ -135,13 +169,30 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 3. Month calendar.
 4. Front-end event submission form.
 5. Event details in the admin.
+6. Booking confirmation with ticket QR codes.
+7. Check-in app on a phone.
+8. Attendees screen.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: repeating events (daily, weekly on chosen days, monthly).
+* New: registrations and ticket types with places limits.
+* New: paid tickets through WooCommerce, or reserve now and pay later.
+* New: tickets with QR codes on the booking page and in the confirmation email.
+* New: phone check-in app with QR scanning, check-in and check-out.
+* New: Attendees screen with CSV export, manual guests and messages to attendees.
+* New: automatic reminders before and follow-ups after events.
+* New: My tickets page, block and shortcode; Event registration form block and shortcode.
+* New: personal data export and erase for bookings.
 
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Registrations, tickets with QR codes, phone check-in, repeating events and attendee emails.
 
 = 1.0.0 =
 First release.

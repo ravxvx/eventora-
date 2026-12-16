@@ -83,6 +83,8 @@ class Eventora_Admin
             'eventoraAdmin',
             [
                 'confirmDelete' => __('Delete this field? Values already saved stay in the database.', 'eventora'),
+                'confirmSend'   => __('Send this email to the selected attendees now?', 'eventora'),
+                'confirmBulk'   => __('Delete the selected attendees permanently?', 'eventora'),
             ]
         );
     }
@@ -195,6 +197,25 @@ class Eventora_Admin
     public static function event_box($post)
     {
         $fields   = self::admin_fields('event');
+        $parent   = (int) get_post_meta($post->ID, '_eventora_recur_parent', true);
+        if ($parent) {
+            unset($fields['event_repeat'], $fields['event_repeat_interval'], $fields['event_repeat_days'], $fields['event_repeat_until']);
+            echo '<div class="notice notice-info inline"><p>';
+            printf(
+                /* translators: %s: link to the first event */
+                esc_html__('This is one date of a repeating event. Changes saved here apply to this date only, and later changes to the series no longer update it. To change every date, edit %s.', 'eventora'),
+                '<a href="' . esc_url((string) get_edit_post_link($parent)) . '">' . esc_html(get_the_title($parent)) . '</a>'
+            );
+            echo '</p></div>';
+        } else {
+            $count = count(Eventora_Recurring::children($post->ID));
+            if ($count) {
+                echo '<div class="notice notice-info inline"><p>';
+                /* translators: %d: number of dates */
+                echo esc_html(sprintf(_n('This event repeats: %d more date was created. Saving updates all dates that were not edited on their own.', 'This event repeats: %d more dates were created. Saving updates all dates that were not edited on their own.', $count, 'eventora'), $count));
+                echo '</p></div>';
+            }
+        }
         $values   = Eventora_Fields::values('event', $post->ID, $fields);
         $sections = Eventora_Fields::event_sections();
         $grouped  = [];
@@ -512,7 +533,7 @@ class Eventora_Admin
             if (0 !== strpos($key, '_eventora_') && '_thumbnail_id' !== $key) {
                 continue;
             }
-            if ('_eventora_event_status' === $key) {
+            if (in_array($key, ['_eventora_event_status', '_eventora_recur_parent', '_eventora_recur_date', '_eventora_recur_detached'], true)) {
                 continue;
             }
             foreach ($values as $value) {
@@ -541,6 +562,7 @@ class Eventora_Admin
             'page_listings'  => __('Events page', 'eventora'),
             'page_submit'    => __('Submit event page', 'eventora'),
             'page_dashboard' => __('Event dashboard', 'eventora'),
+            'page_tickets'   => __('My tickets', 'eventora'),
         ];
         foreach ($labels as $key => $label) {
             if ((int) eventora_setting($key) === (int) $post->ID) {

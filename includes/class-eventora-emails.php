@@ -112,7 +112,7 @@ class Eventora_Emails
      */
     public static function transition($new, $old, $post)
     {
-        if ('publish' !== $new || 'pending' !== $old) {
+        if ('publish' !== $new || 'pending' !== $old || Eventora_Recurring::is_syncing()) {
             return;
         }
         if (!in_array($post->post_type, [Eventora_Post_Types::EVENT, Eventora_Post_Types::ORGANIZER, Eventora_Post_Types::VENUE], true)) {

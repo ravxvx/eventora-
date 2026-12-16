@@ -138,22 +138,55 @@ class Eventora_Frontend
         self::$in_content = true;
         if (Eventora_Post_Types::EVENT === $post->post_type) {
             $event = eventora_event($post);
-            if ($event && eventora_setting('single_details')) {
-                $before  = eventora_template_html(
-                    'event-details',
-                    [
-                        'event'  => $event,
-                        'custom' => self::custom_values($event->id),
-                    ]
-                );
-                $after   = eventora_template_html('event-after', ['event' => $event]);
-                $content = $before . '<div class="eventora-content">' . $content . '</div>' . $after;
+            if ($event) {
+                $extra = Eventora_Registration::form_html($event) . self::more_dates_html($event);
+                if (eventora_setting('single_details')) {
+                    $before  = eventora_template_html(
+                        'event-details',
+                        [
+                            'event'  => $event,
+                            'custom' => self::custom_values($event->id),
+                        ]
+                    );
+                    $after   = eventora_template_html('event-after', ['event' => $event]);
+                    $content = $before . '<div class="eventora-content">' . $content . '</div>' . $extra . $after;
+                } else {
+                    $content .= $extra;
+                }
+                $content = Eventora_Registration::booking_html($event) . $content;
             }
         } else {
             $content .= Eventora_Shortcodes::profile($post->ID, $post->post_type, false);
         }
         self::$in_content = false;
         return $content;
+    }
+
+    /**
+     * Other upcoming dates of a repeating event.
+     *
+     * @param Eventora_Event $event Event.
+     * @return string
+     */
+    public static function more_dates_html($event)
+    {
+        $items = [];
+        foreach (Eventora_Recurring::series($event->id) as $post) {
+            if ((int) $post->ID === (int) $event->id || (int) get_post_meta($post->ID, '_eventora_end_ts', true) < time()) {
+                continue;
+            }
+            $other = eventora_event($post);
+            if ($other) {
+                $items[] = '<li><a href="' . esc_url(get_permalink($post)) . '">' . esc_html($other->date_text()) . '</a></li>';
+            }
+            if (count($items) >= (int) apply_filters('eventora_more_dates_limit', 8)) {
+                break;
+            }
+        }
+        if (!$items) {
+            return '';
+        }
+        return '<section class="eventora eventora-more-dates"><h2 class="eventora-section-title">' . esc_html__('More dates', 'eventora') . '</h2><ul>' . implode('', $items) . '</ul></section>';
     }
 
     /**

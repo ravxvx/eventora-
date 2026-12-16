@@ -28,6 +28,7 @@ class Eventora_Settings
             'page_listings'          => 0,
             'page_submit'            => 0,
             'page_dashboard'         => 0,
+            'page_tickets'           => 0,
             // Listings.
             'per_page'               => 10,
             'default_layout'         => 'grid',
@@ -61,6 +62,27 @@ class Eventora_Settings
             'email_admin_to'         => '',
             'email_author_received'  => 1,
             'email_author_published' => 1,
+            // Registrations and tickets.
+            'reg_enabled'            => 1,
+            'reg_payment'            => 'woocommerce',
+            'reg_offline_text'       => __('Please pay at the entrance or contact the organizer for payment details.', 'eventora'),
+            'reg_max_per_order'      => 10,
+            'reg_phone'              => 'off',
+            'reg_optin'              => 1,
+            'reg_terms_page'         => 0,
+            'reg_allow_cancel'       => 1,
+            'reg_notify_organizer'   => 1,
+            'reg_hold_hours'         => 2,
+            'reg_show_remaining'     => 1,
+            // Attendee emails.
+            'mk_tickets_email'       => 1,
+            'mk_reminder_hours'      => 24,
+            'mk_reminder_subject'    => '',
+            'mk_reminder_text'       => '',
+            'mk_followup_hours'      => 0,
+            'mk_followup_subject'    => '',
+            'mk_followup_text'       => '',
+            'mk_followup_checked_in' => 0,
             // Housekeeping.
             'finished_action'        => 'none',
             'finished_after_days'    => 30,
@@ -78,6 +100,11 @@ class Eventora_Settings
         if (null === self::$cache) {
             $saved = get_option(self::OPTION, []);
             self::$cache = array_merge(self::defaults(), is_array($saved) ? $saved : []);
+            foreach (Eventora_Notifications::default_texts() as $k => $text) {
+                if ('' === trim((string) self::$cache[$k])) {
+                    self::$cache[$k] = $text;
+                }
+            }
         }
         return self::$cache;
     }
@@ -131,7 +158,7 @@ class Eventora_Settings
         $d     = self::defaults();
         $out   = [];
 
-        foreach (['page_listings', 'page_submit', 'page_dashboard'] as $k) {
+        foreach (['page_listings', 'page_submit', 'page_dashboard', 'page_tickets'] as $k) {
             $out[$k] = isset($input[$k]) ? absint($input[$k]) : 0;
         }
         $out['per_page']            = isset($input['per_page']) ? max(1, min(100, absint($input['per_page']))) : $d['per_page'];
@@ -160,11 +187,36 @@ class Eventora_Settings
         $out['finished_action']     = in_array($fin, ['none', 'draft', 'trash'], true) ? $fin : 'none';
         $out['finished_after_days'] = isset($input['finished_after_days']) ? max(0, min(3650, absint($input['finished_after_days']))) : 30;
 
+        $pay                        = isset($input['reg_payment']) ? sanitize_key($input['reg_payment']) : 'woocommerce';
+        $out['reg_payment']         = in_array($pay, ['offline', 'woocommerce'], true) ? $pay : 'woocommerce';
+        $out['reg_offline_text']    = isset($input['reg_offline_text']) ? wp_kses_post((string) $input['reg_offline_text']) : $d['reg_offline_text'];
+        $out['reg_max_per_order']   = isset($input['reg_max_per_order']) ? max(1, min(100, absint($input['reg_max_per_order']))) : 10;
+        $phone                      = isset($input['reg_phone']) ? sanitize_key($input['reg_phone']) : 'off';
+        $out['reg_phone']           = in_array($phone, ['off', 'optional', 'required'], true) ? $phone : 'off';
+        $out['reg_terms_page']      = isset($input['reg_terms_page']) ? absint($input['reg_terms_page']) : 0;
+        $out['reg_hold_hours']      = isset($input['reg_hold_hours']) ? max(1, min(72, absint($input['reg_hold_hours']))) : 2;
+        $out['mk_reminder_hours']   = isset($input['mk_reminder_hours']) ? min(720, absint($input['mk_reminder_hours'])) : 24;
+        $out['mk_followup_hours']   = isset($input['mk_followup_hours']) ? min(720, absint($input['mk_followup_hours'])) : 0;
+        foreach (['mk_reminder_subject', 'mk_followup_subject'] as $k) {
+            $out[$k] = isset($input[$k]) ? sanitize_text_field((string) $input[$k]) : '';
+        }
+        foreach (['mk_reminder_text', 'mk_followup_text'] as $k) {
+            $out[$k] = isset($input[$k]) ? sanitize_textarea_field((string) $input[$k]) : '';
+        }
+        // Empty texts fall back to the defaults.
+        foreach (Eventora_Notifications::default_texts() as $k => $text) {
+            if ('' === trim($out[$k])) {
+                unset($out[$k]);
+            }
+        }
+
         $checkboxes = [
             'hide_past', 'hide_cancelled', 'enable_categories', 'enable_types', 'enable_price_filter',
             'requires_approval', 'edit_pending', 'allow_new_organizers', 'allow_new_venues',
             'single_details', 'show_map_link', 'embed_map', 'show_related', 'show_share', 'schema', 'ics_feed',
             'email_admin_new', 'email_author_received', 'email_author_published', 'delete_on_uninstall',
+            'reg_enabled', 'reg_optin', 'reg_allow_cancel', 'reg_notify_organizer', 'reg_show_remaining',
+            'mk_tickets_email', 'mk_followup_checked_in',
         ];
         foreach ($checkboxes as $k) {
             $out[$k] = empty($input[$k]) ? 0 : 1;
@@ -211,6 +263,8 @@ class Eventora_Settings
             'general'    => __('Listings', 'eventora'),
             'submission' => __('Submission', 'eventora'),
             'single'     => __('Event page', 'eventora'),
+            'tickets'    => __('Registrations and tickets', 'eventora'),
+            'attendees'  => __('Attendee emails', 'eventora'),
             'emails'     => __('Emails', 'eventora'),
             'cleanup'    => __('Housekeeping', 'eventora'),
         ];
@@ -232,6 +286,7 @@ class Eventora_Settings
                             'page_listings'  => [__('Events page', 'eventora'), '[eventora_events]'],
                             'page_submit'    => [__('Submit event page', 'eventora'), '[eventora_submit_event]'],
                             'page_dashboard' => [__('Event dashboard page', 'eventora'), '[eventora_dashboard]'],
+                            'page_tickets'   => [__('My tickets page', 'eventora'), '[eventora_my_tickets]'],
                         ];
                         foreach ($page_fields as $key => $info) :
                             ?>
@@ -384,6 +439,100 @@ class Eventora_Settings
                                 self::checkbox('ics_feed', __('Offer a calendar feed of upcoming events that visitors can subscribe to', 'eventora'), $s);
                                 ?>
                                 <p class="description"><?php echo esc_html(add_query_arg('eventora_ics', 'feed', home_url('/'))); ?></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="eventora-tab" id="eventora-tab-tickets">
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Registrations', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('reg_enabled', __('Events can take registrations and sell tickets on this site', 'eventora'), $s);
+                                self::checkbox('reg_show_remaining', __('Show how many places are left', 'eventora'), $s);
+                                self::checkbox('reg_allow_cancel', __('Attendees can cancel their own booking before the event (not for tickets paid online)', 'eventora'), $s);
+                                self::checkbox('reg_notify_organizer', __('Email the event author and the site owner about new and cancelled bookings', 'eventora'), $s);
+                                ?>
+                                <p class="description"><?php esc_html_e('Switch registrations on per event in “Tickets and registration”.', 'eventora'); ?></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Paid tickets', 'eventora'); ?></th>
+                            <td>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[reg_payment]" value="woocommerce" <?php checked($s['reg_payment'], 'woocommerce'); ?>> <?php esc_html_e('Pay online through WooCommerce (any payment method set up in WooCommerce)', 'eventora'); ?></label><br>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[reg_payment]" value="offline" <?php checked($s['reg_payment'], 'offline'); ?>> <?php esc_html_e('Reserve now, pay later (bank transfer, at the door…); you confirm the payment in Attendees', 'eventora'); ?></label>
+                                <?php if (!Eventora_Woo::available()) : ?>
+                                    <p class="description"><?php esc_html_e('WooCommerce is not active, so paid tickets are reserved and paid later until you install it.', 'eventora'); ?></p>
+                                <?php endif; ?>
+                                <p>
+                                    <label><?php esc_html_e('Hold places for an unfinished online payment for', 'eventora'); ?>
+                                    <input type="number" min="1" max="72" name="<?php echo esc_attr($name); ?>[reg_hold_hours]" value="<?php echo esc_attr($s['reg_hold_hours']); ?>" class="small-text"> <?php esc_html_e('hours', 'eventora'); ?></label>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="eventora-offline-text"><?php esc_html_e('Payment instructions', 'eventora'); ?></label></th>
+                            <td><textarea id="eventora-offline-text" name="<?php echo esc_attr($name); ?>[reg_offline_text]" rows="4" class="large-text"><?php echo esc_textarea($s['reg_offline_text']); ?></textarea>
+                                <p class="description"><?php esc_html_e('Shown and emailed when tickets are reserved and paid later (for example your bank details).', 'eventora'); ?></p></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="eventora-max-order"><?php esc_html_e('Most tickets per booking', 'eventora'); ?></label></th>
+                            <td><input type="number" min="1" max="100" id="eventora-max-order" name="<?php echo esc_attr($name); ?>[reg_max_per_order]" value="<?php echo esc_attr($s['reg_max_per_order']); ?>" class="small-text"></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Booking form', 'eventora'); ?></th>
+                            <td>
+                                <label for="eventora-reg-phone"><?php esc_html_e('Phone number', 'eventora'); ?></label>
+                                <select id="eventora-reg-phone" name="<?php echo esc_attr($name); ?>[reg_phone]">
+                                    <option value="off" <?php selected($s['reg_phone'], 'off'); ?>><?php esc_html_e('Do not ask', 'eventora'); ?></option>
+                                    <option value="optional" <?php selected($s['reg_phone'], 'optional'); ?>><?php esc_html_e('Optional', 'eventora'); ?></option>
+                                    <option value="required" <?php selected($s['reg_phone'], 'required'); ?>><?php esc_html_e('Required', 'eventora'); ?></option>
+                                </select><br><br>
+                                <?php self::checkbox('reg_optin', __('Show a “Send me news about future events” checkbox (the answer is in the CSV export)', 'eventora'), $s); ?>
+                                <label for="eventora-terms"><?php esc_html_e('Terms page to accept', 'eventora'); ?></label>
+                                <select id="eventora-terms" name="<?php echo esc_attr($name); ?>[reg_terms_page]">
+                                    <option value="0"><?php esc_html_e('— None —', 'eventora'); ?></option>
+                                    <?php foreach ($pages as $page) : ?>
+                                        <option value="<?php echo esc_attr($page->ID); ?>" <?php selected((int) $s['reg_terms_page'], $page->ID); ?>><?php echo esc_html($page->post_title ? $page->post_title : '#' . $page->ID); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Check-in app', 'eventora'); ?></th>
+                            <td>
+                                <a href="<?php echo esc_url(Eventora_Checkin::url()); ?>" target="_blank"><?php echo esc_html(Eventora_Checkin::url()); ?></a>
+                                <p class="description"><?php esc_html_e('Open this address on a phone (logged in as the event author or an editor). Scanning a ticket QR code with any phone camera also opens it.', 'eventora'); ?></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="eventora-tab" id="eventora-tab-attendees">
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Tickets', 'eventora'); ?></th>
+                            <td><?php self::checkbox('mk_tickets_email', __('Email the tickets with QR codes when a booking is confirmed', 'eventora'), $s); ?></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Reminder before the event', 'eventora'); ?></th>
+                            <td>
+                                <label><?php esc_html_e('Send', 'eventora'); ?> <input type="number" min="0" max="720" name="<?php echo esc_attr($name); ?>[mk_reminder_hours]" value="<?php echo esc_attr($s['mk_reminder_hours']); ?>" class="small-text"> <?php esc_html_e('hours before the start (0 = off)', 'eventora'); ?></label>
+                                <p><input type="text" class="large-text" name="<?php echo esc_attr($name); ?>[mk_reminder_subject]" value="<?php echo esc_attr($s['mk_reminder_subject']); ?>" aria-label="<?php esc_attr_e('Reminder subject', 'eventora'); ?>"></p>
+                                <textarea class="large-text" rows="7" name="<?php echo esc_attr($name); ?>[mk_reminder_text]" aria-label="<?php esc_attr_e('Reminder text', 'eventora'); ?>"><?php echo esc_textarea($s['mk_reminder_text']); ?></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Follow-up after the event', 'eventora'); ?></th>
+                            <td>
+                                <label><?php esc_html_e('Send', 'eventora'); ?> <input type="number" min="0" max="720" name="<?php echo esc_attr($name); ?>[mk_followup_hours]" value="<?php echo esc_attr($s['mk_followup_hours']); ?>" class="small-text"> <?php esc_html_e('hours after the end (0 = off)', 'eventora'); ?></label>
+                                <?php self::checkbox('mk_followup_checked_in', __('Only to people who checked in', 'eventora'), $s); ?>
+                                <p><input type="text" class="large-text" name="<?php echo esc_attr($name); ?>[mk_followup_subject]" value="<?php echo esc_attr($s['mk_followup_subject']); ?>" aria-label="<?php esc_attr_e('Follow-up subject', 'eventora'); ?>"></p>
+                                <textarea class="large-text" rows="6" name="<?php echo esc_attr($name); ?>[mk_followup_text]" aria-label="<?php esc_attr_e('Follow-up text', 'eventora'); ?>"><?php echo esc_textarea($s['mk_followup_text']); ?></textarea>
+                                <p class="description"><?php echo esc_html__('You can use:', 'eventora') . ' {name} {event} {date} {place} {event_url} {tickets_url} {events_url} {site}'; ?></p>
+                                <p class="description"><?php esc_html_e('To email the attendees of one event right away, open Events → Attendees and pick the event.', 'eventora'); ?></p>
                             </td>
                         </tr>
                     </table>

@@ -266,3 +266,60 @@ td.is-today .eventora-calendar__day { background: var(--eventora-accent); color:
     .eventora-card, .eventora-button, .eventora-results { transition: none; }
     .eventora-card:hover { transform: none; }
 }
+
+/* Ticket types editor (event form) */
+.eventora-tickets-editor { display: grid; gap: .6rem; }
+.eventora-ticket-rows { display: grid; gap: .6rem; }
+.eventora-ticket-row { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; padding: .75rem 2.25rem .75rem .75rem; border: 1px solid var(--eventora-border); border-radius: var(--eventora-radius); }
+.eventora-ticket-row label { display: grid; gap: .2rem; font-size: .9em; }
+.eventora-ticket-row .eventora-ticket-desc { grid-column: 1 / -1; }
+.eventora-remove-ticket { position: absolute; top: .4rem; right: .5rem; border: 0; background: none; font-size: 1.4em; line-height: 1; cursor: pointer; color: inherit; opacity: .6; }
+.eventora-remove-ticket:hover { opacity: 1; }
+.eventora-add-ticket { justify-self: start; }
+@media (max-width: 600px) { .eventora-ticket-row { grid-template-columns: 1fr 1fr; } .eventora-ticket-row label:first-of-type { grid-column: 1 / -1; } }
+
+/* Registration form */
+.eventora-register { margin: 2rem 0; padding: 1.25rem; border: 1px solid var(--eventora-border); border-radius: var(--eventora-radius); scroll-margin-top: 80px; }
+.eventora-register .eventora-section-title { margin-top: 0; }
+.eventora-ticket-list { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.eventora-ticket-option { display: grid; grid-template-columns: minmax(0, 1fr) auto 5rem; align-items: center; gap: .75rem; padding: .75rem 1rem; border-radius: var(--eventora-radius); background: var(--eventora-soft); }
+.eventora-ticket-option__info { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.eventora-ticket-option__price { font-weight: 600; white-space: nowrap; }
+.eventora-ticket-option.is-soldout { opacity: .6; }
+.eventora-register-total { font-size: 1.1em; }
+.eventora-register-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 1rem; }
+.eventora-register .eventora-check { display: flex; gap: .5em; align-items: flex-start; margin: .5rem 0; }
+.eventora-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.eventora-badge--soldout { display: inline-block; padding: .15em .6em; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: .85em; font-weight: 600; }
+
+/* Booking and tickets */
+.eventora-booking { margin: 0 0 2rem; padding: 1.25rem; border: 2px solid var(--eventora-accent); border-radius: var(--eventora-radius); scroll-margin-top: 80px; }
+.eventora-booking .eventora-section-title { margin-top: 0; }
+.eventora-ticket-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.eventora-ticket-card { display: flex; gap: 1rem; padding: 1rem; border: 1px dashed var(--eventora-border); border-radius: var(--eventora-radius); background: #fff; color: #111; break-inside: avoid; }
+.eventora-ticket-card p { margin: 0 0 .25rem; }
+.eventora-ticket-card__qr { flex: none; width: 140px; }
+.eventora-ticket-card__qr svg { width: 140px; height: 140px; display: block; }
+.eventora-ticket-card__placeholder { display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; border-radius: 8px; background: #f3f4f6; color: #4b5563; text-align: center; font-size: .9em; padding: .5rem; }
+.eventora-ticket-card--cancelled { opacity: .6; }
+.eventora-ticket-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.1em; letter-spacing: .1em; }
+.eventora-booking__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.eventora-button--link { border: 0; padding-left: 0; padding-right: 0; text-decoration: underline; }
+@media (max-width: 480px) { .eventora-ticket-card { flex-direction: column; align-items: center; text-align: center; } }
+
+/* More dates of a repeating event */
+.eventora-more-dates ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.eventora-more-dates a { display: inline-block; padding: .4em .9em; border: 1px solid var(--eventora-border); border-radius: 999px; text-decoration: none; }
+.eventora-more-dates a:hover { border-color: var(--eventora-accent); }
+
+/* Dashboard attendees */
+.eventora-dash-attendees__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+@media print {
+    body * { visibility: hidden; }
+    .eventora-booking, .eventora-booking * { visibility: visible; }
+    .eventora-booking { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+    .eventora-booking__actions, .eventora-cancel-booking, .eventora-booking .eventora-message { display: none; }
+}
+.eventora-field-event_tickets, .eventora-field-event_repeat_days { grid-column: 1 / -1; }
+.eventora-ticket-row .eventora-input { width: 100%; }

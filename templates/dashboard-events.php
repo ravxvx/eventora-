@@ -47,6 +47,15 @@ $eventora_new = add_query_arg('eventora_new', 1, remove_query_arg(['eventora_msg
                             <span class="eventora-status eventora-status--<?php echo esc_attr($eventora_e->status()); ?>"><?php echo esc_html($eventora_e->status_label()); ?></span>
                         <?php endif; ?>
                         <br><span class="eventora-muted"><?php echo esc_html($eventora_e ? $eventora_e->place_text() : ''); ?></span>
+                        <?php $eventora_dates = count(Eventora_Recurring::children($eventora_p->ID)); ?>
+                        <?php if ($eventora_dates) : ?>
+                            <br><span class="eventora-muted">
+                                <?php
+                                /* translators: %d: number of dates */
+                                printf(esc_html(_n('Repeats: %d more date', 'Repeats: %d more dates', $eventora_dates, 'eventora')), (int) $eventora_dates);
+                                ?>
+                            </span>
+                        <?php endif; ?>
                     </td>
                     <td data-label="<?php esc_attr_e('Date', 'eventora'); ?>"><?php echo esc_html($eventora_e ? $eventora_e->date_text(true) : ''); ?></td>
                     <td data-label="<?php esc_attr_e('Status', 'eventora'); ?>">
@@ -58,6 +67,15 @@ $eventora_new = add_query_arg('eventora_new', 1, remove_query_arg(['eventora_msg
                     <td class="eventora-table__actions">
                         <?php if (Eventora_Forms::can_edit($eventora_p)) : ?>
                             <a href="<?php echo esc_url(add_query_arg('eventora_edit', $eventora_p->ID, remove_query_arg(['eventora_msg']))); ?>"><?php esc_html_e('Edit', 'eventora'); ?></a>
+                        <?php endif; ?>
+                        <?php if ('1' === (string) get_post_meta($eventora_p->ID, '_eventora_registration', true)) : ?>
+                            <?php $eventora_c = Eventora_Attendees::counts($eventora_p->ID); ?>
+                            <a href="<?php echo esc_url(add_query_arg('eventora_attendees', $eventora_p->ID, remove_query_arg(['eventora_msg', 'eventora_p']))); ?>">
+                                <?php
+                                /* translators: %d: number of attendees */
+                                printf(esc_html__('Attendees (%d)', 'eventora'), (int) $eventora_c['taken']);
+                                ?>
+                            </a>
                         <?php endif; ?>
                         <?php if (true === Eventora_Forms::can_submit()) : ?>
                             <a href="<?php echo esc_url(Eventora_Dashboard::action_url('duplicate', $eventora_p->ID)); ?>"><?php esc_html_e('Duplicate', 'eventora'); ?></a>

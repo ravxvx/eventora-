@@ -248,6 +248,63 @@
         });
     }
 
+    function ticketEditors(root) {
+        root.querySelectorAll('.eventora-tickets-editor').forEach(function (ed) {
+            var rows = ed.querySelector('.eventora-ticket-rows');
+            var tpl = ed.querySelector('.eventora-ticket-template');
+            var add = ed.querySelector('.eventora-add-ticket');
+            var n = 1000;
+            if (add && tpl) {
+                add.addEventListener('click', function () {
+                    n++;
+                    var html = tpl.innerHTML.split('__i__').join(String(n));
+                    var holder = document.createElement('div');
+                    holder.innerHTML = html;
+                    var row = holder.firstElementChild;
+                    rows.appendChild(row);
+                    var first = row.querySelector('input[type="text"]');
+                    if (first) { first.focus(); }
+                });
+            }
+            ed.addEventListener('click', function (e) {
+                var btn = e.target.closest('.eventora-remove-ticket');
+                if (!btn) { return; }
+                var row = btn.closest('.eventora-ticket-row');
+                if (rows.querySelectorAll('.eventora-ticket-row').length > 1) {
+                    row.parentNode.removeChild(row);
+                } else {
+                    row.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+                }
+            });
+        });
+    }
+
+    function extraToggles(root, toggle) {
+        var repeat = root.querySelector('[name="event_repeat"]');
+        var reg = root.querySelector('[name="event_registration"]');
+        var ticket = root.querySelector('[name="event_ticket_type"]');
+        function sync() {
+            if (repeat) {
+                var on = repeat.value !== 'none';
+                toggle('event_repeat_interval', on);
+                toggle('event_repeat_until', on);
+                toggle('event_repeat_days', repeat.value === 'weekly');
+            }
+            if (reg) {
+                var r = reg.checked;
+                toggle('event_tickets', r);
+                toggle('event_capacity', r);
+                toggle('event_ticket_type', !r);
+                toggle('event_ticket_url', !r);
+                toggle('event_register_email', !r);
+                toggle('event_price', !r && ticket && ticket.value === 'paid');
+            }
+        }
+        [repeat, reg, ticket].forEach(function (el) { if (el) { el.addEventListener('change', sync); } });
+        sync();
+        ticketEditors(root);
+    }
+
     function initForm(form) {
         function field(name) {
             return form.querySelector('[data-field="' + name + '"]');
@@ -284,6 +341,7 @@
             }
         });
         sync();
+        extraToggles(form, toggle);
 
         var start = form.querySelector('[name="event_start_date"]');
         var end = form.querySelector('[name="event_end_date"]');
@@ -297,10 +355,34 @@
         }
     }
 
+    function initRegister(form) {
+        var out = form.querySelector('.eventora-total-value');
+        var zero = form.getAttribute('data-currency') || '';
+        function money(v) {
+            var num = (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0);
+            return zero.replace(/0(?:[.,]00)?/, num);
+        }
+        function sum() {
+            var total = 0;
+            form.querySelectorAll('.eventora-qty').forEach(function (s) {
+                total += (parseInt(s.value, 10) || 0) * (parseFloat(s.getAttribute('data-price')) || 0);
+            });
+            if (out) { out.textContent = money(total); }
+        }
+        form.addEventListener('change', sum);
+        sum();
+        var error = form.parentNode.querySelector('.eventora-message--error');
+        if (error) { error.focus(); }
+    }
+
     function ready() {
         document.querySelectorAll('.eventora-listings').forEach(initListing);
         document.querySelectorAll('.eventora-calendar').forEach(initCalendar);
         document.querySelectorAll('.eventora-form').forEach(initForm);
+        document.querySelectorAll('.eventora-register-form').forEach(initRegister);
+        document.querySelectorAll('.eventora-print').forEach(function (b) {
+            b.addEventListener('click', function () { window.print(); });
+        });
         var error = document.querySelector('.eventora-submit .eventora-message--error');
         if (error) {
             error.focus();

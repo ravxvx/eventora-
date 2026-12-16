@@ -37,6 +37,8 @@ class Eventora_Shortcodes
             'eventora_venues'           => 'venues',
             'eventora_organizer'        => 'organizer',
             'eventora_venue'            => 'venue',
+            'eventora_registration'     => 'registration',
+            'eventora_my_tickets'       => 'my_tickets',
         ];
         foreach ($map as $tag => $method) {
             add_shortcode($tag, [__CLASS__, $method]);
@@ -63,6 +65,8 @@ class Eventora_Shortcodes
             'eventora_submit_organizer' => [__('Front-end form to add an organizer.', 'eventora'), ''],
             'eventora_submit_venue'     => [__('Front-end form to add a venue.', 'eventora'), ''],
             'eventora_dashboard'        => [__('Logged-in users manage their events, organizers and venues.', 'eventora'), ''],
+            'eventora_registration'     => [__('Registration and ticket form of an event (it is already added to event pages automatically).', 'eventora'), 'id="123"'],
+            'eventora_my_tickets'       => [__('The logged-in visitor’s bookings with links to their tickets.', 'eventora'), ''],
             'eventora_organizers'       => [__('Directory of all organizers.', 'eventora'), 'show_events="yes|no"'],
             'eventora_venues'           => [__('Directory of all venues.', 'eventora'), 'show_events="yes|no"'],
             'eventora_organizer'        => [__('One organizer with their upcoming events.', 'eventora'), 'id="123"'],
@@ -453,6 +457,36 @@ class Eventora_Shortcodes
     {
         self::assets();
         return Eventora_Dashboard::render();
+    }
+
+    /**
+     * [eventora_registration id="123"].
+     *
+     * @param array|string $atts Attributes.
+     * @return string
+     */
+    public static function registration($atts)
+    {
+        $atts  = shortcode_atts(['id' => 0], $atts, 'eventora_registration');
+        $id    = absint($atts['id']) ? absint($atts['id']) : (int) get_the_ID();
+        $post  = get_post($id);
+        $event = ($post && 'publish' === $post->post_status) ? eventora_event($post) : null;
+        if (!$event) {
+            return '';
+        }
+        self::assets();
+        return Eventora_Registration::form_html($event, true);
+    }
+
+    /**
+     * [eventora_my_tickets].
+     *
+     * @return string
+     */
+    public static function my_tickets()
+    {
+        self::assets();
+        return Eventora_Registration::my_tickets_html();
     }
 
     /**

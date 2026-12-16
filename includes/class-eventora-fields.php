@@ -90,6 +90,39 @@ class Eventora_Fields
                 'event_end_time'     => ['label' => __('End time', 'eventora'), 'type' => 'time', 'store' => 'datetime', 'section' => 'when', 'admin' => true],
                 'event_all_day'      => ['label' => __('All-day event', 'eventora'), 'type' => 'checkbox', 'meta' => '_eventora_all_day', 'section' => 'when', 'admin' => true],
                 'event_timezone'     => ['label' => __('Time zone', 'eventora'), 'type' => 'timezone', 'meta' => '_eventora_timezone', 'section' => 'when', 'admin' => true],
+                'event_repeat'       => [
+                    'label'   => __('Repeats', 'eventora'),
+                    'type'    => 'select',
+                    'meta'    => '_eventora_repeat',
+                    'section' => 'when',
+                    'admin'   => true,
+                    'default' => 'none',
+                    'options' => [
+                        'none'    => __('Does not repeat', 'eventora'),
+                        'daily'   => __('Daily', 'eventora'),
+                        'weekly'  => __('Weekly', 'eventora'),
+                        'monthly' => __('Monthly (same day of the month)', 'eventora'),
+                    ],
+                ],
+                'event_repeat_interval' => ['label' => __('Repeat every', 'eventora'), 'type' => 'number', 'meta' => '_eventora_repeat_interval', 'section' => 'when', 'admin' => true, 'step' => '1', 'placeholder' => '1', 'description' => __('1 = every day / week / month, 2 = every other one, and so on.', 'eventora')],
+                'event_repeat_days'  => [
+                    'label'       => __('On these days', 'eventora'),
+                    'type'        => 'multiselect',
+                    'meta'        => '_eventora_repeat_days',
+                    'section'     => 'when',
+                    'admin'       => true,
+                    'options'     => [
+                        '1' => __('Mon', 'eventora'),
+                        '2' => __('Tue', 'eventora'),
+                        '3' => __('Wed', 'eventora'),
+                        '4' => __('Thu', 'eventora'),
+                        '5' => __('Fri', 'eventora'),
+                        '6' => __('Sat', 'eventora'),
+                        '7' => __('Sun', 'eventora'),
+                    ],
+                    'description' => __('Weekly only. Leave empty to use the weekday of the start date.', 'eventora'),
+                ],
+                'event_repeat_until' => ['label' => __('Repeat until', 'eventora'), 'type' => 'date', 'meta' => '_eventora_repeat_until', 'section' => 'when', 'admin' => true, 'description' => __('Last possible date. Leave empty for six months. Up to 100 dates are created.', 'eventora')],
 
                 'event_attendance'   => [
                     'label'   => __('Where does it take place?', 'eventora'),
@@ -111,6 +144,9 @@ class Eventora_Fields
                 'event_postcode'     => ['label' => __('Postcode', 'eventora'), 'type' => 'text', 'meta' => '_eventora_postcode', 'section' => 'where', 'admin' => true],
                 'event_country'      => ['label' => __('Country', 'eventora'), 'type' => 'text', 'meta' => '_eventora_country', 'section' => 'where', 'admin' => true],
 
+                'event_registration' => ['label' => __('Take registrations and sell tickets on this site', 'eventora'), 'type' => 'checkbox', 'meta' => '_eventora_registration', 'section' => 'tickets', 'admin' => true],
+                'event_tickets'      => ['label' => __('Ticket types', 'eventora'), 'type' => 'tickets', 'meta' => '_eventora_tickets', 'section' => 'tickets', 'admin' => true, 'description' => __('Price 0 = free ticket. Leave the quantity empty for no limit.', 'eventora')],
+                'event_capacity'     => ['label' => __('Total places', 'eventora'), 'type' => 'number', 'meta' => '_eventora_capacity', 'section' => 'tickets', 'admin' => true, 'step' => '1', 'description' => __('Limit for all ticket types together. Leave empty for no limit.', 'eventora')],
                 'event_ticket_type'  => [
                     'label'   => __('Tickets', 'eventora'),
                     'type'    => 'select',
@@ -412,6 +448,9 @@ class Eventora_Fields
                 case 'multiselect':
                     $value = array_values(array_intersect(array_map('sanitize_text_field', (array) $raw), array_map('strval', array_keys(self::options($field)))));
                     break;
+                case 'tickets':
+                    $value = self::collect_tickets($raw);
+                    break;
                 case 'timezone':
                     $value = sanitize_text_field((string) $raw);
                     if (!in_array($value, timezone_identifiers_list(), true)) {
@@ -483,7 +522,61 @@ class Eventora_Fields
             }
         }
 
+        if (array_key_exists('event_tickets', $values) && !empty($values['event_registration']) && empty($values['event_tickets'])) {
+            $values['event_tickets'] = [
+                [
+                    'id'          => strtolower(Eventora_Attendees::random_code(6)),
+                    'name'        => __('General admission', 'eventora'),
+                    'price'       => 0,
+                    'qty'         => '',
+                    'description' => '',
+                ],
+            ];
+        }
+        if (!empty($values['event_repeat']) && 'none' !== $values['event_repeat'] && !empty($values['event_repeat_until']) && !empty($values['event_start_date']) && strcmp($values['event_repeat_until'], $values['event_start_date']) < 0) {
+            $errors->add('event_repeat_until', __('“Repeat until” must be after the start date.', 'eventora'));
+        }
+
         return [$values, $errors];
+    }
+
+    /**
+     * Clean the ticket type rows.
+     *
+     * @param mixed $raw Raw rows.
+     * @return array
+     */
+    public static function collect_tickets($raw)
+    {
+        $out = [];
+        $ids = [];
+        foreach ((array) $raw as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $name = sanitize_text_field((string) ($row['name'] ?? ''));
+            if ('' === $name) {
+                continue;
+            }
+            $id = sanitize_key((string) ($row['id'] ?? ''));
+            if ('' === $id || isset($ids[$id])) {
+                $id = strtolower(Eventora_Attendees::random_code(6));
+            }
+            $ids[$id] = true;
+            $price    = max(0, round((float) str_replace(',', '.', (string) ($row['price'] ?? '0')), 2));
+            $qty      = trim((string) ($row['qty'] ?? ''));
+            $out[]    = [
+                'id'          => $id,
+                'name'        => $name,
+                'price'       => $price,
+                'qty'         => '' === $qty ? '' : absint($qty),
+                'description' => sanitize_text_field((string) ($row['description'] ?? '')),
+            ];
+            if (count($out) >= 20) {
+                break;
+            }
+        }
+        return $out;
     }
 
     /**
@@ -632,6 +725,13 @@ class Eventora_Fields
         }
         if (get_post_type($post_id) === Eventora_Post_Types::EVENT) {
             Eventora_Event::refresh_search_location($post_id);
+            /**
+             * An event's fields were saved (admin or front-end form).
+             *
+             * @param int   $post_id Event.
+             * @param array $values  Saved values.
+             */
+            do_action('eventora_event_fields_saved', $post_id, $values);
         }
     }
 
@@ -778,6 +878,29 @@ class Eventora_Fields
                 }
                 echo '</span>';
                 break;
+            case 'tickets':
+                $rows = is_array($value) ? array_values($value) : [];
+                if (!$rows) {
+                    $rows[] = [
+                        'id'          => '',
+                        'name'        => '',
+                        'price'       => '',
+                        'qty'         => '',
+                        'description' => '',
+                    ];
+                }
+                echo '<div class="eventora-tickets-editor" id="' . esc_attr($id) . '">';
+                echo '<div class="eventora-ticket-rows">';
+                foreach ($rows as $i => $row) {
+                    self::ticket_row($key, $i, $row);
+                }
+                echo '</div>';
+                echo '<template class="eventora-ticket-template">';
+                self::ticket_row($key, '__i__', []);
+                echo '</template>';
+                echo '<button type="button" class="eventora-button eventora-add-ticket button">' . esc_html__('Add ticket type', 'eventora') . '</button>';
+                echo '</div>';
+                break;
             case 'timezone':
                 $current = $value ? (string) $value : wp_timezone_string();
                 echo '<select class="eventora-input" id="' . esc_attr($id) . '" name="' . esc_attr($key) . '">';
@@ -876,6 +999,37 @@ class Eventora_Fields
         if ($field['description']) {
             echo '<p class="eventora-desc" id="' . esc_attr($id) . '-desc">' . esc_html($field['description']) . '</p>';
         }
+        echo '</div>';
+    }
+
+    /**
+     * One editable ticket row.
+     *
+     * @param string     $key Field key.
+     * @param int|string $i   Row index.
+     * @param array      $row Values.
+     * @return void
+     */
+    private static function ticket_row($key, $i, $row)
+    {
+        $row  = wp_parse_args(
+            $row,
+            [
+                'id'          => '',
+                'name'        => '',
+                'price'       => '',
+                'qty'         => '',
+                'description' => '',
+            ]
+        );
+        $base = $key . '[' . $i . ']';
+        echo '<div class="eventora-ticket-row">';
+        echo '<input type="hidden" name="' . esc_attr($base . '[id]') . '" value="' . esc_attr($row['id']) . '">';
+        echo '<label><span>' . esc_html__('Ticket name', 'eventora') . '</span><input type="text" class="eventora-input" name="' . esc_attr($base . '[name]') . '" value="' . esc_attr($row['name']) . '" placeholder="' . esc_attr__('General admission', 'eventora') . '"></label>';
+        echo '<label><span>' . esc_html__('Price', 'eventora') . '</span><input type="number" class="eventora-input" min="0" step="0.01" name="' . esc_attr($base . '[price]') . '" value="' . esc_attr((string) $row['price']) . '" placeholder="0"></label>';
+        echo '<label><span>' . esc_html__('Quantity', 'eventora') . '</span><input type="number" class="eventora-input" min="0" step="1" name="' . esc_attr($base . '[qty]') . '" value="' . esc_attr((string) $row['qty']) . '" placeholder="' . esc_attr__('No limit', 'eventora') . '"></label>';
+        echo '<label class="eventora-ticket-desc"><span>' . esc_html__('Short description', 'eventora') . '</span><input type="text" class="eventora-input" name="' . esc_attr($base . '[description]') . '" value="' . esc_attr($row['description']) . '"></label>';
+        echo '<button type="button" class="eventora-remove-ticket button-link" aria-label="' . esc_attr__('Remove this ticket type', 'eventora') . '">&times;</button>';
         echo '</div>';
     }
 

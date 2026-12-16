@@ -42,6 +42,12 @@ class Eventora_Plugin
         Eventora_Cron::init();
         Eventora_Blocks::init();
         Eventora_Elementor::init();
+        Eventora_Recurring::init();
+        Eventora_Registration::init();
+        Eventora_Notifications::init();
+        Eventora_Checkin::init();
+        Eventora_Woo::init();
+        Eventora_Privacy::init();
         add_action(
             'widgets_init',
             static function () {
@@ -51,6 +57,7 @@ class Eventora_Plugin
         if (is_admin()) {
             Eventora_Admin::init();
             Eventora_Field_Editor::init();
+            Eventora_Admin_Attendees::init();
         }
         add_action('init', [$this, 'maybe_upgrade'], 20);
     }
@@ -62,6 +69,7 @@ class Eventora_Plugin
      */
     public function maybe_upgrade()
     {
+        Eventora_Attendees::maybe_install();
         if (get_option('eventora_version') !== EVENTORA_VERSION) {
             update_option('eventora_version', EVENTORA_VERSION);
             flush_rewrite_rules(false);

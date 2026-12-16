@@ -130,7 +130,8 @@ class Eventora_Dashboard
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- view switches only.
         $tab  = isset($_GET['eventora_tab']) ? sanitize_key(wp_unslash($_GET['eventora_tab'])) : 'events';
-        $tab  = in_array($tab, ['events', 'organizers', 'venues'], true) ? $tab : 'events';
+        $tab  = in_array($tab, ['events', 'organizers', 'venues', 'tickets'], true) ? $tab : 'events';
+        $attendees = isset($_GET['eventora_attendees']) ? absint($_GET['eventora_attendees']) : 0;
         $form = isset($_GET['eventora_new']) || isset($_GET['eventora_edit']) || isset($_GET['eventora_done']);
         $msg  = isset($_GET['eventora_msg']) ? sanitize_key(wp_unslash($_GET['eventora_msg'])) : '';
         // phpcs:enable
@@ -143,7 +144,25 @@ class Eventora_Dashboard
         $notice = self::$message ? self::$message : ($messages[$msg] ?? '');
 
         $inner = '';
-        if ($form) {
+        if ('tickets' === $tab) {
+            $inner = Eventora_Registration::my_tickets_html();
+        } elseif ($attendees && Eventora_Checkin::can_manage($attendees)) {
+            $result = Eventora_Attendees::query(
+                [
+                    'event_id' => $attendees,
+                    'limit'    => 1000,
+                    'order'    => 'name',
+                ]
+            );
+            $inner  = '<p class="eventora-back"><a href="' . esc_url(remove_query_arg(['eventora_attendees'])) . '">&larr; ' . esc_html__('Back to the list', 'eventora') . '</a></p>';
+            $inner .= eventora_template_html(
+                'dashboard-attendees',
+                [
+                    'event_id' => $attendees,
+                    'rows'     => $result['rows'],
+                ]
+            );
+        } elseif ($form) {
             $inner  = 'events' === $tab ? Eventora_Forms::event_form() : Eventora_Forms::simple_form('organizers' === $tab ? 'organizer' : 'venue');
             $inner  = '<p class="eventora-back"><a href="' . esc_url(remove_query_arg(['eventora_new', 'eventora_edit', 'eventora_done', 'eventora_what'])) . '">&larr; ' . esc_html__('Back to the list', 'eventora') . '</a></p>' . $inner;
         } else {
@@ -160,6 +179,12 @@ class Eventora_Dashboard
                     'post_status'    => ['publish', 'pending', 'draft', 'future', Eventora_Post_Types::PREVIEW],
                     'author'         => get_current_user_id(),
                     'posts_per_page' => 20,
+                    'meta_query'     => 'events' === $tab ? [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- hide the extra dates of repeating events.
+                        [
+                            'key'     => '_eventora_recur_parent',
+                            'compare' => 'NOT EXISTS',
+                        ],
+                    ] : [],
                     'paged'          => $paged,
                     'orderby'        => 'date',
                     'order'          => 'DESC',

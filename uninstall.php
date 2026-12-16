@@ -65,7 +65,11 @@ foreach (['eventora_category', 'eventora_type'] as $eventora_tax) {
     }
 }
 
-foreach (['eventora_settings', 'eventora_fields', 'eventora_version', 'eventora_show_setup'] as $eventora_option) {
+foreach (['eventora_settings', 'eventora_fields', 'eventora_version', 'eventora_show_setup', 'eventora_db_version', 'eventora_wc_product'] as $eventora_option) {
     delete_option($eventora_option);
 }
 wp_clear_scheduled_hook('eventora_daily');
+wp_clear_scheduled_hook('eventora_hourly');
+
+global $wpdb;
+$wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'eventora_attendees'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removing the plugin's own table on uninstall.
