@@ -1,0 +1,460 @@
+<?php
+/**
+ * Settings storage and the settings screen.
+ *
+ * @package Eventora
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class Eventora_Settings
+{
+    const OPTION = 'eventora_settings';
+
+    /** @var array|null */
+    private static $cache = null;
+
+    /**
+     * Default values.
+     *
+     * @return array
+     */
+    public static function defaults()
+    {
+        return [
+            // Pages.
+            'page_listings'          => 0,
+            'page_submit'            => 0,
+            'page_dashboard'         => 0,
+            // Listings.
+            'per_page'               => 10,
+            'default_layout'         => 'grid',
+            'hide_past'              => 1,
+            'hide_cancelled'         => 0,
+            'enable_categories'      => 1,
+            'enable_types'           => 1,
+            'enable_price_filter'    => 1,
+            'currency'               => 'EUR',
+            'timezone_mode'          => 'site',
+            // Submission.
+            'submission_access'      => 'register',
+            'submission_roles'       => [],
+            'new_user_role'          => 'subscriber',
+            'requires_approval'      => 1,
+            'edit_published'         => 'pending',
+            'edit_pending'           => 1,
+            'allow_new_organizers'   => 1,
+            'allow_new_venues'       => 1,
+            'max_upload_mb'          => 2,
+            // Single event page.
+            'single_details'         => 1,
+            'show_map_link'          => 1,
+            'embed_map'              => 0,
+            'show_related'           => 1,
+            'show_share'             => 1,
+            'schema'                 => 1,
+            'ics_feed'               => 1,
+            // Emails.
+            'email_admin_new'        => 1,
+            'email_admin_to'         => '',
+            'email_author_received'  => 1,
+            'email_author_published' => 1,
+            // Housekeeping.
+            'finished_action'        => 'none',
+            'finished_after_days'    => 30,
+            'delete_on_uninstall'    => 0,
+        ];
+    }
+
+    /**
+     * All settings merged with defaults.
+     *
+     * @return array
+     */
+    public static function all()
+    {
+        if (null === self::$cache) {
+            $saved = get_option(self::OPTION, []);
+            self::$cache = array_merge(self::defaults(), is_array($saved) ? $saved : []);
+        }
+        return self::$cache;
+    }
+
+    /**
+     * One setting.
+     *
+     * @param string $key     Key.
+     * @param mixed  $default Fallback.
+     * @return mixed
+     */
+    public static function get($key, $default = null)
+    {
+        $all = self::all();
+        return array_key_exists($key, $all) ? $all[$key] : $default;
+    }
+
+    /**
+     * Update several settings at once.
+     *
+     * @param array $values Key => value.
+     * @return void
+     */
+    public static function update(array $values)
+    {
+        $saved = get_option(self::OPTION, []);
+        $saved = array_merge(is_array($saved) ? $saved : [], $values);
+        update_option(self::OPTION, $saved);
+        self::$cache = null;
+    }
+
+    /**
+     * Forget the cached copy (after the option changes elsewhere).
+     *
+     * @return void
+     */
+    public static function flush()
+    {
+        self::$cache = null;
+    }
+
+    /**
+     * Sanitize the settings form.
+     *
+     * @param mixed $input Raw input.
+     * @return array
+     */
+    public static function sanitize($input)
+    {
+        $input = is_array($input) ? $input : [];
+        $d     = self::defaults();
+        $out   = [];
+
+        foreach (['page_listings', 'page_submit', 'page_dashboard'] as $k) {
+            $out[$k] = isset($input[$k]) ? absint($input[$k]) : 0;
+        }
+        $out['per_page']            = isset($input['per_page']) ? max(1, min(100, absint($input['per_page']))) : $d['per_page'];
+        $out['default_layout']      = (isset($input['default_layout']) && 'list' === $input['default_layout']) ? 'list' : 'grid';
+        $out['currency']            = isset($input['currency']) ? strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string) $input['currency']), 0, 3)) : 'EUR';
+        $out['timezone_mode']       = (isset($input['timezone_mode']) && 'event' === $input['timezone_mode']) ? 'event' : 'site';
+        $access                     = isset($input['submission_access']) ? sanitize_key($input['submission_access']) : 'register';
+        $out['submission_access']   = in_array($access, ['register', 'login', 'roles', 'off'], true) ? $access : 'register';
+        $out['submission_roles']    = [];
+        if (!empty($input['submission_roles']) && is_array($input['submission_roles'])) {
+            $roles = array_keys(wp_roles()->roles);
+            foreach ($input['submission_roles'] as $role) {
+                $role = sanitize_key($role);
+                if (in_array($role, $roles, true)) {
+                    $out['submission_roles'][] = $role;
+                }
+            }
+        }
+        $new_role                   = isset($input['new_user_role']) ? sanitize_key($input['new_user_role']) : 'subscriber';
+        $out['new_user_role']       = (get_role($new_role) && 'administrator' !== $new_role && 'editor' !== $new_role) ? $new_role : 'subscriber';
+        $edit                       = isset($input['edit_published']) ? sanitize_key($input['edit_published']) : 'pending';
+        $out['edit_published']      = in_array($edit, ['no', 'pending', 'yes'], true) ? $edit : 'pending';
+        $out['max_upload_mb']       = isset($input['max_upload_mb']) ? max(1, min(50, absint($input['max_upload_mb']))) : 2;
+        $out['email_admin_to']      = isset($input['email_admin_to']) ? sanitize_email($input['email_admin_to']) : '';
+        $fin                        = isset($input['finished_action']) ? sanitize_key($input['finished_action']) : 'none';
+        $out['finished_action']     = in_array($fin, ['none', 'draft', 'trash'], true) ? $fin : 'none';
+        $out['finished_after_days'] = isset($input['finished_after_days']) ? max(0, min(3650, absint($input['finished_after_days']))) : 30;
+
+        $checkboxes = [
+            'hide_past', 'hide_cancelled', 'enable_categories', 'enable_types', 'enable_price_filter',
+            'requires_approval', 'edit_pending', 'allow_new_organizers', 'allow_new_venues',
+            'single_details', 'show_map_link', 'embed_map', 'show_related', 'show_share', 'schema', 'ics_feed',
+            'email_admin_new', 'email_author_received', 'email_author_published', 'delete_on_uninstall',
+        ];
+        foreach ($checkboxes as $k) {
+            $out[$k] = empty($input[$k]) ? 0 : 1;
+        }
+
+        self::$cache = null;
+        return $out;
+    }
+
+    /**
+     * Register the option.
+     *
+     * @return void
+     */
+    public static function register()
+    {
+        register_setting(
+            'eventora_settings_group',
+            self::OPTION,
+            [
+                'type'              => 'array',
+                'sanitize_callback' => [__CLASS__, 'sanitize'],
+                'default'           => [],
+            ]
+        );
+        add_action('update_option_' . self::OPTION, [__CLASS__, 'flush']);
+    }
+
+    /**
+     * Settings screen.
+     *
+     * @return void
+     */
+    public static function render_page()
+    {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        $s     = self::all();
+        $name  = self::OPTION;
+        $pages = get_pages(['post_status' => 'publish', 'sort_column' => 'post_title']);
+        $roles = wp_roles()->get_names();
+        $tabs  = [
+            'general'    => __('Listings', 'eventora'),
+            'submission' => __('Submission', 'eventora'),
+            'single'     => __('Event page', 'eventora'),
+            'emails'     => __('Emails', 'eventora'),
+            'cleanup'    => __('Housekeeping', 'eventora'),
+        ];
+        ?>
+        <div class="wrap eventora-settings">
+            <h1><?php esc_html_e('Eventora settings', 'eventora'); ?></h1>
+            <nav class="nav-tab-wrapper eventora-tabs">
+                <?php foreach ($tabs as $id => $label) : ?>
+                    <a href="#eventora-tab-<?php echo esc_attr($id); ?>" class="nav-tab" data-tab="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></a>
+                <?php endforeach; ?>
+            </nav>
+            <form method="post" action="options.php">
+                <?php settings_fields('eventora_settings_group'); ?>
+
+                <div class="eventora-tab" id="eventora-tab-general">
+                    <table class="form-table" role="presentation">
+                        <?php
+                        $page_fields = [
+                            'page_listings'  => [__('Events page', 'eventora'), '[eventora_events]'],
+                            'page_submit'    => [__('Submit event page', 'eventora'), '[eventora_submit_event]'],
+                            'page_dashboard' => [__('Event dashboard page', 'eventora'), '[eventora_dashboard]'],
+                        ];
+                        foreach ($page_fields as $key => $info) :
+                            ?>
+                            <tr>
+                                <th scope="row"><label for="eventora-<?php echo esc_attr($key); ?>"><?php echo esc_html($info[0]); ?></label></th>
+                                <td>
+                                    <select id="eventora-<?php echo esc_attr($key); ?>" name="<?php echo esc_attr($name . '[' . $key . ']'); ?>">
+                                        <option value="0"><?php esc_html_e('— Select a page —', 'eventora'); ?></option>
+                                        <?php foreach ($pages as $page) : ?>
+                                            <option value="<?php echo esc_attr($page->ID); ?>" <?php selected((int) $s[$key], $page->ID); ?>><?php echo esc_html($page->post_title ? $page->post_title : '#' . $page->ID); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <p class="description">
+                                        <?php
+                                        /* translators: %s: shortcode */
+                                        printf(esc_html__('The page should contain %s or the matching block.', 'eventora'), '<code>' . esc_html($info[1]) . '</code>');
+                                        ?>
+                                    </p>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <tr>
+                            <th scope="row"><label for="eventora-per-page"><?php esc_html_e('Events per page', 'eventora'); ?></label></th>
+                            <td><input type="number" min="1" max="100" id="eventora-per-page" name="<?php echo esc_attr($name); ?>[per_page]" value="<?php echo esc_attr($s['per_page']); ?>" class="small-text"></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Default layout', 'eventora'); ?></th>
+                            <td>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[default_layout]" value="grid" <?php checked($s['default_layout'], 'grid'); ?>> <?php esc_html_e('Grid (cards)', 'eventora'); ?></label><br>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[default_layout]" value="list" <?php checked($s['default_layout'], 'list'); ?>> <?php esc_html_e('List', 'eventora'); ?></label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Listings', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('hide_past', __('Hide events that have ended', 'eventora'), $s);
+                                self::checkbox('hide_cancelled', __('Hide cancelled events', 'eventora'), $s);
+                                self::checkbox('enable_categories', __('Use event categories', 'eventora'), $s);
+                                self::checkbox('enable_types', __('Use event types', 'eventora'), $s);
+                                self::checkbox('enable_price_filter', __('Show the Free / Paid filter', 'eventora'), $s);
+                                ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="eventora-currency"><?php esc_html_e('Currency', 'eventora'); ?></label></th>
+                            <td><input type="text" id="eventora-currency" name="<?php echo esc_attr($name); ?>[currency]" value="<?php echo esc_attr($s['currency']); ?>" class="small-text" maxlength="3">
+                                <p class="description"><?php esc_html_e('Three-letter code (EUR, USD, PLN, GBP…) used for ticket prices.', 'eventora'); ?></p></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Time zone', 'eventora'); ?></th>
+                            <td>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[timezone_mode]" value="site" <?php checked($s['timezone_mode'], 'site'); ?>> <?php esc_html_e('All events use the site time zone', 'eventora'); ?></label><br>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[timezone_mode]" value="event" <?php checked($s['timezone_mode'], 'event'); ?>> <?php esc_html_e('Each event can have its own time zone', 'eventora'); ?></label>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="eventora-tab" id="eventora-tab-submission">
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Who can submit events', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                $access = [
+                                    'register' => __('Anyone: visitors can create an account while submitting', 'eventora'),
+                                    'login'    => __('Logged-in users only', 'eventora'),
+                                    'roles'    => __('Only users with the roles below', 'eventora'),
+                                    'off'      => __('Nobody (front-end submission off)', 'eventora'),
+                                ];
+                                foreach ($access as $val => $label) :
+                                    ?>
+                                    <label><input type="radio" name="<?php echo esc_attr($name); ?>[submission_access]" value="<?php echo esc_attr($val); ?>" <?php checked($s['submission_access'], $val); ?>> <?php echo esc_html($label); ?></label><br>
+                                <?php endforeach; ?>
+                                <fieldset class="eventora-roles">
+                                    <?php foreach ($roles as $role => $label) : ?>
+                                        <label><input type="checkbox" name="<?php echo esc_attr($name); ?>[submission_roles][]" value="<?php echo esc_attr($role); ?>" <?php checked(in_array($role, (array) $s['submission_roles'], true)); ?>> <?php echo esc_html(translate_user_role($label)); ?></label>
+                                    <?php endforeach; ?>
+                                </fieldset>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="eventora-new-role"><?php esc_html_e('Role for new accounts', 'eventora'); ?></label></th>
+                            <td>
+                                <select id="eventora-new-role" name="<?php echo esc_attr($name); ?>[new_user_role]">
+                                    <?php foreach ($roles as $role => $label) : ?>
+                                        <?php
+                                        if (in_array($role, ['administrator', 'editor'], true)) {
+                                            continue;
+                                        }
+                                        ?>
+                                        <option value="<?php echo esc_attr($role); ?>" <?php selected($s['new_user_role'], $role); ?>><?php echo esc_html(translate_user_role($label)); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Moderation', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('requires_approval', __('New events wait for approval before they are published', 'eventora'), $s);
+                                self::checkbox('edit_pending', __('Users can edit events that are waiting for approval', 'eventora'), $s);
+                                ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Editing published events', 'eventora'); ?></th>
+                            <td>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[edit_published]" value="no" <?php checked($s['edit_published'], 'no'); ?>> <?php esc_html_e('Not allowed', 'eventora'); ?></label><br>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[edit_published]" value="pending" <?php checked($s['edit_published'], 'pending'); ?>> <?php esc_html_e('Allowed, the event goes back to approval', 'eventora'); ?></label><br>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[edit_published]" value="yes" <?php checked($s['edit_published'], 'yes'); ?>> <?php esc_html_e('Allowed, changes are live straight away', 'eventora'); ?></label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Organizers and venues', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('allow_new_organizers', __('Users can add a new organizer from the event form', 'eventora'), $s);
+                                self::checkbox('allow_new_venues', __('Users can add a new venue from the event form', 'eventora'), $s);
+                                ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="eventora-max-upload"><?php esc_html_e('Largest image upload (MB)', 'eventora'); ?></label></th>
+                            <td><input type="number" min="1" max="50" id="eventora-max-upload" name="<?php echo esc_attr($name); ?>[max_upload_mb]" value="<?php echo esc_attr($s['max_upload_mb']); ?>" class="small-text"></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="eventora-tab" id="eventora-tab-single">
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Event page', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('single_details', __('Add the event details box (date, place, tickets, organizer) to event pages', 'eventora'), $s);
+                                self::checkbox('show_map_link', __('Show a “Get directions” link to the map', 'eventora'), $s);
+                                self::checkbox('embed_map', __('Embed a Google map on the event page (the map loads from google.com when the page is viewed)', 'eventora'), $s);
+                                self::checkbox('show_related', __('Show related events', 'eventora'), $s);
+                                self::checkbox('show_share', __('Show share links', 'eventora'), $s);
+                                ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Search engines and calendars', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('schema', __('Add schema.org Event markup (turn off if your SEO plugin already adds it)', 'eventora'), $s);
+                                self::checkbox('ics_feed', __('Offer a calendar feed of upcoming events that visitors can subscribe to', 'eventora'), $s);
+                                ?>
+                                <p class="description"><?php echo esc_html(add_query_arg('eventora_ics', 'feed', home_url('/'))); ?></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="eventora-tab" id="eventora-tab-emails">
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Notify the site owner', 'eventora'); ?></th>
+                            <td>
+                                <?php self::checkbox('email_admin_new', __('Email me when a new event is submitted', 'eventora'), $s); ?>
+                                <label for="eventora-admin-to"><?php esc_html_e('Send to', 'eventora'); ?></label>
+                                <input type="email" id="eventora-admin-to" name="<?php echo esc_attr($name); ?>[email_admin_to]" value="<?php echo esc_attr($s['email_admin_to']); ?>" placeholder="<?php echo esc_attr(get_option('admin_email')); ?>" class="regular-text">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Notify the person who submitted', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('email_author_received', __('Confirmation that the event was received', 'eventora'), $s);
+                                self::checkbox('email_author_published', __('Message when the event is approved and published', 'eventora'), $s);
+                                ?>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="eventora-tab" id="eventora-tab-cleanup">
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Events that have ended', 'eventora'); ?></th>
+                            <td>
+                                <select name="<?php echo esc_attr($name); ?>[finished_action]">
+                                    <option value="none" <?php selected($s['finished_action'], 'none'); ?>><?php esc_html_e('Keep them published', 'eventora'); ?></option>
+                                    <option value="draft" <?php selected($s['finished_action'], 'draft'); ?>><?php esc_html_e('Move them to drafts', 'eventora'); ?></option>
+                                    <option value="trash" <?php selected($s['finished_action'], 'trash'); ?>><?php esc_html_e('Move them to the trash', 'eventora'); ?></option>
+                                </select>
+                                <?php esc_html_e('after', 'eventora'); ?>
+                                <input type="number" min="0" max="3650" name="<?php echo esc_attr($name); ?>[finished_after_days]" value="<?php echo esc_attr($s['finished_after_days']); ?>" class="small-text">
+                                <?php esc_html_e('days', 'eventora'); ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Uninstall', 'eventora'); ?></th>
+                            <td><?php self::checkbox('delete_on_uninstall', __('Delete all events, organizers, venues and settings when the plugin is deleted', 'eventora'), $s); ?></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <?php submit_button(); ?>
+            </form>
+        </div>
+        <?php
+    }
+
+    /**
+     * Print a settings checkbox.
+     *
+     * @param string $key   Key.
+     * @param string $label Label.
+     * @param array  $s     Settings.
+     * @return void
+     */
+    private static function checkbox($key, $label, $s)
+    {
+        printf(
+            '<label><input type="checkbox" name="%1$s[%2$s]" value="1" %3$s> %4$s</label><br>',
+            esc_attr(self::OPTION),
+            esc_attr($key),
+            checked(!empty($s[$key]), true, false),
+            esc_html($label)
+        );
+    }
+}

@@ -1,0 +1,321 @@
+/* Eventora front end. Works without jQuery; everything also works without JavaScript. */
+(function () {
+    'use strict';
+
+    var data = window.eventoraData || {};
+
+    function qs(form) {
+        var params = new URLSearchParams();
+        new FormData(form).forEach(function (value, key) {
+            if (key.indexOf('ev_') === 0 && value !== '') {
+                params.append(key, value);
+            }
+        });
+        return params;
+    }
+
+    function setBusy(el, busy) {
+        el.setAttribute('aria-busy', busy ? 'true' : 'false');
+    }
+
+    function updateUrl(params) {
+        if (!window.history || !window.history.replaceState) {
+            return;
+        }
+        var url = new URL(window.location.href);
+        Array.from(url.searchParams.keys()).forEach(function (key) {
+            if (key.indexOf('ev_') === 0) {
+                url.searchParams.delete(key);
+            }
+        });
+        params.forEach(function (value, key) {
+            if (key !== 'ev_page') {
+                url.searchParams.append(key, value);
+            }
+        });
+        window.history.replaceState({}, '', url.toString());
+    }
+
+    function initListing(root) {
+        var form = root.querySelector('.eventora-filters');
+        var results = root.querySelector('.eventora-results');
+        var config = root.getAttribute('data-config') || '{}';
+        var layout = root.getAttribute('data-layout') || 'grid';
+        var timer = null;
+        var controller = null;
+
+        function request(page, append) {
+            var params = form ? qs(form) : new URLSearchParams();
+            params.set('ev_layout', layout);
+            if (page > 1) {
+                params.set('ev_page', String(page));
+            }
+            var url = new URL(data.ajax, window.location.href);
+            url.searchParams.set('action', 'eventora_listings');
+            url.searchParams.set('config', config);
+            if (append) {
+                url.searchParams.set('append', '1');
+            }
+            params.forEach(function (value, key) {
+                url.searchParams.append(key, value);
+            });
+            if (controller) {
+                controller.abort();
+            }
+            controller = window.AbortController ? new AbortController() : null;
+            setBusy(results, true);
+            return fetch(url.toString(), { credentials: 'same-origin', signal: controller ? controller.signal : undefined })
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    setBusy(results, false);
+                    if (!json || !json.success) {
+                        throw new Error('bad response');
+                    }
+                    if (!append) {
+                        updateUrl(params);
+                    }
+                    return json.data;
+                })
+                .catch(function (err) {
+                    if (err && err.name === 'AbortError') {
+                        return null;
+                    }
+                    setBusy(results, false);
+                    return null;
+                });
+        }
+
+        function refresh() {
+            request(1, false).then(function (res) {
+                if (res) {
+                    results.innerHTML = res.html;
+                }
+            });
+        }
+
+        if (form) {
+            var dateSelect = form.querySelector('select[name="ev_date"]');
+            var range = form.querySelector('.eventora-filter--range');
+            if (dateSelect && range) {
+                dateSelect.addEventListener('change', function () {
+                    range.hidden = dateSelect.value !== 'custom';
+                });
+            }
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                refresh();
+            });
+            form.addEventListener('change', function (e) {
+                if (e.target.matches('select, input[type="checkbox"], input[type="radio"], input[type="date"]')) {
+                    if (e.target.name === 'ev_date' && e.target.value === 'custom') {
+                        return;
+                    }
+                    refresh();
+                }
+            });
+            form.addEventListener('input', function (e) {
+                if (e.target.type === 'search') {
+                    clearTimeout(timer);
+                    timer = setTimeout(refresh, 450);
+                }
+            });
+            var reset = form.querySelector('.eventora-reset');
+            if (reset) {
+                reset.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    form.querySelectorAll('input[type="search"], input[type="date"]').forEach(function (i) { i.value = ''; });
+                    form.querySelectorAll('input[type="checkbox"]').forEach(function (i) { i.checked = false; });
+                    form.querySelectorAll('input[type="radio"][value=""]').forEach(function (i) { i.checked = true; });
+                    if (dateSelect) { dateSelect.value = ''; }
+                    if (range) { range.hidden = true; }
+                    refresh();
+                });
+            }
+        }
+
+        root.addEventListener('click', function (e) {
+            var view = e.target.closest('.eventora-view');
+            if (view && root.contains(view)) {
+                e.preventDefault();
+                layout = view.getAttribute('data-layout');
+                root.setAttribute('data-layout', layout);
+                root.querySelectorAll('.eventora-view').forEach(function (v) {
+                    var on = v === view;
+                    v.classList.toggle('is-active', on);
+                    v.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                var items = root.querySelector('.eventora-items');
+                if (items) {
+                    items.classList.remove('eventora-items--grid', 'eventora-items--list');
+                    items.classList.add('eventora-items--' + layout);
+                }
+                return;
+            }
+            var more = e.target.closest('.eventora-load-more');
+            if (more && root.contains(more)) {
+                e.preventDefault();
+                var page = parseInt(more.getAttribute('data-page'), 10) || 2;
+                more.textContent = data.loading || '…';
+                request(page, true).then(function (res) {
+                    var wrap = more.parentNode;
+                    if (!res) {
+                        window.location.href = more.href;
+                        return;
+                    }
+                    var items = root.querySelector('.eventora-items');
+                    var tmp = document.createElement('div');
+                    tmp.innerHTML = res.html;
+                    var first = tmp.firstElementChild;
+                    while (tmp.firstChild) {
+                        items.appendChild(tmp.firstChild);
+                    }
+                    if (first) {
+                        var link = first.querySelector('a[href]:not([tabindex="-1"])');
+                        if (link) { link.focus(); }
+                    }
+                    if (res.page < res.pages) {
+                        more.setAttribute('data-page', String(res.page + 1));
+                        more.href = res.more || more.href;
+                        more.textContent = more.getAttribute('data-label') || more.textContent;
+                    } else {
+                        wrap.parentNode.removeChild(wrap);
+                    }
+                });
+                return;
+            }
+            var pageLink = e.target.closest('.eventora-pagination a');
+            if (pageLink && root.contains(pageLink)) {
+                var target = new URL(pageLink.href, window.location.href).searchParams.get('ev_page');
+                if (target) {
+                    e.preventDefault();
+                    request(parseInt(target, 10), false).then(function (res) {
+                        if (res) {
+                            results.innerHTML = res.html;
+                            root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                }
+            }
+        });
+
+        var moreBtn = root.querySelector('.eventora-load-more');
+        if (moreBtn) {
+            moreBtn.setAttribute('data-label', moreBtn.textContent);
+        }
+        root.addEventListener('focusin', function (e) {
+            var btn = e.target.closest('.eventora-load-more');
+            if (btn && !btn.getAttribute('data-label')) {
+                btn.setAttribute('data-label', btn.textContent);
+            }
+        });
+    }
+
+    function initCalendar(root) {
+        root.addEventListener('click', function (e) {
+            var nav = e.target.closest('.eventora-cal-nav');
+            if (!nav) {
+                return;
+            }
+            e.preventDefault();
+            var url = new URL(data.ajax, window.location.href);
+            url.searchParams.set('action', 'eventora_calendar');
+            url.searchParams.set('month', nav.getAttribute('data-month'));
+            url.searchParams.set('config', root.getAttribute('data-config') || '{}');
+            root.setAttribute('aria-busy', 'true');
+            fetch(url.toString(), { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (!json || !json.success) {
+                        window.location.href = nav.href;
+                        return;
+                    }
+                    var tmp = document.createElement('div');
+                    tmp.innerHTML = json.data.html;
+                    var fresh = tmp.querySelector('.eventora-calendar');
+                    if (fresh) {
+                        root.innerHTML = fresh.innerHTML;
+                        var title = root.querySelector('.eventora-calendar__title');
+                        if (title) { title.setAttribute('tabindex', '-1'); title.focus(); }
+                        if (window.history && window.history.replaceState) {
+                            var u = new URL(window.location.href);
+                            u.searchParams.set('ev_month', nav.getAttribute('data-month'));
+                            window.history.replaceState({}, '', u.toString());
+                        }
+                    }
+                    root.setAttribute('aria-busy', 'false');
+                })
+                .catch(function () { window.location.href = nav.href; });
+        });
+    }
+
+    function initForm(form) {
+        function field(name) {
+            return form.querySelector('[data-field="' + name + '"]');
+        }
+        function toggle(name, show) {
+            var f = field(name);
+            if (f) {
+                f.classList.toggle('is-hidden', !show);
+            }
+        }
+        var attendance = form.querySelector('[name="event_attendance"]');
+        var ticket = form.querySelector('[name="event_ticket_type"]');
+        var allDay = form.querySelector('[name="event_all_day"]');
+
+        function sync() {
+            if (attendance) {
+                var mode = attendance.value;
+                toggle('event_online_url', mode !== 'offline');
+                ['event_venue', 'event_location', 'event_city', 'event_postcode', 'event_country'].forEach(function (n) {
+                    toggle(n, mode !== 'online');
+                });
+            }
+            if (ticket) {
+                toggle('event_price', ticket.value === 'paid');
+            }
+            if (allDay) {
+                toggle('event_start_time', !allDay.checked);
+                toggle('event_end_time', !allDay.checked);
+            }
+        }
+        [attendance, ticket, allDay].forEach(function (el) {
+            if (el) {
+                el.addEventListener('change', sync);
+            }
+        });
+        sync();
+
+        var start = form.querySelector('[name="event_start_date"]');
+        var end = form.querySelector('[name="event_end_date"]');
+        if (start && end) {
+            start.addEventListener('change', function () {
+                end.min = start.value;
+            });
+            if (start.value) {
+                end.min = start.value;
+            }
+        }
+    }
+
+    function ready() {
+        document.querySelectorAll('.eventora-listings').forEach(initListing);
+        document.querySelectorAll('.eventora-calendar').forEach(initCalendar);
+        document.querySelectorAll('.eventora-form').forEach(initForm);
+        var error = document.querySelector('.eventora-submit .eventora-message--error');
+        if (error) {
+            error.focus();
+        }
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('.eventora-confirm');
+            if (link && !window.confirm(data.confirm || 'Are you sure?')) {
+                e.preventDefault();
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ready);
+    } else {
+        ready();
+    }
+}());

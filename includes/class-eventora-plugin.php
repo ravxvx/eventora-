@@ -1,0 +1,69 @@
+<?php
+/**
+ * Plugin bootstrap.
+ *
+ * @package Eventora
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class Eventora_Plugin
+{
+    /** @var Eventora_Plugin|null */
+    private static $instance = null;
+
+    /**
+     * Singleton.
+     *
+     * @return Eventora_Plugin
+     */
+    public static function instance()
+    {
+        if (null === self::$instance) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    /**
+     * Wire everything up.
+     */
+    private function __construct()
+    {
+        Eventora_Post_Types::init();
+        Eventora_Frontend::init();
+        Eventora_Shortcodes::init();
+        Eventora_Forms::init();
+        Eventora_Dashboard::init();
+        Eventora_Ajax::init();
+        Eventora_Emails::init();
+        Eventora_Cron::init();
+        Eventora_Blocks::init();
+        add_action(
+            'widgets_init',
+            static function () {
+                register_widget('Eventora_Widget');
+            }
+        );
+        if (is_admin()) {
+            Eventora_Admin::init();
+            Eventora_Field_Editor::init();
+        }
+        add_action('init', [$this, 'maybe_upgrade'], 20);
+    }
+
+    /**
+     * Run after updates.
+     *
+     * @return void
+     */
+    public function maybe_upgrade()
+    {
+        if (get_option('eventora_version') !== EVENTORA_VERSION) {
+            update_option('eventora_version', EVENTORA_VERSION);
+            flush_rewrite_rules(false);
+        }
+    }
+}

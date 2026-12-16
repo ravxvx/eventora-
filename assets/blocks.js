@@ -1,0 +1,90 @@
+/* Eventora blocks: server-rendered previews with simple settings. No build step. */
+(function (wp) {
+    'use strict';
+    if (!wp || !wp.blocks) {
+        return;
+    }
+    var el = wp.element.createElement;
+    var __ = wp.i18n.__;
+    var be = wp.blockEditor;
+    var c = wp.components;
+    var SSR = wp.serverSideRender;
+    var cats = [{ value: '', label: __('All categories', 'eventora') }].concat((window.eventoraBlocks && window.eventoraBlocks.categories) || []);
+
+    function preview(name, props) {
+        return el('div', be.useBlockProps(),
+            el(c.Disabled, null, el(SSR, { block: name, attributes: props.attributes }))
+        );
+    }
+
+    function panel(title, children) {
+        return el(be.InspectorControls, null, el(c.PanelBody, { title: title, initialOpen: true }, children));
+    }
+
+    var defs = {
+        'eventora/events': {
+            title: __('Event listings', 'eventora'),
+            description: __('Events with search, filters, grid or list view and pagination.', 'eventora'),
+            icon: 'calendar-alt',
+            controls: function (props) {
+                var a = props.attributes;
+                var set = props.setAttributes;
+                return panel(__('Listing settings', 'eventora'), [
+                    el(c.RangeControl, { key: 'pp', label: __('Events per page', 'eventora'), min: 1, max: 50, value: a.perPage, onChange: function (v) { set({ perPage: v }); } }),
+                    el(c.SelectControl, { key: 'ly', label: __('Layout', 'eventora'), value: a.layout, options: [{ value: 'grid', label: __('Grid', 'eventora') }, { value: 'list', label: __('List', 'eventora') }], onChange: function (v) { set({ layout: v }); } }),
+                    el(c.SelectControl, { key: 'sh', label: __('Which events', 'eventora'), value: a.show, options: [{ value: 'upcoming', label: __('Upcoming', 'eventora') }, { value: 'past', label: __('Past', 'eventora') }, { value: 'all', label: __('All', 'eventora') }], onChange: function (v) { set({ show: v }); } }),
+                    el(c.SelectControl, { key: 'ct', label: __('Category', 'eventora'), value: a.category, options: cats, onChange: function (v) { set({ category: v }); } }),
+                    el(c.SelectControl, { key: 'pg', label: __('Pagination', 'eventora'), value: a.pagination, options: [{ value: 'load_more', label: __('“Load more” button', 'eventora') }, { value: 'numbers', label: __('Page numbers', 'eventora') }, { value: 'none', label: __('None', 'eventora') }], onChange: function (v) { set({ pagination: v }); } }),
+                    el(c.ToggleControl, { key: 'sf', label: __('Show search and filters', 'eventora'), checked: a.showFilters, onChange: function (v) { set({ showFilters: v }); } })
+                ]);
+            }
+        },
+        'eventora/upcoming': {
+            title: __('Upcoming events', 'eventora'),
+            description: __('A short list of the next events.', 'eventora'),
+            icon: 'list-view',
+            controls: function (props) {
+                var a = props.attributes;
+                var set = props.setAttributes;
+                return panel(__('Settings', 'eventora'), [
+                    el(c.TextControl, { key: 't', label: __('Heading', 'eventora'), value: a.title, onChange: function (v) { set({ title: v }); } }),
+                    el(c.RangeControl, { key: 'l', label: __('Number of events', 'eventora'), min: 1, max: 20, value: a.limit, onChange: function (v) { set({ limit: v }); } }),
+                    el(c.SelectControl, { key: 'c', label: __('Category', 'eventora'), value: a.category, options: cats, onChange: function (v) { set({ category: v }); } }),
+                    el(c.ToggleControl, { key: 'i', label: __('Show images', 'eventora'), checked: a.showImage, onChange: function (v) { set({ showImage: v }); } })
+                ]);
+            }
+        },
+        'eventora/calendar': {
+            title: __('Event calendar', 'eventora'),
+            description: __('A month calendar of events.', 'eventora'),
+            icon: 'calendar',
+            controls: function (props) {
+                return panel(__('Settings', 'eventora'), [
+                    el(c.SelectControl, { key: 'c', label: __('Category', 'eventora'), value: props.attributes.category, options: cats, onChange: function (v) { props.setAttributes({ category: v }); } })
+                ]);
+            }
+        },
+        'eventora/submit-event': { title: __('Submit event form', 'eventora'), description: __('Visitors submit events from the front end.', 'eventora'), icon: 'edit' },
+        'eventora/dashboard': { title: __('Event dashboard', 'eventora'), description: __('Users manage their events, organizers and venues.', 'eventora'), icon: 'dashboard' },
+        'eventora/organizers': { title: __('Organizer directory', 'eventora'), description: __('All organizers, A to Z.', 'eventora'), icon: 'groups' },
+        'eventora/venues': { title: __('Venue directory', 'eventora'), description: __('All venues, A to Z.', 'eventora'), icon: 'location' }
+    };
+
+    Object.keys(defs).forEach(function (name) {
+        var d = defs[name];
+        wp.blocks.registerBlockType(name, {
+            apiVersion: 3,
+            title: d.title,
+            description: d.description,
+            icon: d.icon,
+            category: 'widgets',
+            keywords: ['eventora', __('events', 'eventora')],
+            edit: function (props) {
+                return el(wp.element.Fragment, null, d.controls ? d.controls(props) : null, preview(name, props));
+            },
+            save: function () {
+                return null;
+            }
+        });
+    });
+}(window.wp));

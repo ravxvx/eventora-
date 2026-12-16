@@ -1,0 +1,32 @@
+.eventora-admin-box { display: grid; gap: 16px; }
+.eventora-admin-section { border: 1px solid #dcdcde; border-radius: 6px; padding: 12px 16px 16px; margin: 0; }
+.eventora-admin-section legend { font-weight: 600; padding: 0 6px; }
+.eventora-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 20px; }
+.eventora-admin-box .eventora-field { display: flex; flex-direction: column; gap: 4px; }
+.eventora-admin-box .eventora-label { font-weight: 600; }
+.eventora-admin-box .eventora-input, .eventora-admin-box select { width: 100%; max-width: 100%; }
+.eventora-admin-box .eventora-desc { margin: 0; color: #646970; font-size: 12px; }
+.eventora-admin-box .eventora-checklist { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.eventora-admin-box .eventora-field--organizers, .eventora-admin-box .eventora-field--textarea, .eventora-admin-box .eventora-field--multiselect { grid-column: 1 / -1; }
+.eventora-admin-box .eventora-field.is-hidden { display: none; }
+.eventora-admin-box .eventora-optional, .eventora-admin-box .eventora-required { display: none; }
+.eventora-muted { color: #646970; }
+.eventora-missing { color: #b32d2e; }
+.eventora-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #f0f0f1; }
+.eventora-pill--upcoming { background: #e7f5ea; color: #1d6b31; }
+.eventora-pill--live { background: #d1f0d9; color: #0f5223; }
+.eventora-pill--cancelled { background: #fbe9e9; color: #8a1f1f; }
+.eventora-pill--postponed, .eventora-pill--rescheduled { background: #fcf3d9; color: #775a00; }
+.eventora-pill--moved { background: #e4eefb; color: #1d3f75; }
+.column-eventora_when { width: 15%; }
+.column-eventora_where { width: 15%; }
+.column-eventora_state { width: 120px; }
+.eventora-settings .eventora-tab { display: none; }
+.eventora-settings .eventora-tab.is-active { display: block; }
+.eventora-settings .eventora-roles { margin: 8px 0 0 24px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.eventora-fields-table td { vertical-align: top; }
+.eventora-fields-table input[type="text"] { width: 100%; margin-bottom: 4px; }
+.eventora-fields-table .col-check { width: 80px; text-align: center; }
+.eventora-fields-table .col-order { width: 70px; }
+.eventora-fields-table textarea { width: 100%; margin-top: 4px; }
+.eventora-shortcodes .eventora-opts { display: inline-block; white-space: normal; word-break: break-word; }
