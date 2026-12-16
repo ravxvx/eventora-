@@ -69,7 +69,11 @@ $eventora_cells = (int) ceil(($args['offset'] + $args['in_month']) / 7) * 7;
                         <?php if ($eventora_events) : ?>
                             <ul>
                                 <?php foreach (array_slice($eventora_events, 0, 3) as $eventora_e) : ?>
-                                    <li class="<?php echo 'cancelled' === $eventora_e->status() ? 'is-cancelled' : ''; ?>">
+                                    <?php
+                                    $eventora_cats = get_the_terms($eventora_e->id, Eventora_Post_Types::CATEGORY);
+                                    $eventora_hue  = eventora_hue($eventora_cats && !is_wp_error($eventora_cats) ? (int) $eventora_cats[0]->term_id : (int) $eventora_e->id);
+                                    ?>
+                                    <li class="<?php echo 'cancelled' === $eventora_e->status() ? 'is-cancelled' : ''; ?>" style="--eventora-hue: <?php echo (int) $eventora_hue; ?>">
                                         <a href="<?php echo esc_url(get_permalink($eventora_e->post)); ?>" title="<?php echo esc_attr(wp_strip_all_tags(get_the_title($eventora_e->post))); ?>">
                                             <?php if (!$eventora_e->is_all_day() && '1' !== $eventora_e->meta('no_start_time') && $eventora_e->start()->format('Y-m-d') === $eventora_date) : ?>
                                                 <span class="eventora-calendar__time"><?php echo esc_html(wp_date(get_option('time_format'), $eventora_e->start()->getTimestamp(), $eventora_e->timezone())); ?></span>

@@ -19,6 +19,8 @@ $eventora_status = $eventora_e->status_label();
 $eventora_terms  = get_the_terms($eventora_e->id, Eventora_Post_Types::TYPE);
 $eventora_link   = get_permalink($eventora_e->post);
 $eventora_class  = 'eventora-card';
+$eventora_cats   = get_the_terms($eventora_e->id, Eventora_Post_Types::CATEGORY);
+$eventora_hue    = eventora_hue($eventora_cats && !is_wp_error($eventora_cats) ? (int) $eventora_cats[0]->term_id : (int) $eventora_e->id);
 if ($eventora_e->has_ended()) {
     $eventora_class .= ' is-past';
 }
@@ -26,15 +28,20 @@ if ('cancelled' === $eventora_e->status()) {
     $eventora_class .= ' is-cancelled';
 }
 ?>
-<article class="<?php echo esc_attr($eventora_class); ?>">
+<article class="<?php echo esc_attr($eventora_class); ?>" style="--eventora-hue: <?php echo (int) $eventora_hue; ?>">
     <a class="eventora-card__media" href="<?php echo esc_url($eventora_link); ?>" tabindex="-1" aria-hidden="true">
         <?php if (has_post_thumbnail($eventora_e->post)) : ?>
             <?php echo get_the_post_thumbnail($eventora_e->post, 'medium_large', ['loading' => 'lazy', 'alt' => '']); ?>
         <?php else : ?>
-            <span class="eventora-card__placeholder"></span>
+            <span class="eventora-card__placeholder">
+                <?php if ($eventora_cats && !is_wp_error($eventora_cats)) : ?>
+                    <span class="eventora-card__placeholder-label"><?php echo esc_html($eventora_cats[0]->name); ?></span>
+                <?php endif; ?>
+            </span>
         <?php endif; ?>
         <?php if ($eventora_start) : ?>
             <span class="eventora-card__badge">
+                <span class="eventora-card__weekday"><?php echo esc_html(wp_date('D', $eventora_start->getTimestamp(), $eventora_e->timezone())); ?></span>
                 <span class="eventora-card__day"><?php echo esc_html(wp_date('j', $eventora_start->getTimestamp(), $eventora_e->timezone())); ?></span>
                 <span class="eventora-card__month"><?php echo esc_html(wp_date('M', $eventora_start->getTimestamp(), $eventora_e->timezone())); ?></span>
             </span>

@@ -4,7 +4,7 @@ Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,13 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 
 == Changelog ==
 
+= 1.2.0 =
+* New: refreshed front-end design. Event cards with colour per category, weekday date badge and hover effects.
+* New: modern search bar, chips and segmented grid/list switch; filters stack on phones.
+* New: event details card with icon tiles, calendar with coloured entries and today highlight.
+* New: ticket form with ticket options and total box; tickets shown as cards with a QR stub.
+* New: refreshed phone check-in app (gradient header, stat cards, clearer results).
+
 = 1.1.0 =
 * New: repeating events (daily, weekly on chosen days, monthly).
 * New: registrations and ticket types with places limits.
@@ -190,6 +197,9 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New, more modern design for event lists, calendar, event pages, tickets and the check-in app.
 
 = 1.1.0 =
 Registrations, tickets with QR codes, phone check-in, repeating events and attendee emails.

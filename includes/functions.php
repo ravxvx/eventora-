@@ -87,3 +87,16 @@ function eventora_page_url($which)
     }
     return '';
 }
+
+/**
+ * A stable color hue (0–359) for a number, used for image-less cards and
+ * calendar entries so each category keeps its own color.
+ *
+ * @param int $seed Term or post ID.
+ * @return int
+ */
+function eventora_hue($seed)
+{
+    $hues = [250, 330, 160, 20, 200, 280, 45, 0, 185, 300, 120, 220];
+    return (int) apply_filters('eventora_hue', $hues[absint($seed) % count($hues)], $seed);
+}
