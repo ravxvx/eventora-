@@ -59,9 +59,32 @@ class Eventora_Frontend
      */
     public static function enqueue()
     {
-        if (self::is_eventora_view()) {
+        if (self::is_eventora_view() || self::page_uses_eventora()) {
             wp_enqueue_style('eventora');
         }
+    }
+
+    /**
+     * Does the current page contain an Eventora shortcode, block or
+     * Elementor widget? Then load the styles in <head> (no flash of
+     * unstyled content).
+     *
+     * @return bool
+     */
+    private static function page_uses_eventora()
+    {
+        if (!is_singular()) {
+            return false;
+        }
+        $post = get_queried_object();
+        if (!$post instanceof WP_Post) {
+            return false;
+        }
+        if (false !== strpos($post->post_content, '[eventora_') || false !== strpos($post->post_content, '<!-- wp:eventora/')) {
+            return true;
+        }
+        $elementor = get_post_meta($post->ID, '_elementor_data', true);
+        return is_string($elementor) && (false !== strpos($elementor, '[eventora_') || false !== strpos($elementor, '"widgetType":"eventora-'));
     }
 
     /**

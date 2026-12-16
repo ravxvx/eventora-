@@ -41,6 +41,7 @@ class Eventora_Plugin
         Eventora_Emails::init();
         Eventora_Cron::init();
         Eventora_Blocks::init();
+        Eventora_Elementor::init();
         add_action(
             'widgets_init',
             static function () {

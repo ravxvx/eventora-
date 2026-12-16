@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T10:12:48+00:00\n"
+"POT-Creation-Date: 2026-12-16T10:27:07+00:00\n"
 "Project-Id-Version: Eventora 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/eventora\n"
 "X-Domain: eventora\n"
@@ -16,6 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: eventora.php:3
+#: includes/class-eventora-elementor.php:47
 #: includes/class-eventora-post-types.php:44
 msgid "Eventora"
 msgstr ""
@@ -161,6 +162,7 @@ msgid "Ended"
 msgstr ""
 
 #: includes/class-eventora-admin.php:369
+#: includes/elementor-widgets.php:137
 #: assets/blocks.js:35
 msgid "Upcoming"
 msgstr ""
@@ -202,6 +204,7 @@ msgstr ""
 
 #: includes/class-eventora-admin.php:543
 #: includes/class-eventora-install.php:56
+#: includes/elementor-widgets.php:419
 #: assets/blocks.js:68
 msgid "Event dashboard"
 msgstr ""
@@ -211,7 +214,7 @@ msgid "Eventora shortcodes"
 msgstr ""
 
 #: includes/class-eventora-admin.php:563
-msgid "Every shortcode also exists as a block (search for “Eventora” in the block inserter). In Elementor, put a shortcode in the Shortcode widget."
+msgid "Every shortcode also exists as a block (search for “Eventora” in the block inserter). With Elementor, use the widgets in the “Eventora” group of the Elementor panel; in other page builders, put a shortcode in their Shortcode widget."
 msgstr ""
 
 #: includes/class-eventora-admin.php:567
@@ -283,6 +286,12 @@ msgstr ""
 
 #: includes/class-eventora-dashboard.php:206
 msgid "Draft"
+msgstr ""
+
+#: includes/class-eventora-elementor.php:97
+#: includes/class-eventora-widget.php:85
+#: assets/blocks.js:12
+msgid "All categories"
 msgstr ""
 
 #: includes/class-eventora-emails.php:49
@@ -389,7 +398,7 @@ msgstr ""
 #: includes/class-eventora-event.php:384
 #: includes/class-eventora-event.php:395
 #: includes/class-eventora-fields.php:103
-#: includes/class-eventora-frontend.php:344
+#: includes/class-eventora-frontend.php:367
 #: templates/event-details.php:77
 msgid "Online"
 msgstr ""
@@ -686,6 +695,9 @@ msgid "Event title"
 msgstr ""
 
 #: includes/class-eventora-fields.php:82
+#: includes/elementor-widgets.php:146
+#: includes/elementor-widgets.php:268
+#: includes/elementor-widgets.php:340
 #: templates/event-details.php:102
 #: assets/blocks.js:36
 #: assets/blocks.js:52
@@ -1027,11 +1039,11 @@ msgstr ""
 msgid "Are you sure? This cannot be undone."
 msgstr ""
 
-#: includes/class-eventora-frontend.php:161
+#: includes/class-eventora-frontend.php:184
 msgid "Yes"
 msgstr ""
 
-#: includes/class-eventora-frontend.php:210
+#: includes/class-eventora-frontend.php:233
 #: includes/class-eventora-install.php:54
 #: includes/class-eventora-post-types.php:42
 msgid "Events"
@@ -1298,6 +1310,7 @@ msgid "The page should contain %s or the matching block."
 msgstr ""
 
 #: includes/class-eventora-settings.php:257
+#: includes/elementor-widgets.php:111
 #: assets/blocks.js:33
 msgid "Events per page"
 msgstr ""
@@ -1311,6 +1324,7 @@ msgid "Grid (cards)"
 msgstr ""
 
 #: includes/class-eventora-settings.php:264
+#: includes/elementor-widgets.php:126
 #: templates/listings.php:23
 #: assets/blocks.js:34
 msgid "List"
@@ -1595,6 +1609,8 @@ msgstr ""
 
 #: includes/class-eventora-widget.php:38
 #: includes/class-eventora-widget.php:62
+#: includes/elementor-widgets.php:230
+#: includes/elementor-widgets.php:246
 #: templates/profile.php:83
 #: assets/blocks.js:43
 msgid "Upcoming events"
@@ -1612,14 +1628,113 @@ msgstr ""
 msgid "Category:"
 msgstr ""
 
-#: includes/class-eventora-widget.php:85
-#: assets/blocks.js:12
-msgid "All categories"
-msgstr ""
-
 #: includes/class-eventora-widget.php:94
+#: includes/elementor-widgets.php:277
 #: assets/blocks.js:53
 msgid "Show images"
+msgstr ""
+
+#: includes/elementor-widgets.php:65
+msgid "Content"
+msgstr ""
+
+#: includes/elementor-widgets.php:91
+#: assets/blocks.js:26
+msgid "Event listings"
+msgstr ""
+
+#: includes/elementor-widgets.php:107
+msgid "Listing"
+msgstr ""
+
+#: includes/elementor-widgets.php:121
+#: assets/blocks.js:34
+msgid "Layout"
+msgstr ""
+
+#: includes/elementor-widgets.php:125
+#: templates/listings.php:20
+#: assets/blocks.js:34
+msgid "Grid"
+msgstr ""
+
+#: includes/elementor-widgets.php:133
+#: assets/blocks.js:35
+msgid "Which events"
+msgstr ""
+
+#: includes/elementor-widgets.php:138
+#: assets/blocks.js:35
+msgid "Past"
+msgstr ""
+
+#: includes/elementor-widgets.php:139
+#: assets/blocks.js:35
+msgid "All"
+msgstr ""
+
+#: includes/elementor-widgets.php:155
+msgid "Search and filters"
+msgstr ""
+
+#: includes/elementor-widgets.php:164
+#: assets/blocks.js:37
+msgid "Pagination"
+msgstr ""
+
+#: includes/elementor-widgets.php:168
+#: assets/blocks.js:37
+msgid "“Load more” button"
+msgstr ""
+
+#: includes/elementor-widgets.php:169
+#: assets/blocks.js:37
+msgid "Page numbers"
+msgstr ""
+
+#: includes/elementor-widgets.php:170
+#: assets/blocks.js:37
+msgid "None"
+msgstr ""
+
+#: includes/elementor-widgets.php:179
+msgid "Colors"
+msgstr ""
+
+#: includes/elementor-widgets.php:186
+msgid "Accent color"
+msgstr ""
+
+#: includes/elementor-widgets.php:250
+#: assets/blocks.js:50
+msgid "Heading"
+msgstr ""
+
+#: includes/elementor-widgets.php:258
+#: assets/blocks.js:51
+msgid "Number of events"
+msgstr ""
+
+#: includes/elementor-widgets.php:320
+#: assets/blocks.js:58
+msgid "Event calendar"
+msgstr ""
+
+#: includes/elementor-widgets.php:336
+msgid "Calendar"
+msgstr ""
+
+#: includes/elementor-widgets.php:375
+#: assets/blocks.js:67
+msgid "Submit event form"
+msgstr ""
+
+#: includes/elementor-widgets.php:391
+msgid "Fields and who can submit are set under Eventora > Form fields and Eventora > Settings."
+msgstr ""
+
+#: includes/elementor-widgets.php:435
+msgid "Logged-in users see and manage their own events, organizers and venues here."
 msgstr ""
 
 #: templates/calendar.php:23
@@ -1848,11 +1963,6 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: templates/listings.php:20
-#: assets/blocks.js:34
-msgid "Grid"
-msgstr ""
-
 #: templates/no-events.php:17
 msgid "Try another date or fewer filters."
 msgstr ""
@@ -1930,10 +2040,6 @@ msgstr ""
 msgid "Submit event"
 msgstr ""
 
-#: assets/blocks.js:26
-msgid "Event listings"
-msgstr ""
-
 #: assets/blocks.js:27
 msgid "Events with search, filters, grid or list view and pagination."
 msgstr ""
@@ -1942,60 +2048,12 @@ msgstr ""
 msgid "Listing settings"
 msgstr ""
 
-#: assets/blocks.js:34
-msgid "Layout"
-msgstr ""
-
-#: assets/blocks.js:35
-msgid "Which events"
-msgstr ""
-
-#: assets/blocks.js:35
-msgid "Past"
-msgstr ""
-
-#: assets/blocks.js:35
-msgid "All"
-msgstr ""
-
-#: assets/blocks.js:37
-msgid "Pagination"
-msgstr ""
-
-#: assets/blocks.js:37
-msgid "“Load more” button"
-msgstr ""
-
-#: assets/blocks.js:37
-msgid "Page numbers"
-msgstr ""
-
-#: assets/blocks.js:37
-msgid "None"
-msgstr ""
-
 #: assets/blocks.js:38
 msgid "Show search and filters"
 msgstr ""
 
-#: assets/blocks.js:50
-msgid "Heading"
-msgstr ""
-
-#: assets/blocks.js:51
-msgid "Number of events"
-msgstr ""
-
-#: assets/blocks.js:58
-msgid "Event calendar"
-msgstr ""
-
 #: assets/blocks.js:59
 msgid "A month calendar of events."
-msgstr ""
-
-#: assets/blocks.js:67
-msgid "Submit event form"
 msgstr ""
 
 #: assets/blocks.js:67

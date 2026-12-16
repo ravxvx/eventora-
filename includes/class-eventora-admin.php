@@ -560,7 +560,7 @@ class Eventora_Admin
         ?>
         <div class="wrap eventora-shortcodes">
             <h1><?php esc_html_e('Eventora shortcodes', 'eventora'); ?></h1>
-            <p><?php esc_html_e('Every shortcode also exists as a block (search for “Eventora” in the block inserter). In Elementor, put a shortcode in the Shortcode widget.', 'eventora'); ?></p>
+            <p><?php esc_html_e('Every shortcode also exists as a block (search for “Eventora” in the block inserter). With Elementor, use the widgets in the “Eventora” group of the Elementor panel; in other page builders, put a shortcode in their Shortcode widget.', 'eventora'); ?></p>
             <table class="widefat striped">
                 <thead>
                     <tr>

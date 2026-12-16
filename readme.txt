@@ -70,7 +70,9 @@ Rename, reorder, hide or require any field of the event, organizer and venue for
 
 Blocks: Event listings, Upcoming events, Event calendar, Submit event form, Event dashboard, Organizer directory and Venue directory.
 
-Shortcodes for page builders such as Elementor: `[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]` and `[eventora_venue]`. All options are listed under Eventora > Shortcodes.
+Elementor widgets: when Elementor is active, an "Eventora" group appears in the Elementor panel with Event listings, Upcoming events, Event calendar, Submit event form and Event dashboard widgets (with an accent color setting).
+
+Shortcodes for any page builder: `[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]` and `[eventora_venue]`. All options are listed under Eventora > Shortcodes.
 
 A classic "Upcoming events" widget is included for older themes.
 
@@ -100,7 +102,7 @@ Yes. Eventora uses your theme's fonts and colors and works with block themes and
 
 = Does it work with Elementor and other page builders? =
 
-Yes. Put any Eventora shortcode in the builder's Shortcode widget.
+Yes. With Elementor, use the widgets in the "Eventora" group of the Elementor panel. With other builders, put any Eventora shortcode in the builder's Shortcode widget.
 
 = Can people submit events without an account? =
 
