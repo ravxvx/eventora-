@@ -156,7 +156,10 @@ class Eventora_Notifications
             $html .= '<br><span style="font-family:monospace;font-size:16px;letter-spacing:2px">' . esc_html(Eventora_Attendees::pretty_code($row->code)) . '</span>';
             $html .= '</td></tr></table>';
         }
-        $html .= '<p><a href="' . esc_url(Eventora_Attendees::booking_url($booking, $event->id)) . '">' . esc_html__('View or print your tickets', 'eventora') . '</a> · <a href="' . esc_url($event->ics_url()) . '">' . esc_html__('Add to calendar', 'eventora') . '</a></p>';
+        $gcal  = eventora_setting('gcal_email', 1) ? $event->google_calendar_url() : '';
+        $html .= '<p><a href="' . esc_url(Eventora_Attendees::booking_url($booking, $event->id)) . '">' . esc_html__('View or print your tickets', 'eventora') . '</a>'
+            . ($gcal ? ' · <a href="' . esc_url($gcal) . '">' . esc_html__('Add to Google Calendar', 'eventora') . '</a>' : '')
+            . ' · <a href="' . esc_url($event->ics_url()) . '">' . esc_html($gcal ? __('Apple / Outlook (.ics)', 'eventora') : __('Add to calendar', 'eventora')) . '</a></p>';
         self::send_html($first->email, $subject, $html);
     }
 

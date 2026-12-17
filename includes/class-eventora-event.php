@@ -605,7 +605,8 @@ class Eventora_Event
             'action'   => 'TEMPLATE',
             'text'     => wp_strip_all_tags(get_the_title($this->post)),
             'dates'    => $dates,
-            'details'  => wp_trim_words(wp_strip_all_tags(strip_shortcodes($this->post->post_content)), 40) . "\n" . get_permalink($this->post),
+            // esc_url() drops line breaks, so keep it on one line.
+            'details'  => trim(wp_trim_words(wp_strip_all_tags(strip_shortcodes($this->post->post_content)), 40) . ' ' . get_permalink($this->post)),
             'location' => 'online' === $this->attendance() ? get_permalink($this->post) : $this->address_text(),
         ];
         return 'https://calendar.google.com/calendar/render?' . http_build_query($args, '', '&', PHP_QUERY_RFC3986);

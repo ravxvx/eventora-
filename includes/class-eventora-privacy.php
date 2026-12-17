@@ -144,7 +144,7 @@ class Eventora_Privacy
         }
         wp_add_privacy_policy_content(
             'Eventora',
-            wp_kses_post(wpautop(__('When you register for an event we store your name, email address, phone number (if asked), your tickets and when you checked in. We use them to send your tickets, reminders and messages about the event, and to let the organizer check you in. If you choose to receive news about future events, we keep that choice with your booking. Paid tickets are processed by our shop and payment provider.', 'eventora')))
+            wp_kses_post(wpautop(__('When you register for an event we store your name, email address, phone number (if asked), your tickets and when you checked in. We use them to send your tickets, reminders and messages about the event, and to let the organizer check you in. If you choose to receive news about future events, we keep that choice with your booking. Paid tickets are processed by our shop and payment provider.', 'eventora') . "\n\n" . __('Maps on event and venue pages are provided by Google Maps. When a map is shown, your browser connects to Google, which receives your IP address and the address of the place. “Add to Google Calendar” and calendar subscription links open Google Calendar only when you click them. See the Google Privacy Policy: https://policies.google.com/privacy', 'eventora')))
         );
     }
 }

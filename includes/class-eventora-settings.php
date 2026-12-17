@@ -52,7 +52,7 @@ class Eventora_Settings
             // Single event page.
             'single_details'         => 1,
             'show_map_link'          => 1,
-            'embed_map'              => 0,
+            'embed_map'              => 1,
             'show_related'           => 1,
             'show_share'             => 1,
             'schema'                 => 1,
@@ -91,6 +91,17 @@ class Eventora_Settings
             'style_radius'           => 'round',
             'style_shadow'           => 'soft',
             'style_category_colors'  => 1,
+            // Maps and calendars.
+            'google_maps_key'        => '',
+            'google_geocode_key'     => '',
+            'google_geocode'         => 1,
+            'google_map_id'          => '',
+            'map_consent'            => 1,
+            'map_on_venue'           => 1,
+            'map_zoom'               => 15,
+            'map_height'             => 360,
+            'subscribe_listings'     => 0,
+            'gcal_email'             => 1,
             // Housekeeping.
             'finished_action'        => 'none',
             'finished_after_days'    => 30,
@@ -231,7 +242,14 @@ class Eventora_Settings
         $shadow                     = isset($input['style_shadow']) ? sanitize_key($input['style_shadow']) : 'soft';
         $out['style_shadow']        = in_array($shadow, ['none', 'soft', 'strong'], true) ? $shadow : 'soft';
 
+        foreach (['google_maps_key', 'google_geocode_key', 'google_map_id'] as $k) {
+            $out[$k] = isset($input[$k]) ? substr(preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $input[$k]), 0, 100) : '';
+        }
+        $out['map_zoom']            = isset($input['map_zoom']) ? max(3, min(20, absint($input['map_zoom']))) : 15;
+        $out['map_height']          = isset($input['map_height']) ? max(200, min(800, absint($input['map_height']))) : 360;
+
         $checkboxes = [
+            'google_geocode', 'map_consent', 'map_on_venue', 'subscribe_listings', 'gcal_email',
             'style_category_colors', 'hide_past', 'hide_cancelled', 'enable_categories', 'enable_types', 'enable_price_filter',
             'requires_approval', 'edit_pending', 'allow_new_organizers', 'allow_new_venues',
             'single_details', 'show_map_link', 'embed_map', 'show_related', 'show_share', 'schema', 'ics_feed',
@@ -245,6 +263,91 @@ class Eventora_Settings
 
         self::$cache = null;
         return $out;
+    }
+
+    /**
+     * Google Maps and Google Calendar tab.
+     *
+     * @param array  $s    Settings.
+     * @param string $name Option name.
+     * @return void
+     */
+    private static function maps_tab($s, $name)
+    {
+        $feed = Eventora_Google::feed_url();
+        ?>
+        <div class="eventora-tab" id="eventora-tab-maps">
+            <h2><?php esc_html_e('Google Maps', 'eventora'); ?></h2>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('Maps', 'eventora'); ?></th>
+                    <td>
+                        <?php
+                        self::checkbox('embed_map', __('Show a map on event pages', 'eventora'), $s);
+                        self::checkbox('map_on_venue', __('Show a map on venue pages', 'eventora'), $s);
+                        self::checkbox('map_consent', __('Load maps only after the visitor clicks “Show the map” (recommended in the EU: nothing is sent to Google before that)', 'eventora'), $s);
+                        ?>
+                        <p class="description"><?php esc_html_e('Maps of one place work without an API key. With a key they use the official Maps Embed API, and you can also show a map of all events with [eventora_map] or the “Map of events” block.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="eventora-map-zoom"><?php esc_html_e('Zoom and height', 'eventora'); ?></label></th>
+                    <td>
+                        <label><?php esc_html_e('Zoom', 'eventora'); ?> <input type="number" min="3" max="20" id="eventora-map-zoom" name="<?php echo esc_attr($name); ?>[map_zoom]" value="<?php echo esc_attr($s['map_zoom']); ?>" class="small-text"></label>
+                        &nbsp;
+                        <label><?php esc_html_e('Height (px)', 'eventora'); ?> <input type="number" min="200" max="800" step="10" name="<?php echo esc_attr($name); ?>[map_height]" value="<?php echo esc_attr($s['map_height']); ?>" class="small-text"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="eventora-gkey"><?php esc_html_e('Google Maps API key', 'eventora'); ?></label></th>
+                    <td>
+                        <input type="text" id="eventora-gkey" class="regular-text code" autocomplete="off" spellcheck="false" name="<?php echo esc_attr($name); ?>[google_maps_key]" value="<?php echo esc_attr($s['google_maps_key']); ?>" placeholder="AIza…">
+                        <p class="description">
+                            <?php esc_html_e('Optional. In the Google Cloud console, create a key, turn on “Maps JavaScript API” and “Maps Embed API”, and restrict the key to your website address. The key is visible in your pages, which is normal for browser keys.', 'eventora'); ?>
+                            <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener"><?php esc_html_e('How to get a key', 'eventora'); ?></a>
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Find places automatically', 'eventora'); ?></th>
+                    <td>
+                        <?php self::checkbox('google_geocode', __('Look up the map position of venues and events when they are saved (uses the Geocoding API)', 'eventora'), $s); ?>
+                        <p>
+                            <label for="eventora-gkey2"><?php esc_html_e('Server key for the Geocoding API (optional)', 'eventora'); ?></label><br>
+                            <input type="text" id="eventora-gkey2" class="regular-text code" autocomplete="off" spellcheck="false" name="<?php echo esc_attr($name); ?>[google_geocode_key]" value="<?php echo esc_attr($s['google_geocode_key']); ?>">
+                        </p>
+                        <p class="description"><?php esc_html_e('A key restricted to your website does not work from the server. Add a second key restricted to the Geocoding API (and your server IP), or leave this empty to try the key above. You can always place the pin by hand in the “Map location” box.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="eventora-mapid"><?php esc_html_e('Map ID', 'eventora'); ?></label></th>
+                    <td>
+                        <input type="text" id="eventora-mapid" class="regular-text code" name="<?php echo esc_attr($name); ?>[google_map_id]" value="<?php echo esc_attr($s['google_map_id']); ?>">
+                        <p class="description"><?php esc_html_e('Optional. A Map ID from the Google Cloud console gives the map of events your own map style and modern markers.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+            </table>
+
+            <h2><?php esc_html_e('Google Calendar', 'eventora'); ?></h2>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('Add to calendar', 'eventora'); ?></th>
+                    <td>
+                        <?php self::checkbox('gcal_email', __('Add a “Google Calendar” link to ticket emails', 'eventora'), $s); ?>
+                        <p class="description"><?php esc_html_e('Event pages, booking pages and ticket cards always offer “Google Calendar” and “Apple / Outlook (.ics)” buttons.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Calendar subscription', 'eventora'); ?></th>
+                    <td>
+                        <?php self::checkbox('subscribe_listings', __('Show “Subscribe in Google Calendar / Apple / Outlook” buttons under event listings', 'eventora'), $s); ?>
+                        <p class="description"><?php esc_html_e('Visitors who subscribe get every new event in their calendar by themselves. Google refreshes subscribed calendars every few hours. Needs the calendar feed (Event page tab). You can also place the buttons anywhere with [eventora_subscribe] or the “Calendar subscription” block.', 'eventora'); ?></p>
+                        <p><a href="<?php echo esc_url(Eventora_Google::google_subscribe_url($feed)); ?>" target="_blank" rel="noopener"><?php esc_html_e('Try: subscribe in Google Calendar', 'eventora'); ?></a> · <code><?php echo esc_html($feed); ?></code></p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <?php
     }
 
     /**
@@ -403,6 +506,7 @@ class Eventora_Settings
             'attendees'  => __('Attendee emails', 'eventora'),
             'emails'     => __('Emails', 'eventora'),
             'appearance' => __('Appearance', 'eventora'),
+            'maps'       => __('Maps and calendars', 'eventora'),
             'cleanup'    => __('Housekeeping', 'eventora'),
         ];
         ?>
@@ -562,7 +666,6 @@ class Eventora_Settings
                                 <?php
                                 self::checkbox('single_details', __('Add the event details box (date, place, tickets, organizer) to event pages', 'eventora'), $s);
                                 self::checkbox('show_map_link', __('Show a “Get directions” link to the map', 'eventora'), $s);
-                                self::checkbox('embed_map', __('Embed a Google map on the event page (the map loads from google.com when the page is viewed)', 'eventora'), $s);
                                 self::checkbox('show_related', __('Show related events', 'eventora'), $s);
                                 self::checkbox('show_share', __('Show share links', 'eventora'), $s);
                                 ?>
@@ -698,6 +801,8 @@ class Eventora_Settings
                 </div>
 
                 <?php self::appearance_tab($s, $name); ?>
+
+                <?php self::maps_tab($s, $name); ?>
 
                 <div class="eventora-tab" id="eventora-tab-cleanup">
                     <table class="form-table" role="presentation">

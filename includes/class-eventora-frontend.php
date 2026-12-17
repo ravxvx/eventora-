@@ -156,6 +156,9 @@ class Eventora_Frontend
                 $content = Eventora_Registration::booking_html($event) . $content;
             }
         } else {
+            if (Eventora_Post_Types::VENUE === $post->post_type) {
+                $content .= Eventora_Google::venue_map($post);
+            }
             $content .= Eventora_Shortcodes::profile($post->ID, $post->post_type, false);
         }
         self::$in_content = false;
@@ -317,20 +320,28 @@ class Eventora_Frontend
         $which = sanitize_key(wp_unslash($_GET['eventora_ics']));
         $events = [];
         $name   = 'events';
+        $term   = null;
 
         if ('feed' === $which) {
             if (!eventora_setting('ics_feed')) {
                 return;
             }
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only feed.
+            $category = isset($_GET['category']) ? sanitize_title(wp_unslash($_GET['category'])) : '';
             $q = Eventora_Query::run(
                 Eventora_Query::clean_filters(
                     [
                         'show'      => 'upcoming',
                         'per_page'  => 100,
                         'cancelled' => 'yes',
+                        'category'  => $category,
                     ]
                 )
             );
+            if ('' !== $category) {
+                $term = get_term_by('slug', $category, Eventora_Post_Types::CATEGORY);
+                $name = $term ? 'events-' . $term->slug : $name;
+            }
             $events = array_filter(array_map('eventora_event', $q->posts));
         } else {
             $event = eventora_event((int) $which);
@@ -347,8 +358,13 @@ class Eventora_Frontend
             'PRODID:-//Eventora//' . self::ics_text(get_bloginfo('name')) . '//EN',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
-            'X-WR-CALNAME:' . self::ics_text(get_bloginfo('name')),
+            'X-WR-CALNAME:' . self::ics_text(get_bloginfo('name') . ($term ? ' – ' . $term->name : '')),
         ];
+        if ('feed' === $which) {
+            // Ask calendar apps to check for new events a few times a day.
+            $lines[] = 'REFRESH-INTERVAL;VALUE=DURATION:PT6H';
+            $lines[] = 'X-PUBLISHED-TTL:PT6H';
+        }
         foreach ($events as $event) {
             $lines = array_merge($lines, self::ics_event($event));
         }

@@ -39,6 +39,8 @@ class Eventora_Shortcodes
             'eventora_venue'            => 'venue',
             'eventora_registration'     => 'registration',
             'eventora_my_tickets'       => 'my_tickets',
+            'eventora_map'              => 'map',
+            'eventora_subscribe'        => 'subscribe',
         ];
         foreach ($map as $tag => $method) {
             add_shortcode($tag, [__CLASS__, $method]);
@@ -67,6 +69,8 @@ class Eventora_Shortcodes
             'eventora_dashboard'        => [__('Logged-in users manage their events, organizers and venues.', 'eventora'), ''],
             'eventora_registration'     => [__('Registration and ticket form of an event (it is already added to event pages automatically).', 'eventora'), 'id="123"'],
             'eventora_my_tickets'       => [__('The logged-in visitor’s bookings with links to their tickets.', 'eventora'), ''],
+            'eventora_map'              => [__('Google map with a pin for every upcoming in-person event (needs a Google Maps API key).', 'eventora'), 'category="slug" type="slug" limit="100" height="440"'],
+            'eventora_subscribe'        => [__('Buttons to subscribe to your events in Google Calendar, Apple Calendar or Outlook.', 'eventora'), 'category="slug" title="Never miss an event" compact="yes|no"'],
             'eventora_organizers'       => [__('Directory of all organizers.', 'eventora'), 'show_events="yes|no"'],
             'eventora_venues'           => [__('Directory of all venues.', 'eventora'), 'show_events="yes|no"'],
             'eventora_organizer'        => [__('One organizer with their upcoming events.', 'eventora'), 'id="123"'],
@@ -164,6 +168,10 @@ class Eventora_Shortcodes
         ];
 
         $query = Eventora_Query::run($f);
+        $subscribe = '';
+        if (eventora_setting('subscribe_listings') && eventora_setting('ics_feed') && 'past' !== $f['show']) {
+            $subscribe = Eventora_Google::subscribe_html(['category' => is_string($atts['category']) && false === strpos($atts['category'], ',') && !is_numeric($atts['category']) ? $atts['category'] : '']);
+        }
         return eventora_template_html(
             'listings',
             [
@@ -179,7 +187,7 @@ class Eventora_Shortcodes
                 'config'  => $config,
                 'toggle'  => true,
             ]
-        );
+        ) . $subscribe;
     }
 
     /**
@@ -476,6 +484,28 @@ class Eventora_Shortcodes
         }
         self::assets();
         return Eventora_Registration::form_html($event, true);
+    }
+
+    /**
+     * [eventora_map].
+     *
+     * @param array|string $atts Attributes.
+     * @return string
+     */
+    public static function map($atts)
+    {
+        return Eventora_Google::events_map_html(is_array($atts) ? $atts : []);
+    }
+
+    /**
+     * [eventora_subscribe].
+     *
+     * @param array|string $atts Attributes.
+     * @return string
+     */
+    public static function subscribe($atts)
+    {
+        return Eventora_Google::subscribe_html(is_array($atts) ? $atts : []);
     }
 
     /**

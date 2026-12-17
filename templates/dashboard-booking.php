@@ -58,6 +58,9 @@ $eventora_start = (int) $eventora_b['start'];
                 <span class="eventora-bk__status is-cancelled"><?php esc_html_e('Event cancelled', 'eventora'); ?></span>
             <?php endif; ?>
         </p>
+        <?php if ('confirmed' === $eventora_st || 'pending' === $eventora_st) : ?>
+            <?php echo Eventora_Google::add_links_html($eventora_ev); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+        <?php endif; ?>
         <a class="eventora-button eventora-button--primary eventora-bk__open" href="<?php echo esc_url($eventora_b['url']); ?>"><?php echo 'cancelled' === $eventora_st ? esc_html__('View booking', 'eventora') : esc_html__('Show tickets', 'eventora'); ?></a>
     </div>
     <?php if (!empty($args['qr']) && $eventora_first && 'confirmed' === $eventora_first->status) : ?>

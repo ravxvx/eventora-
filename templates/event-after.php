@@ -17,7 +17,6 @@ if (!defined('ABSPATH')) {
 $eventora_e          = $args['event'];
 $eventora_video      = $eventora_e->meta('video_url');
 $eventora_organizers = $eventora_e->organizers();
-$eventora_address    = $eventora_e->address_text();
 ?>
 <div class="eventora eventora-after">
     <?php if ($eventora_video) : ?>
@@ -29,11 +28,10 @@ $eventora_address    = $eventora_e->address_text();
         <?php endif; ?>
     <?php endif; ?>
 
-    <?php if (eventora_setting('embed_map') && $eventora_address && 'online' !== $eventora_e->attendance()) : ?>
-        <div class="eventora-map">
-            <iframe title="<?php esc_attr_e('Map', 'eventora'); ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="<?php echo esc_url('https://maps.google.com/maps?q=' . rawurlencode($eventora_address) . '&z=15&output=embed'); ?>"></iframe>
-        </div>
-    <?php endif; ?>
+    <?php
+    $eventora_map = Eventora_Google::event_map($eventora_e);
+    echo $eventora_map; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Eventora_Google::embed_html().
+    ?>
 
     <?php if ($eventora_organizers) : ?>
         <section class="eventora-organizers">

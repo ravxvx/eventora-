@@ -4,7 +4,7 @@ Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,15 @@ A clean month calendar of your events with previous / next navigation. On phones
 
 Rename, reorder, hide or require any field of the event, organizer and venue forms, and add your own fields (text, number, date, drop-down, multiple choice, checkbox and more). Custom fields can be shown on the event page.
 
+= Google Maps and Google Calendar =
+
+* A map on event pages and venue pages. It works without an API key; add a Google Maps API key to use the official Maps Embed API
+* GDPR-friendly: by default the map loads only after the visitor clicks "Show the map", so nothing is sent to Google before that
+* Map of events: one Google map with a pin for every upcoming in-person event, with photo, date and link in each pin (block "Map of events" or `[eventora_map]`, needs an API key)
+* "Map location" box on venues and events: find the place from the address and drag the pin to the exact entrance. With a key, places are found automatically when you save
+* "Add to Google Calendar" on event pages, booking pages, ticket cards in the user dashboard and in ticket emails
+* Calendar subscription: visitors subscribe to all your events (or one category) in Google Calendar, Apple Calendar or Outlook, and new events appear there by themselves (block "Calendar subscription" or `[eventora_subscribe]`)
+
 = Event pages that work for people and search engines =
 
 * A details box with date and time, place with a "Get directions" link, tickets and categories
@@ -106,11 +115,11 @@ Rename, reorder, hide or require any field of the event, organizer and venue for
 
 = Blocks, shortcodes and widget =
 
-Blocks: Event listings, Upcoming events, Event calendar, Submit event form, Event dashboard, Organizer directory, Venue directory, Event registration form and My tickets.
+Blocks: Event listings, Upcoming events, Event calendar, Map of events, Calendar subscription, Submit event form, Event dashboard, Organizer directory, Venue directory, Event registration form and My tickets.
 
 Elementor widgets: when Elementor is active, an "Eventora" group appears in the Elementor panel with Event listings, Upcoming events, Event calendar, Submit event form and Event dashboard widgets (with an accent color setting).
 
-Shortcodes for any page builder: `[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]`, `[eventora_venue]`, `[eventora_registration]` and `[eventora_my_tickets]`. All options are listed under Eventora > Shortcodes.
+Shortcodes for any page builder: `[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]`, `[eventora_venue]`, `[eventora_registration]`, `[eventora_my_tickets]`, `[eventora_map]` and `[eventora_subscribe]`. All options are listed under Eventora > Shortcodes.
 
 A classic "Upcoming events" widget is included for older themes.
 
@@ -119,14 +128,32 @@ A classic "Upcoming events" widget is included for older themes.
 * Every front-end template can be overridden by copying it to `yourtheme/eventora/`
 * Filters: `eventora_fields`, `eventora_query_args`, `eventora_schema`, `eventora_email`, `eventora_price_text`, `eventora_template_file`, `eventora_add_content`
 * Actions: `eventora_frontend_saved`, `eventora_user_registered`, `eventora_booking_created`, `eventora_booking_status`, `eventora_attendee_checked`, `eventora_event_fields_saved`
-* More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`, `eventora_hue`, `eventora_color_presets`, `eventora_appearance_css`
+* More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`, `eventora_hue`, `eventora_color_presets`, `eventora_appearance_css`, `eventora_map_pins`, `eventora_map_embed_url`, `eventora_map_needs_consent`
 * Event dates are stored as UTC timestamps in `_eventora_start_ts` and `_eventora_end_ts`, and exposed in the REST API
 
 = Privacy =
 
-Eventora does not send any data to SmartSite.ie or any other service. Visitors' browsers contact other services only for links they click (Google Maps, Google Calendar, share links) and, if you switch it on, for the embedded Google map on event pages. QR codes are made on your own server.
+Eventora does not send any data to SmartSite.ie. Visitors' browsers contact other services only for links they click (Google Maps, Google Calendar, share links) and for Google maps, which by default load only after the visitor clicks "Show the map". If you add a Google API key, your site can also send venue and event addresses to Google to find their map position. See "External services" below. QR codes are made on your own server.
 
 Bookings (name, email, optional phone, tickets, check-in times) are stored in your database. They are included in WordPress's Export Personal Data and Erase Personal Data tools, and a suggested text is added to the privacy policy guide.
+
+== External services ==
+
+Eventora can use these Google services. None of them is used until you or your visitors use the feature, and no booking or attendee data is ever sent.
+
+**Google Maps Embed (maps of one place)**
+Used to show a map on event pages and venue pages (Settings → Maps and calendars, on by default for new sites). When the map is shown, the visitor's browser loads it from google.com and sends the place name and address of the event or venue, plus the usual browser data (IP address, browser, the page address). With "Load maps only after the visitor clicks" turned on (the default), this happens only after the visitor clicks "Show the map". If you added an API key, the key is sent too.
+
+**Google Maps JavaScript API (map of events, "Map location" box)**
+Used only when you add a Google Maps API key and place the "Map of events" block or `[eventora_map]` shortcode, and in the admin "Map location" box. The visitor's (or editor's) browser loads the map from maps.googleapis.com and Google receives the map position, the addresses of places without a saved position (to find them on the map), your API key and the usual browser data.
+
+**Google Geocoding API**
+Used only when you add an API key and keep "Look up the map position of venues and events when they are saved" on. When a venue or event with a new address is saved, your server sends that address and your API key to maps.googleapis.com and stores the latitude and longitude it gets back.
+
+**Google Calendar**
+"Add to Google Calendar" and "Subscribe in Google Calendar" are plain links. Nothing is sent until a visitor clicks one; then their browser opens calendar.google.com with the event's title, time, place, short description and link, or with the address of your public calendar feed. Google then reads the public feed of upcoming events from your site from time to time.
+
+These services are provided by Google LLC: [Google Terms of Service](https://policies.google.com/terms), [Google Maps/Google Earth Additional Terms of Service](https://maps.google.com/help/terms_maps/), [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms), [Google Privacy Policy](https://policies.google.com/privacy).
 
 == Installation ==
 
@@ -173,6 +200,14 @@ They are hidden from listings by default, and still reachable by their address. 
 
 Use the `[eventora_past_events]` shortcode, or the Event listings block with "Which events" set to Past.
 
+= How do I add Google Maps? =
+
+Maps on event and venue pages work straight away, without a key. For the map of all events, automatic place finding and the official embed, create an API key in the Google Cloud console, turn on "Maps JavaScript API" and "Maps Embed API" (and "Geocoding API" if you want places found automatically), restrict the key to your website and paste it under Settings → Maps and calendars. Google gives a free monthly allowance; check current pricing in your Google Cloud console.
+
+= Does it sync with Google Calendar? =
+
+Visitors can add a single event to their Google Calendar, and they can subscribe to your calendar feed (all events or one category) so that new and changed events appear in their Google Calendar automatically. Google refreshes subscribed calendars every few hours. Eventora does not write to your own Google account, so there is nothing to connect or authorise.
+
 = Is it translation ready? =
 
 Yes. All text can be translated, and a translation template (eventora.pot) is included.
@@ -189,8 +224,20 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 8. Attendees screen.
 9. Eventora admin dashboard.
 10. Appearance settings with live preview.
+11. Maps and calendars settings.
 
 == Changelog ==
+
+= 1.6.0 =
+* New: Settings → Maps and calendars (Google Maps and Google Calendar).
+* New: maps on venue pages, and maps on event and venue pages can wait for a click on "Show the map" before anything loads from Google (on by default).
+* New: optional Google Maps API key: official Maps Embed API, the "Map of events" block and `[eventora_map]` shortcode with a pin for every upcoming in-person event, and automatic place finding when venues and events are saved.
+* New: "Map location" box on venues and events: find the place from the address and drag the pin, or type the coordinates.
+* New: "Add to Google Calendar" in ticket emails and on ticket cards in the user dashboard.
+* New: calendar subscription for Google Calendar, Apple Calendar and Outlook: "Calendar subscription" block, `[eventora_subscribe]` shortcode and an option to show it under event listings. The feed can be limited to one category.
+* Improved: the calendar feed asks calendar apps to refresh every 6 hours.
+* Fixed: the event link in "Add to Google Calendar" details was glued to the description.
+* Developers: filters eventora_map_pins, eventora_map_embed_url and eventora_map_needs_consent.
 
 = 1.5.0 =
 * New: Settings → Appearance with a live preview.
@@ -235,6 +282,9 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 * First release.
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+Google Maps (venue maps, map of all events, click-to-load for privacy) and Google Calendar (add to calendar in emails, calendar subscription).
 
 = 1.5.0 =
 New appearance settings: colours, dark mode, corners and shadows with a live preview.

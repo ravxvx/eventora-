@@ -49,6 +49,7 @@ class Eventora_Plugin
         Eventora_Woo::init();
         Eventora_Privacy::init();
         Eventora_Appearance::init();
+        Eventora_Google::init();
         add_action(
             'widgets_init',
             static function () {

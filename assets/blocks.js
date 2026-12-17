@@ -77,6 +77,34 @@
         },
         'eventora/my-tickets': { title: __('My tickets', 'eventora'), description: __('Bookings of the logged-in visitor.', 'eventora'), icon: 'tickets-alt' },
         'eventora/dashboard': { title: __('Event dashboard', 'eventora'), description: __('Users see their tickets and manage their events, organizers and venues.', 'eventora'), icon: 'dashboard' },
+        'eventora/map': {
+            title: __('Map of events', 'eventora'),
+            description: __('Google map with a pin for every upcoming in-person event. Needs a Google Maps API key (Events → Settings → Maps and calendars).', 'eventora'),
+            icon: 'location-alt',
+            controls: function (props) {
+                var a = props.attributes;
+                var set = props.setAttributes;
+                return panel(__('Map settings', 'eventora'), [
+                    el(c.SelectControl, { key: 'c', label: __('Category', 'eventora'), value: a.category, options: cats, onChange: function (v) { set({ category: v }); } }),
+                    el(c.RangeControl, { key: 'l', label: __('Most events', 'eventora'), min: 1, max: 100, value: a.limit, onChange: function (v) { set({ limit: v }); } }),
+                    el(c.RangeControl, { key: 'h', label: __('Height (px)', 'eventora'), min: 240, max: 1000, step: 10, value: a.height, onChange: function (v) { set({ height: v }); } })
+                ]);
+            }
+        },
+        'eventora/subscribe': {
+            title: __('Calendar subscription', 'eventora'),
+            description: __('Visitors subscribe to your events in Google Calendar, Apple Calendar or Outlook.', 'eventora'),
+            icon: 'calendar',
+            controls: function (props) {
+                var a = props.attributes;
+                var set = props.setAttributes;
+                return panel(__('Settings', 'eventora'), [
+                    el(c.SelectControl, { key: 'c', label: __('Category', 'eventora'), value: a.category, options: cats, onChange: function (v) { set({ category: v }); } }),
+                    el(c.TextControl, { key: 't', label: __('Heading', 'eventora'), value: a.title, onChange: function (v) { set({ title: v }); } }),
+                    el(c.ToggleControl, { key: 'k', label: __('Buttons only', 'eventora'), checked: a.compact, onChange: function (v) { set({ compact: v }); } })
+                ]);
+            }
+        },
         'eventora/organizers': { title: __('Organizer directory', 'eventora'), description: __('All organizers, A to Z.', 'eventora'), icon: 'groups' },
         'eventora/venues': { title: __('Venue directory', 'eventora'), description: __('All venues, A to Z.', 'eventora'), icon: 'location' }
     };

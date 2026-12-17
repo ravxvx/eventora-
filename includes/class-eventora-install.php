@@ -45,6 +45,7 @@ class Eventora_Install
     {
         wp_clear_scheduled_hook(self::CRON);
         wp_clear_scheduled_hook(Eventora_Notifications::CRON);
+        wp_unschedule_hook('eventora_geocode');
         flush_rewrite_rules();
     }
 

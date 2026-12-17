@@ -204,12 +204,113 @@
         update();
     }
 
+    /* "Map location" box: find the address and drag the pin (needs a browser key). */
+    function geoBox() {
+        var box = document.querySelector('.eventora-geo');
+        if (!box || !box.getAttribute('data-key')) {
+            return;
+        }
+        var key = box.getAttribute('data-key');
+        var mapId = box.getAttribute('data-map-id');
+        var lat = box.querySelector('.eventora-geo__lat');
+        var lng = box.querySelector('.eventora-geo__lng');
+        var btn = box.querySelector('.eventora-geo__find');
+        var canvas = box.querySelector('.eventora-geo__map');
+        var msg = box.querySelector('.eventora-geo__msg');
+        var map = null;
+        var marker = null;
+        var loading = null;
+
+        function val(names) {
+            for (var i = 0; i < names.length; i++) {
+                var f = document.querySelector('[name="' + names[i] + '"]');
+                if (f && f.value.trim()) {
+                    return f.value.trim();
+                }
+            }
+            return '';
+        }
+        function address() {
+            var street = val(['venue_address', 'event_location']);
+            var city = (val(['venue_postcode', 'event_postcode']) + ' ' + val(['venue_city', 'event_city'])).trim();
+            return [street, city, val(['venue_country', 'event_country'])].filter(Boolean).join(', ');
+        }
+        function api() {
+            if (window.google && window.google.maps && window.google.maps.Map) {
+                return Promise.resolve(window.google.maps);
+            }
+            if (!loading) {
+                loading = new Promise(function (resolve, reject) {
+                    window.eventoraGeoReady = function () { resolve(window.google.maps); };
+                    var s = document.createElement('script');
+                    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&loading=async&callback=eventoraGeoReady';
+                    s.async = true;
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
+            return loading;
+        }
+        function setFields(p) {
+            lat.value = Math.round(p.lat() * 1e7) / 1e7;
+            lng.value = Math.round(p.lng() * 1e7) / 1e7;
+        }
+        function show(maps, pos, zoom) {
+            canvas.hidden = false;
+            if (!map) {
+                var o = { center: pos, zoom: zoom || 16, mapTypeControl: false, streetViewControl: false };
+                if (mapId) { o.mapId = mapId; }
+                map = new maps.Map(canvas, o);
+                marker = new maps.Marker({ map: map, position: pos, draggable: true });
+                marker.addListener('dragend', function () { setFields(marker.getPosition()); });
+                map.addListener('click', function (e) { marker.setPosition(e.latLng); setFields(e.latLng); });
+            } else {
+                map.setCenter(pos);
+                marker.setPosition(pos);
+            }
+        }
+        function say(text) { if (msg) { msg.textContent = text; } }
+
+        btn.addEventListener('click', function () {
+            var a = address();
+            if (!a) {
+                say(box.getAttribute('data-empty') || 'Enter the address first.');
+                return;
+            }
+            btn.disabled = true;
+            api().then(function (maps) {
+                new maps.Geocoder().geocode({ address: a }, function (res, status) {
+                    btn.disabled = false;
+                    if (status === 'OK' && res && res[0]) {
+                        var p = res[0].geometry.location;
+                        setFields(p);
+                        show(maps, p, 16);
+                        say(res[0].formatted_address);
+                    } else {
+                        say((box.getAttribute('data-notfound') || 'Not found:') + ' ' + status);
+                    }
+                });
+            }).catch(function () {
+                btn.disabled = false;
+                say(box.getAttribute('data-error') || 'Google Maps could not be loaded.');
+            });
+        });
+
+        // Existing pin: show it straight away.
+        if (lat.value && lng.value && !isNaN(parseFloat(lat.value)) && !isNaN(parseFloat(lng.value))) {
+            api().then(function (maps) {
+                show(maps, { lat: parseFloat(lat.value), lng: parseFloat(lng.value) }, 16);
+            }).catch(function () {});
+        }
+    }
+
     function ready() {
         appearance();
         attendees();
         settingsTabs();
         eventBox();
         fieldEditor();
+        geoBox();
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', ready);

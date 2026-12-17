@@ -126,6 +126,42 @@ class Eventora_Blocks
                     return Eventora_Shortcodes::dashboard();
                 },
             ],
+            'map'          => [
+                [
+                    'category' => $str(),
+                    'limit'    => $num(100),
+                    'height'   => $num(440),
+                    'align'    => [
+                        'type'    => 'string',
+                        'default' => 'wide',
+                    ],
+                ],
+                static function ($a) {
+                    return Eventora_Shortcodes::map(
+                        [
+                            'category' => $a['category'],
+                            'limit'    => (int) $a['limit'],
+                            'height'   => (int) $a['height'],
+                        ]
+                    );
+                },
+            ],
+            'subscribe'    => [
+                [
+                    'category' => $str(),
+                    'title'    => $str(__('Never miss an event', 'eventora')),
+                    'compact'  => $bool(false),
+                ],
+                static function ($a) {
+                    return Eventora_Shortcodes::subscribe(
+                        [
+                            'category' => $a['category'],
+                            'title'    => $a['title'],
+                            'compact'  => $a['compact'] ? 'yes' : 'no',
+                        ]
+                    );
+                },
+            ],
             'organizers'   => [
                 [],
                 static function () {

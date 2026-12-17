@@ -104,3 +104,7 @@
 .eventora-look__demo.is-dark h3, .eventora-look__demo.is-dark h3 a { color: #e7e9f2; }
 .eventora-look__demo.is-dark .eventora-tag--price { color: hsl(var(--eventora-hue) 85% 78%); background: hsl(var(--eventora-hue) 80% 60% / .18); }
 .eventora-look__demo .eventora-card__title a { color: inherit; }
+
+/* Map location box. */
+.eventora-geo__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.eventora-geo__map { height: 220px; margin: 8px 0; border: 1px solid #dcdcde; border-radius: 4px; }
