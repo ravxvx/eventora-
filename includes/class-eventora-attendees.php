@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 
 class Eventora_Attendees
 {
-    const DB_VERSION = '1';
+    const DB_VERSION = '2';
 
     /**
      * Table name.
@@ -63,7 +63,8 @@ class Eventora_Attendees
             KEY event_status (event_id,status),
             KEY booking (booking),
             KEY email (email),
-            KEY order_id (order_id)
+            KEY order_id (order_id),
+            KEY created (created)
             ) {$charset};"
         );
         update_option('eventora_db_version', self::DB_VERSION);

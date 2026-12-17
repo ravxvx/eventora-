@@ -8,9 +8,9 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T13:27:52+00:00\n"
-"Project-Id-Version: Eventora 1.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/eventora-\n"
+"POT-Creation-Date: 2026-12-17T08:32:37+00:00\n"
+"Project-Id-Version: Eventora 1.3.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/eventora\n"
 "X-Domain: eventora\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -40,6 +40,8 @@ msgstr ""
 #: includes/class-eventora-admin-attendees.php:41
 #: includes/class-eventora-admin-attendees.php:170
 #: includes/class-eventora-admin-attendees.php:703
+#: includes/class-eventora-admin-dashboard.php:638
+#: includes/class-eventora-admin-dashboard.php:809
 msgid "Attendees"
 msgstr ""
 
@@ -50,6 +52,7 @@ msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:180
 #: includes/class-eventora-admin-attendees.php:257
+#: includes/class-eventora-admin-dashboard.php:903
 #: includes/class-eventora-checkin.php:213
 #: includes/class-eventora-post-types.php:43
 #: includes/class-eventora-privacy.php:82
@@ -61,12 +64,14 @@ msgid "Event"
 msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:182
+#: includes/class-eventora-admin-dashboard.php:741
 #: includes/class-eventora-post-types.php:45
 msgid "All events"
 msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:188
 #: includes/class-eventora-admin-attendees.php:259
+#: includes/class-eventora-admin-dashboard.php:906
 #: includes/class-eventora-privacy.php:87
 #: templates/dashboard-attendees.php:49
 #: templates/dashboard-attendees.php:58
@@ -227,7 +232,8 @@ msgid "View tickets"
 msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:308
-#: includes/class-eventora-attendees.php:106
+#: includes/class-eventora-admin-dashboard.php:924
+#: includes/class-eventora-attendees.php:107
 #: includes/class-eventora-event.php:411
 #: includes/class-eventora-event.php:424
 #: includes/class-eventora-fields.php:158
@@ -386,6 +392,352 @@ msgid_plural "%d attendees added."
 msgstr[0] ""
 msgstr[1] ""
 
+#: includes/class-eventora-admin-dashboard.php:45
+#: includes/class-eventora-admin-dashboard.php:622
+msgid "Eventora dashboard"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:46
+#: templates/dashboard.php:24
+msgid "Dashboard"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:98
+msgid "Eventora at a glance"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:391
+#: includes/class-eventora-admin-dashboard.php:398
+msgid "No change"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:394
+msgid "New"
+msgstr ""
+
+#. translators: %s: percent change, e.g. 12%
+#: includes/class-eventora-admin-dashboard.php:403
+#, php-format
+msgid "%s vs previous period"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:440
+msgid "Tickets and revenue over time"
+msgstr ""
+
+#. translators: 1: date, 2: number of tickets, 3: revenue
+#: includes/class-eventora-admin-dashboard.php:458
+#, php-format
+msgid "%1$s: %2$s ticket, %3$s"
+msgid_plural "%1$s: %2$s tickets, %3$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-eventora-admin-dashboard.php:494
+msgid "Tickets by status"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:507
+msgid "tickets"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:576
+msgid "Sorry, you are not allowed to view this page."
+msgstr ""
+
+#. translators: %s: user display name
+#: includes/class-eventora-admin-dashboard.php:605
+#, php-format
+msgid "Good morning, %s"
+msgstr ""
+
+#. translators: %s: user display name
+#: includes/class-eventora-admin-dashboard.php:608
+#, php-format
+msgid "Good afternoon, %s"
+msgstr ""
+
+#. translators: %s: user display name
+#: includes/class-eventora-admin-dashboard.php:611
+#, php-format
+msgid "Good evening, %s"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:614
+msgid "7 days"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:615
+msgid "30 days"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:616
+msgid "90 days"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:617
+msgid "12 months"
+msgstr ""
+
+#. translators: %s: number of upcoming events
+#: includes/class-eventora-admin-dashboard.php:630
+#, php-format
+msgid "You have %s upcoming event."
+msgid_plural "You have %s upcoming events."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-eventora-admin-dashboard.php:636
+#: includes/class-eventora-post-types.php:49
+msgid "New event"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:639
+#: includes/class-eventora-admin-dashboard.php:810
+#: includes/class-eventora-settings.php:504
+msgid "Check-in app"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:641
+#: includes/class-eventora-admin.php:51
+#: includes/class-eventora-admin.php:62
+#: includes/class-eventora-field-editor.php:148
+#: assets/blocks.js:49
+#: assets/blocks.js:62
+#: assets/blocks.js:73
+msgid "Settings"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:647
+msgid "Period"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:652
+msgid "Compared with the previous period of the same length."
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:658
+msgid "Tickets booked"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:664
+msgid "Revenue (paid)"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:673
+msgid "Check-in rate"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:676
+msgid "No finished events yet"
+msgstr ""
+
+#. translators: 1: checked-in attendees, 2: confirmed attendees
+#: includes/class-eventora-admin-dashboard.php:681
+#, php-format
+msgid "%1$s of %2$s attendees"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:689
+#: includes/class-eventora-attendees.php:94
+#: templates/booking.php:89
+msgid "Awaiting payment"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:692
+msgid "Review"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:694
+msgid "All settled"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:702
+msgid "Bookings over time"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:704
+#: includes/class-eventora-admin-dashboard.php:904
+#: includes/class-eventora-fields.php:151
+#: includes/class-eventora-settings.php:516
+#: templates/event-details.php:86
+#: templates/my-tickets.php:26
+#: templates/registration-form.php:27
+msgid "Tickets"
+msgstr ""
+
+#. translators: %s: currency code
+#: includes/class-eventora-admin-dashboard.php:708
+#, php-format
+msgid "Revenue (%s)"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:718
+msgid "Ticket status"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:722
+#: includes/class-eventora-attendees.php:93
+#: includes/class-eventora-checkin.php:159
+msgid "Confirmed"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:723
+msgid "Pending"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:724
+#: includes/class-eventora-attendees.php:95
+#: includes/class-eventora-checkin.php:161
+#: includes/class-eventora-event.php:40
+#: templates/booking.php:89
+msgid "Cancelled"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:740
+#: includes/class-eventora-admin-dashboard.php:965
+#: includes/class-eventora-widget.php:38
+#: includes/class-eventora-widget.php:62
+#: includes/elementor-widgets.php:230
+#: includes/elementor-widgets.php:246
+#: templates/profile.php:83
+#: assets/blocks.js:43
+msgid "Upcoming events"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:746
+msgid "No upcoming events yet."
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:747
+msgid "Create your first event"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:779
+#: templates/event-card.php:57
+msgid "Happening now"
+msgstr ""
+
+#. translators: 1: booked, 2: capacity
+#: includes/class-eventora-admin-dashboard.php:793
+#, php-format
+msgid "%1$s / %2$s booked"
+msgstr ""
+
+#. translators: %s: booked tickets
+#: includes/class-eventora-admin-dashboard.php:796
+#, php-format
+msgid "%s booked"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:804
+msgid "No registration"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:812
+#: templates/listings.php:18
+msgid "View"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:822
+msgid "Needs attention"
+msgstr ""
+
+#. translators: %s: number of events
+#: includes/class-eventora-admin-dashboard.php:830
+#, php-format
+msgid "%s submitted event to review"
+msgid_plural "%s submitted events to review"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of tickets
+#: includes/class-eventora-admin-dashboard.php:838
+#, php-format
+msgid "%s ticket awaiting payment"
+msgid_plural "%s tickets awaiting payment"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: event title
+#: includes/class-eventora-admin-dashboard.php:848
+#, php-format
+msgid "%s is sold out"
+msgstr ""
+
+#. translators: %s: number of drafts
+#: includes/class-eventora-admin-dashboard.php:857
+#, php-format
+msgid "%s draft event"
+msgid_plural "%s draft events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-eventora-admin-dashboard.php:863
+msgid "All caught up. Nothing needs your attention."
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:872
+msgid "Top events"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:874
+msgid "No bookings in this period."
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:880
+msgid "(deleted event)"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:893
+msgid "Latest bookings"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:894
+msgid "All attendees"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:897
+msgid "No bookings yet. They appear here as soon as someone registers."
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:902
+msgid "Attendee"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:905
+msgid "Total"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:907
+#: templates/filters.php:45
+msgid "When"
+msgstr ""
+
+#. translators: %s: time difference, e.g. 5 mins
+#: includes/class-eventora-admin-dashboard.php:929
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#. translators: %s: number of published events
+#: includes/class-eventora-admin-dashboard.php:942
+#, php-format
+msgid "%s published events in total. Figures include only events you can manage."
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:963
+msgid "Tickets, 30 days"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:964
+msgid "Revenue, 30 days"
+msgstr ""
+
+#: includes/class-eventora-admin-dashboard.php:975
+msgid "Open Eventora dashboard"
+msgstr ""
+
 #: includes/class-eventora-admin.php:49
 #: includes/class-eventora-field-editor.php:57
 msgid "Form fields"
@@ -398,15 +750,6 @@ msgstr ""
 #: includes/class-eventora-admin.php:51
 #: includes/class-eventora-settings.php:273
 msgid "Eventora settings"
-msgstr ""
-
-#: includes/class-eventora-admin.php:51
-#: includes/class-eventora-admin.php:62
-#: includes/class-eventora-field-editor.php:148
-#: assets/blocks.js:49
-#: assets/blocks.js:62
-#: assets/blocks.js:73
-msgid "Settings"
 msgstr ""
 
 #: includes/class-eventora-admin.php:85
@@ -623,32 +966,15 @@ msgstr ""
 msgid "Calendar feed"
 msgstr ""
 
-#: includes/class-eventora-attendees.php:92
-#: includes/class-eventora-checkin.php:159
-msgid "Confirmed"
-msgstr ""
-
-#: includes/class-eventora-attendees.php:93
-#: templates/booking.php:89
-msgid "Awaiting payment"
-msgstr ""
-
-#: includes/class-eventora-attendees.php:94
-#: includes/class-eventora-checkin.php:161
-#: includes/class-eventora-event.php:40
-#: templates/booking.php:89
-msgid "Cancelled"
-msgstr ""
-
-#: includes/class-eventora-attendees.php:107
+#: includes/class-eventora-attendees.php:108
 msgid "Pay later / at the door"
 msgstr ""
 
-#: includes/class-eventora-attendees.php:108
+#: includes/class-eventora-attendees.php:109
 msgid "Online (WooCommerce)"
 msgstr ""
 
-#: includes/class-eventora-attendees.php:109
+#: includes/class-eventora-attendees.php:110
 msgid "Added by staff"
 msgstr ""
 
@@ -1399,14 +1725,6 @@ msgstr ""
 msgid "Limit for all ticket types together. Leave empty for no limit."
 msgstr ""
 
-#: includes/class-eventora-fields.php:151
-#: includes/class-eventora-settings.php:516
-#: templates/event-details.php:86
-#: templates/my-tickets.php:26
-#: templates/registration-form.php:27
-msgid "Tickets"
-msgstr ""
-
 #: includes/class-eventora-fields.php:162
 #: includes/class-eventora-fields.php:1029
 msgid "Price"
@@ -1868,10 +2186,6 @@ msgstr ""
 #: includes/class-eventora-post-types.php:48
 #: templates/submit-preview.php:27
 msgid "Edit event"
-msgstr ""
-
-#: includes/class-eventora-post-types.php:49
-msgid "New event"
 msgstr ""
 
 #: includes/class-eventora-post-types.php:50
@@ -2460,10 +2774,6 @@ msgstr ""
 msgid "— None —"
 msgstr ""
 
-#: includes/class-eventora-settings.php:504
-msgid "Check-in app"
-msgstr ""
-
 #: includes/class-eventora-settings.php:507
 msgid "Open this address on a phone (logged in as the event author or an editor). Scanning a ticket QR code with any phone camera also opens it."
 msgstr ""
@@ -2655,15 +2965,6 @@ msgstr ""
 #: includes/class-eventora-widget.php:23
 #: assets/blocks.js:44
 msgid "A short list of the next events."
-msgstr ""
-
-#: includes/class-eventora-widget.php:38
-#: includes/class-eventora-widget.php:62
-#: includes/elementor-widgets.php:230
-#: includes/elementor-widgets.php:246
-#: templates/profile.php:83
-#: assets/blocks.js:43
-msgid "Upcoming events"
 msgstr ""
 
 #: includes/class-eventora-widget.php:74
@@ -2871,7 +3172,7 @@ msgid "Previous month"
 msgstr ""
 
 #. translators: %d: number of more events
-#: templates/calendar.php:85
+#: templates/calendar.php:89
 #, php-format
 msgid "+%d more"
 msgstr ""
@@ -2957,10 +3258,6 @@ msgstr ""
 msgid "You have not added any venues yet."
 msgstr ""
 
-#: templates/dashboard.php:24
-msgid "Dashboard"
-msgstr ""
-
 #: templates/directory.php:17
 msgid "No venues yet."
 msgstr ""
@@ -2992,10 +3289,6 @@ msgstr ""
 
 #: templates/event-after.php:87
 msgid "You might also like"
-msgstr ""
-
-#: templates/event-card.php:50
-msgid "Happening now"
 msgstr ""
 
 #: templates/event-details.php:31
@@ -3079,10 +3372,6 @@ msgstr ""
 msgid "City, venue or “online”"
 msgstr ""
 
-#: templates/filters.php:45
-msgid "When"
-msgstr ""
-
 #: templates/filters.php:50
 msgid "Choose dates…"
 msgstr ""
@@ -3109,10 +3398,6 @@ msgstr ""
 
 #: templates/filters.php:113
 msgid "Clear filters"
-msgstr ""
-
-#: templates/listings.php:18
-msgid "View"
 msgstr ""
 
 #: templates/my-tickets.php:19

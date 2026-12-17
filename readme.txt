@@ -4,7 +4,7 @@ Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,12 @@ Everything listed below is in the free plugin. There are no paid add-ons and no 
 = Check-in app for the door =
 
 A phone-friendly check-in page for organizers and staff: pick the event, see registered / inside / left counts, scan tickets with the phone camera, type a code, or search the guest list. Check in, check out and undo with one tap. Warnings for tickets that are already used, unpaid, cancelled or for another event. No app to install: scanning a ticket QR code with any phone camera opens the check-in page with that ticket.
+
+= Admin dashboard =
+
+* Tickets booked, paid revenue, check-in rate and payments due, compared with the previous period (7 days, 30 days, 90 days or 12 months)
+* Bookings chart, ticket status chart, upcoming events with sales progress, top events and latest bookings
+* A "Needs attention" list (submitted events to review, unpaid tickets, sold-out events, drafts) and a widget on the WordPress dashboard
 
 = Attendee management and emails =
 
@@ -172,8 +178,16 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 6. Booking confirmation with ticket QR codes.
 7. Check-in app on a phone.
 8. Attendees screen.
+9. Eventora admin dashboard.
 
 == Changelog ==
+
+= 1.3.0 =
+* New: Eventora dashboard (Events → Dashboard) with tickets booked, paid revenue, check-in rate and payments due, each compared with the previous period.
+* New: bookings chart (tickets and revenue), ticket status chart, upcoming events with sales progress, top events, latest bookings and a "Needs attention" list.
+* New: "Eventora at a glance" widget on the WordPress dashboard.
+* New: modern look for the Attendees screen.
+* Tweak: database index on the booking date for faster reports.
 
 = 1.2.0 =
 * New: refreshed front-end design. Event cards with colour per category, weekday date badge and hover effects.
@@ -197,6 +211,9 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+New admin dashboard with sales, revenue and check-in statistics.
 
 = 1.2.0 =
 New, more modern design for event lists, calendar, event pages, tickets and the check-in app.

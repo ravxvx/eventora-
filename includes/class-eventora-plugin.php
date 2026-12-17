@@ -58,6 +58,7 @@ class Eventora_Plugin
             Eventora_Admin::init();
             Eventora_Field_Editor::init();
             Eventora_Admin_Attendees::init();
+            Eventora_Admin_Dashboard::init();
         }
         add_action('init', [$this, 'maybe_upgrade'], 20);
     }
