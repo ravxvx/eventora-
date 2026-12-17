@@ -360,7 +360,7 @@ class Eventora_Dashboard
 
         $tabs = [
             'overview' => [__('Overview', 'eventora'), 'home', 0],
-            'tickets'  => [__('My tickets', 'eventora'), 'ticket', count($bookings['upcoming'])],
+            'tickets'  => [__('My tickets', 'eventora'), 'ticket', array_sum(array_map('count', wp_list_pluck($bookings['upcoming'], 'live')))],
         ];
         if ($organizer) {
             $tabs['events']     = [__('My events', 'eventora'), 'calendar', 0];
