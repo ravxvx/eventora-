@@ -4,7 +4,7 @@ Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,28 @@ Everything listed below is in the free plugin. There are no paid add-ons and no 
 * Every ticket has its own QR code and a short code, on the booking page (printable) and in the confirmation email
 * Attendees can cancel their own free or unpaid booking before the event
 * Logged-in visitors see their bookings under "My tickets"
+
+= Discount codes, early bird prices and seat choice =
+
+* Early bird price per ticket type until a date, shown with the regular price struck through
+* Discount codes: percent or amount, chosen events, use limit, end date, minimum tickets. Checked live in the form and passed on to WooCommerce checkout
+* Seating plan: describe the rows ("A 10", "C 4-8-4" for aisles) and visitors pick their seats on a clickable plan. Seats appear on tickets, PDFs and Wallet passes
+
+= Waiting list =
+
+Sold-out events offer a waiting list. When places become free, the next people get a "Book now" email automatically; freed places are held for them for a number of hours you choose.
+
+= Online events for ticket holders only =
+
+Mark the Zoom or Meet link as private and only people with a confirmed ticket see it: on their booking page and in the ticket and reminder emails.
+
+= PDF tickets and Wallet passes =
+
+PDF tickets with QR code and seat, attached to the ticket email and downloadable from the booking page. Apple Wallet and Google Wallet buttons appear once you add your own Apple certificate or Google Wallet issuer account (see FAQ).
+
+= Survey and certificate of attendance =
+
+After the event attendees give a star rating and comment (results in a "Feedback" box on the event), and can download a PDF certificate of attendance with a QR code that proves it is real.
 
 = Check-in app for the door =
 
@@ -92,6 +114,14 @@ A clean month calendar of your events with previous / next navigation. On phones
 * Manage events, organizers and venues: edit, duplicate, mark as cancelled or delete
 * Works on phones (the side navigation becomes tabs)
 
+= Event page header =
+
+A compact header on event pages: the photo at a sensible size with a date badge, date, place, price, countdown and ticket button, instead of the very large featured image some themes show.
+
+= User profile =
+
+A "My profile" tab in the user dashboard: photo, name, city, bio, contact details and password. Saved details are filled in when booking.
+
 = Form field editor =
 
 Rename, reorder, hide or require any field of the event, organizer and venue forms, and add your own fields (text, number, date, drop-down, multiple choice, checkbox and more). Custom fields can be shown on the event page.
@@ -103,6 +133,7 @@ Rename, reorder, hide or require any field of the event, organizer and venue for
 * Map of events: one Google map with a pin for every upcoming in-person event, with photo, date and link in each pin (block "Map of events" or `[eventora_map]`, needs an API key)
 * "Map location" box on venues and events: find the place from the address and drag the pin to the exact entrance. With a key, places are found automatically when you save
 * "Add to Google Calendar" on event pages, booking pages, ticket cards in the user dashboard and in ticket emails
+* Show a Google Calendar on any page: your public Google Calendar in month, week or agenda view (block "Google Calendar" or `[eventora_google_calendar]`), loaded only after a click by default
 * Calendar subscription: visitors subscribe to all your events (or one category) in Google Calendar, Apple Calendar or Outlook, and new events appear there by themselves (block "Calendar subscription" or `[eventora_subscribe]`)
 
 = Event pages that work for people and search engines =
@@ -115,27 +146,19 @@ Rename, reorder, hide or require any field of the event, organizer and venue for
 
 = Blocks, shortcodes and widget =
 
-Blocks: Event listings, Upcoming events, Event calendar, Map of events, Calendar subscription, Submit event form, Event dashboard, Organizer directory, Venue directory, Event registration form and My tickets.
+Blocks: Event listings, Upcoming events, Event calendar, Map of events, Calendar subscription, Google Calendar, Submit event form, Event dashboard, Organizer directory, Venue directory, Event registration form and My tickets.
 
 Elementor widgets: when Elementor is active, an "Eventora" group appears in the Elementor panel with Event listings, Upcoming events, Event calendar, Submit event form and Event dashboard widgets (with an accent color setting).
 
-Shortcodes for any page builder: `[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]`, `[eventora_venue]`, `[eventora_registration]`, `[eventora_my_tickets]`, `[eventora_map]` and `[eventora_subscribe]`. All options are listed under Eventora > Shortcodes.
+Shortcodes for any page builder are listed under Eventora > Shortcodes (see FAQ).
 
 A classic "Upcoming events" widget is included for older themes.
-
-= For developers =
-
-* Every front-end template can be overridden by copying it to `yourtheme/eventora/`
-* Filters: `eventora_fields`, `eventora_query_args`, `eventora_schema`, `eventora_email`, `eventora_price_text`, `eventora_template_file`, `eventora_add_content`
-* Actions: `eventora_frontend_saved`, `eventora_user_registered`, `eventora_booking_created`, `eventora_booking_status`, `eventora_attendee_checked`, `eventora_event_fields_saved`
-* More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`, `eventora_hue`, `eventora_color_presets`, `eventora_appearance_css`, `eventora_map_pins`, `eventora_map_embed_url`, `eventora_map_needs_consent`
-* Event dates are stored as UTC timestamps in `_eventora_start_ts` and `_eventora_end_ts`, and exposed in the REST API
 
 = Privacy =
 
 Eventora does not send any data to SmartSite.ie. Visitors' browsers contact other services only for links they click (Google Maps, Google Calendar, share links) and for Google maps, which by default load only after the visitor clicks "Show the map". If you add a Google API key, your site can also send venue and event addresses to Google to find their map position. See "External services" below. QR codes are made on your own server.
 
-Bookings (name, email, optional phone, tickets, check-in times) are stored in your database. They are included in WordPress's Export Personal Data and Erase Personal Data tools, and a suggested text is added to the privacy policy guide.
+Bookings (name, email, optional phone, tickets, seats, discount codes, check-in times, survey answers) and waiting list entries are stored in your database. They are included in WordPress's Export Personal Data and Erase Personal Data tools, and a suggested text is added to the privacy policy guide.
 
 == External services ==
 
@@ -152,6 +175,15 @@ Used only when you add an API key and keep "Look up the map position of venues a
 
 **Google Calendar**
 "Add to Google Calendar" and "Subscribe in Google Calendar" are plain links. Nothing is sent until a visitor clicks one; then their browser opens calendar.google.com with the event's title, time, place, short description and link, or with the address of your public calendar feed. Google then reads the public feed of upcoming events from your site from time to time.
+
+**Google Calendar embed**
+Used only where you place the "Google Calendar" block or `[eventora_google_calendar]` shortcode. When it is shown (by default only after the visitor clicks "Show the calendar"), the visitor's browser loads calendar.google.com with the calendar ID you entered and the usual browser data.
+
+**Google Wallet**
+Used only when you add a Google Wallet issuer ID and service account key. Your server signs the ticket details (event name, date, place, ticket type, ticket holder's name, seat and ticket code) into a link; when the attendee clicks "Add to Google Wallet", their browser sends this to pay.google.com and Google stores the pass in their account. [Google Wallet terms](https://payments.google.com/payments/apis-secure/u/0/get_legal_document?ldo=0&ldt=googlewalletterms) apply.
+
+**Apple Wallet**
+The .pkpass file is made and signed on your own server with your Apple certificate. Nothing is sent to Apple by the plugin; the attendee's device adds the pass to Apple Wallet. Apple's [Privacy Policy](https://www.apple.com/legal/privacy/) applies on the device.
 
 These services are provided by Google LLC: [Google Terms of Service](https://policies.google.com/terms), [Google Maps/Google Earth Additional Terms of Service](https://maps.google.com/help/terms_maps/), [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms), [Google Privacy Policy](https://policies.google.com/privacy).
 
@@ -208,6 +240,30 @@ Maps on event and venue pages work straight away, without a key. For the map of 
 
 Visitors can add a single event to their Google Calendar, and they can subscribe to your calendar feed (all events or one category) so that new and changed events appear in their Google Calendar automatically. Google refreshes subscribed calendars every few hours. Eventora does not write to your own Google account, so there is nothing to connect or authorise.
 
+= What do I need for Apple Wallet and Google Wallet passes? =
+
+Apple Wallet: an Apple Developer Program membership. Create a Pass Type ID, make its certificate, export it as .p12 (or .pem with the private key), download Apple's WWDR certificate, put both files on your server outside the public folder and fill in Settings → PDF, Wallet, survey. Google Wallet: an issuer account in the Google Pay & Wallet Console and a Google Cloud service account with access to it; paste the issuer ID and the service account key (JSON). PDF tickets and QR codes work without any of this.
+
+= Can I offer discount codes and early bird prices? =
+
+Yes. Add codes under Events → Discount codes (percentage or amount, limits, end date, chosen events). Early bird prices are set per ticket type in the event's ticket list.
+
+= Can visitors choose their seats? =
+
+Yes. Fill in the "Seating plan" box on the event (for example "A 10" for a row of ten seats). The booking form then shows the plan and each ticket gets the chosen seat.
+
+= Which shortcodes are there? =
+
+`[eventora_events]`, `[eventora_past_events]`, `[eventora_upcoming_events]`, `[eventora_event]`, `[eventora_calendar]`, `[eventora_submit_event]`, `[eventora_submit_organizer]`, `[eventora_submit_venue]`, `[eventora_dashboard]`, `[eventora_organizers]`, `[eventora_venues]`, `[eventora_organizer]`, `[eventora_venue]`, `[eventora_registration]`, `[eventora_my_tickets]`, `[eventora_map]`, `[eventora_subscribe]` and `[eventora_google_calendar]`. All options are listed under Eventora > Shortcodes.
+
+= What hooks are there for developers? =
+
+* Every front-end template can be overridden by copying it to `yourtheme/eventora/`
+* Filters: `eventora_fields`, `eventora_query_args`, `eventora_schema`, `eventora_email`, `eventora_price_text`, `eventora_template_file`, `eventora_add_content`
+* Actions: `eventora_frontend_saved`, `eventora_user_registered`, `eventora_booking_created`, `eventora_booking_status`, `eventora_attendee_checked`, `eventora_event_fields_saved`
+* More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`, `eventora_hue`, `eventora_color_presets`, `eventora_appearance_css`, `eventora_map_pins`, `eventora_map_embed_url`, `eventora_map_needs_consent`, `eventora_apple_pass`
+* Event dates are stored as UTC timestamps in `_eventora_start_ts` and `_eventora_end_ts`, and exposed in the REST API
+
 = Is it translation ready? =
 
 Yes. All text can be translated, and a translation template (eventora.pot) is included.
@@ -225,8 +281,32 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 9. Eventora admin dashboard.
 10. Appearance settings with live preview.
 11. Maps and calendars settings.
+12. Compact event header with early bird note.
+13. Ticket form with seat choice and a discount code.
+14. PDF tickets.
+15. Certificate of attendance.
+16. User profile in the dashboard.
+
+== Credits ==
+
+PDF tickets and certificates use a subset of the GNU FreeFont (FreeSans) typeface, licensed under the GNU GPL version 3 or later with the font exception (see assets/fonts/README.txt).
 
 == Changelog ==
+
+= 1.7.0 =
+* New: early bird prices per ticket type, valid until a date.
+* New: discount codes (percentage or amount, chosen events, use limit, end date, minimum tickets), checked live in the booking form and passed on to WooCommerce checkout.
+* New: seating plan per event with seat choice in the booking form; seats on tickets, emails, PDFs, Wallet passes, Attendees and CSV.
+* New: waiting list for sold-out events, with automatic "places are free" emails in order and a time limit before the next people are emailed.
+* New: private online links (Zoom, Meet…) shown only to ticket holders: booking page, ticket and reminder emails, {join_url} placeholder.
+* New: PDF tickets attached to the ticket email and downloadable from the booking page.
+* New: Apple Wallet and Google Wallet passes (with your own Apple certificate or Google Wallet issuer account).
+* New: post-event survey (stars, comment, own question) with results on the event, and a PDF certificate of attendance with a QR verification page.
+* New: compact event page header with the photo, date badge, countdown and ticket button, replacing the theme's very large featured image.
+* New: "My profile" tab in the user dashboard (photo, name, city, bio, contact details, password).
+* New: "Google Calendar" block and `[eventora_google_calendar]` shortcode to show a public Google Calendar.
+* New: placeholders {join_url}, {survey_url} and {certificate_url}; the follow-up email is sent 3 hours after the event by default on new sites.
+* Improved: "places left" counts free seats when a seating plan is used.
 
 = 1.6.0 =
 * New: Settings → Maps and calendars (Google Maps and Google Calendar).
@@ -282,6 +362,9 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 * First release.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Discount codes, early bird prices, seat choice, waiting list, PDF tickets, Wallet passes, survey, certificates, a new event header and a user profile.
 
 = 1.6.0 =
 Google Maps (venue maps, map of all events, click-to-load for privacy) and Google Calendar (add to calendar in emails, calendar subscription).

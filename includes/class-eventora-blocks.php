@@ -162,6 +162,28 @@ class Eventora_Blocks
                     );
                 },
             ],
+            'google-calendar' => [
+                [
+                    'calendarId' => $str(),
+                    'mode'       => $str('month'),
+                    'height'     => $num(600),
+                    'align'      => [
+                        'type'    => 'string',
+                        'default' => 'wide',
+                    ],
+                ],
+                static function ($a) {
+                    return Eventora_Shortcodes::google_calendar(
+                        array_filter(
+                            [
+                                'id'     => $a['calendarId'],
+                                'mode'   => $a['mode'],
+                                'height' => (int) $a['height'],
+                            ]
+                        )
+                    );
+                },
+            ],
             'organizers'   => [
                 [],
                 static function () {

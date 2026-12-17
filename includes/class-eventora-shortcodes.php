@@ -41,6 +41,7 @@ class Eventora_Shortcodes
             'eventora_my_tickets'       => 'my_tickets',
             'eventora_map'              => 'map',
             'eventora_subscribe'        => 'subscribe',
+            'eventora_google_calendar'  => 'google_calendar',
         ];
         foreach ($map as $tag => $method) {
             add_shortcode($tag, [__CLASS__, $method]);
@@ -70,6 +71,7 @@ class Eventora_Shortcodes
             'eventora_registration'     => [__('Registration and ticket form of an event (it is already added to event pages automatically).', 'eventora'), 'id="123"'],
             'eventora_my_tickets'       => [__('The logged-in visitor’s bookings with links to their tickets.', 'eventora'), ''],
             'eventora_map'              => [__('Google map with a pin for every upcoming in-person event (needs a Google Maps API key).', 'eventora'), 'category="slug" type="slug" limit="100" height="440"'],
+            'eventora_google_calendar'  => [__('A public Google Calendar shown on the page (month, week or agenda view).', 'eventora'), 'id="calendar-id@group.calendar.google.com" mode="month|week|agenda" height="600" title=""'],
             'eventora_subscribe'        => [__('Buttons to subscribe to your events in Google Calendar, Apple Calendar or Outlook.', 'eventora'), 'category="slug" title="Never miss an event" compact="yes|no"'],
             'eventora_organizers'       => [__('Directory of all organizers.', 'eventora'), 'show_events="yes|no"'],
             'eventora_venues'           => [__('Directory of all venues.', 'eventora'), 'show_events="yes|no"'],
@@ -495,6 +497,17 @@ class Eventora_Shortcodes
     public static function map($atts)
     {
         return Eventora_Google::events_map_html(is_array($atts) ? $atts : []);
+    }
+
+    /**
+     * [eventora_google_calendar].
+     *
+     * @param array|string $atts Attributes.
+     * @return string
+     */
+    public static function google_calendar($atts)
+    {
+        return Eventora_Google::calendar_embed_html(is_array($atts) ? $atts : []);
     }
 
     /**

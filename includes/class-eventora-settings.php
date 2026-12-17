@@ -79,7 +79,7 @@ class Eventora_Settings
             'mk_reminder_hours'      => 24,
             'mk_reminder_subject'    => '',
             'mk_reminder_text'       => '',
-            'mk_followup_hours'      => 0,
+            'mk_followup_hours'      => 3,
             'mk_followup_subject'    => '',
             'mk_followup_text'       => '',
             'mk_followup_checked_in' => 0,
@@ -102,6 +102,27 @@ class Eventora_Settings
             'map_height'             => 360,
             'subscribe_listings'     => 0,
             'gcal_email'             => 1,
+            // Tickets extras.
+            'waitlist'               => 1,
+            'waitlist_hours'         => 24,
+            'pdf_tickets_email'      => 1,
+            'survey'                 => 1,
+            'survey_checkin'         => 0,
+            'survey_question'        => '',
+            'cert_checkin'           => 1,
+            'cert_title'             => '',
+            'cert_text'              => '',
+            'cert_signer'            => '',
+            'cert_role'              => '',
+            'apple_pass_type'        => '',
+            'apple_team_id'          => '',
+            'apple_p12_path'         => '',
+            'apple_p12_pass'         => '',
+            'apple_wwdr_path'        => '',
+            'gwallet_issuer'         => '',
+            'gwallet_key'            => '',
+            'event_hero'             => 1,
+            'gcal_embed_id'          => '',
             // Housekeeping.
             'finished_action'        => 'none',
             'finished_after_days'    => 30,
@@ -248,7 +269,40 @@ class Eventora_Settings
         $out['map_zoom']            = isset($input['map_zoom']) ? max(3, min(20, absint($input['map_zoom']))) : 15;
         $out['map_height']          = isset($input['map_height']) ? max(200, min(800, absint($input['map_height']))) : 360;
 
+        $out['waitlist_hours']      = isset($input['waitlist_hours']) ? max(1, min(168, absint($input['waitlist_hours']))) : 24;
+        foreach (['survey_question', 'cert_title', 'cert_text', 'cert_signer', 'cert_role', 'apple_pass_type', 'apple_team_id', 'apple_p12_pass', 'gcal_embed_id'] as $k) {
+            $out[$k] = isset($input[$k]) ? sanitize_text_field((string) $input[$k]) : '';
+        }
+        foreach (['apple_p12_path', 'apple_wwdr_path'] as $k) {
+            $path    = isset($input[$k]) ? trim(sanitize_text_field((string) $input[$k])) : '';
+            $out[$k] = ('' === $path || preg_match('/\.(p12|pfx|pem|cer|crt)$/i', $path)) ? $path : '';
+        }
+        $out['gwallet_issuer']      = isset($input['gwallet_issuer']) ? preg_replace('/[^0-9]/', '', (string) $input['gwallet_issuer']) : '';
+        // Secrets are never printed back: an empty field keeps the saved value.
+        $saved = (array) get_option(self::OPTION, []);
+        $key   = isset($input['gwallet_key']) ? trim((string) $input['gwallet_key']) : '';
+        $json  = json_decode($key, true);
+        if (!empty($input['gwallet_key_remove'])) {
+            $out['gwallet_key'] = '';
+        } elseif ('' === $key) {
+            $out['gwallet_key'] = isset($saved['gwallet_key']) ? (string) $saved['gwallet_key'] : '';
+        } else {
+            $out['gwallet_key'] = (is_array($json) && !empty($json['client_email']) && !empty($json['private_key'])) ? (string) wp_json_encode(
+                [
+                    'client_email' => sanitize_email($json['client_email']),
+                    'private_key'  => (string) $json['private_key'],
+                ]
+            ) : '';
+        }
+        if ('' === $out['apple_p12_pass'] && empty($input['apple_p12_pass_remove'])) {
+            $out['apple_p12_pass'] = isset($saved['apple_p12_pass']) ? (string) $saved['apple_p12_pass'] : '';
+        }
+        if (!empty($input['apple_p12_pass_remove'])) {
+            $out['apple_p12_pass'] = '';
+        }
+
         $checkboxes = [
+            'waitlist', 'pdf_tickets_email', 'survey', 'survey_checkin', 'cert_checkin', 'event_hero',
             'google_geocode', 'map_consent', 'map_on_venue', 'subscribe_listings', 'gcal_email',
             'style_category_colors', 'hide_past', 'hide_cancelled', 'enable_categories', 'enable_types', 'enable_price_filter',
             'requires_approval', 'edit_pending', 'allow_new_organizers', 'allow_new_venues',
@@ -263,6 +317,132 @@ class Eventora_Settings
 
         self::$cache = null;
         return $out;
+    }
+
+    /**
+     * PDF tickets, Wallet, waiting list, survey and certificates.
+     *
+     * @param array  $s    Settings.
+     * @param string $name Option name.
+     * @return void
+     */
+    private static function extras_tab($s, $name)
+    {
+        $field = static function ($key, $label, $s, $name, $desc = '', $type = 'text', $placeholder = '') {
+            printf(
+                '<tr><th scope="row"><label for="eventora-%1$s">%2$s</label></th><td><input type="%5$s" id="eventora-%1$s" class="regular-text" name="%3$s[%1$s]" value="%4$s" placeholder="%7$s" autocomplete="off">%6$s</td></tr>',
+                esc_attr($key),
+                esc_html($label),
+                esc_attr($name),
+                esc_attr((string) $s[$key]),
+                esc_attr($type),
+                $desc ? '<p class="description">' . esc_html($desc) . '</p>' : '',
+                esc_attr($placeholder)
+            );
+        };
+        ?>
+        <div class="eventora-tab" id="eventora-tab-extras">
+            <h2><?php esc_html_e('Event page', 'eventora'); ?></h2>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('Header', 'eventora'); ?></th>
+                    <td><?php self::checkbox('event_hero', __('Show a compact header with the image beside the date, place and ticket button (hides the large theme image on event pages)', 'eventora'), $s); ?></td>
+                </tr>
+            </table>
+
+            <h2><?php esc_html_e('Tickets', 'eventora'); ?></h2>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('PDF tickets', 'eventora'); ?></th>
+                    <td><?php self::checkbox('pdf_tickets_email', __('Attach the tickets as a PDF to the ticket email (they can always be downloaded from the booking page)', 'eventora'), $s); ?></td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Waiting list', 'eventora'); ?></th>
+                    <td>
+                        <?php self::checkbox('waitlist', __('Sold-out events offer a waiting list; people get an email automatically when places become free', 'eventora'), $s); ?>
+                        <label><?php esc_html_e('Keep freed places for the people emailed for', 'eventora'); ?> <input type="number" min="1" max="168" name="<?php echo esc_attr($name); ?>[waitlist_hours]" value="<?php echo esc_attr($s['waitlist_hours']); ?>" class="small-text"> <?php esc_html_e('hours, then email the next people', 'eventora'); ?></label>
+                    </td>
+                </tr>
+            </table>
+
+            <h2><?php esc_html_e('Survey after the event', 'eventora'); ?></h2>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('Survey', 'eventora'); ?></th>
+                    <td>
+                        <?php
+                        self::checkbox('survey', __('Ask attendees for a star rating and a comment after the event (on the booking page and in the follow-up email)', 'eventora'), $s);
+                        self::checkbox('survey_checkin', __('Only attendees who checked in', 'eventora'), $s);
+                        ?>
+                        <p class="description"><?php esc_html_e('The follow-up email is set under Attendee emails. Results appear in the “Feedback” box of each event.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+                <?php $field('survey_question', __('Your own question (optional)', 'eventora'), $s, $name, '', 'text', __('e.g. Which topic would you like next time?', 'eventora')); ?>
+            </table>
+
+            <h2><?php esc_html_e('Certificates of attendance', 'eventora'); ?></h2>
+            <p><?php esc_html_e('Switch certificates on per event (“Offer a PDF certificate of attendance” under Tickets). Attendees download them from the booking page and get a link in the follow-up email. Each certificate has a QR code to check it is real.', 'eventora'); ?></p>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('Who gets one', 'eventora'); ?></th>
+                    <td><?php self::checkbox('cert_checkin', __('Only attendees who checked in at the event', 'eventora'), $s); ?></td>
+                </tr>
+                <?php
+                $field('cert_title', __('Heading', 'eventora'), $s, $name, '', 'text', __('Certificate of attendance', 'eventora'));
+                $field('cert_text', __('Text before the event name', 'eventora'), $s, $name, '', 'text', __('took part in', 'eventora'));
+                $field('cert_signer', __('Signed by', 'eventora'), $s, $name, '', 'text', get_bloginfo('name'));
+                $field('cert_role', __('Role of the signer', 'eventora'), $s, $name, '', 'text', __('Organizer', 'eventora'));
+                ?>
+            </table>
+
+            <h2><?php esc_html_e('Apple Wallet', 'eventora'); ?></h2>
+            <p><?php esc_html_e('Needs an Apple Developer account: create a Pass Type ID, download its certificate (.p12, or .pem with the private key) and Apple’s WWDR certificate (.pem), and upload both to your server outside the public folder. The “Add to Apple Wallet” button appears once everything is filled in.', 'eventora'); ?></p>
+            <table class="form-table" role="presentation">
+                <?php
+                $field('apple_pass_type', __('Pass Type ID', 'eventora'), $s, $name, '', 'text', 'pass.com.example.events');
+                $field('apple_team_id', __('Team ID', 'eventora'), $s, $name, '', 'text', 'ABCDE12345');
+                $field('apple_p12_path', __('Certificate file (.p12 or .pem with the key), full path', 'eventora'), $s, $name, is_readable((string) $s['apple_p12_path']) || '' === $s['apple_p12_path'] ? '' : __('This file cannot be read.', 'eventora'), 'text', '/home/site/private/pass.p12');
+                ?>
+                <tr>
+                    <th scope="row"><label for="eventora-apple_p12_pass"><?php esc_html_e('Certificate password', 'eventora'); ?></label></th>
+                    <td>
+                        <input type="password" id="eventora-apple_p12_pass" class="regular-text" name="<?php echo esc_attr($name); ?>[apple_p12_pass]" value="" autocomplete="new-password" placeholder="<?php echo '' !== (string) $s['apple_p12_pass'] ? esc_attr__('Saved – type to replace', 'eventora') : ''; ?>">
+                        <?php if ('' !== (string) $s['apple_p12_pass']) : ?>
+                            <label><input type="checkbox" name="<?php echo esc_attr($name); ?>[apple_p12_pass_remove]" value="1"> <?php esc_html_e('Remove the saved password', 'eventora'); ?></label>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php
+                $field('apple_wwdr_path', __('Apple WWDR certificate (.pem), full path', 'eventora'), $s, $name, is_readable((string) $s['apple_wwdr_path']) || '' === $s['apple_wwdr_path'] ? '' : __('This file cannot be read.', 'eventora'), 'text', '/home/site/private/AppleWWDRCAG4.pem');
+                ?>
+                <tr><th scope="row"><?php esc_html_e('Status', 'eventora'); ?></th><td><?php echo Eventora_Wallet::apple_ready() ? '<strong style="color:#15803d">' . esc_html__('Ready', 'eventora') . '</strong>' : esc_html__('Not set up', 'eventora'); ?></td></tr>
+            </table>
+
+            <h2><?php esc_html_e('Google Wallet', 'eventora'); ?></h2>
+            <p><?php esc_html_e('Needs a Google Wallet issuer account (Google Pay & Wallet Console) and a Google Cloud service account with access to it. Paste the issuer ID and the service account key (JSON).', 'eventora'); ?></p>
+            <table class="form-table" role="presentation">
+                <?php $field('gwallet_issuer', __('Issuer ID', 'eventora'), $s, $name, '', 'text', '3388000000012345678'); ?>
+                <tr>
+                    <th scope="row"><label for="eventora-gwallet-key"><?php esc_html_e('Service account key (JSON)', 'eventora'); ?></label></th>
+                    <td>
+                        <textarea id="eventora-gwallet-key" class="large-text code" rows="4" name="<?php echo esc_attr($name); ?>[gwallet_key]" placeholder="{&quot;client_email&quot;: &quot;…&quot;, &quot;private_key&quot;: &quot;…&quot;}" autocomplete="off"></textarea>
+                        <?php $eventora_account = Eventora_Wallet::google_account(); ?>
+                        <?php if ($eventora_account) : ?>
+                            <p class="description">
+                                <?php
+                                /* translators: %s: service account email */
+                                echo esc_html(sprintf(__('A key is saved for %s. Paste a new key to replace it.', 'eventora'), $eventora_account['client_email']));
+                                ?>
+                                <br><label><input type="checkbox" name="<?php echo esc_attr($name); ?>[gwallet_key_remove]" value="1"> <?php esc_html_e('Remove the saved key', 'eventora'); ?></label>
+                            </p>
+                        <?php endif; ?>
+                        <p class="description"><?php esc_html_e('Only the client email and the private key are kept. The key is never shown again.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+                <tr><th scope="row"><?php esc_html_e('Status', 'eventora'); ?></th><td><?php echo Eventora_Wallet::google_ready() ? '<strong style="color:#15803d">' . esc_html__('Ready', 'eventora') . '</strong>' : esc_html__('Not set up', 'eventora'); ?></td></tr>
+            </table>
+        </div>
+        <?php
     }
 
     /**
@@ -335,6 +515,13 @@ class Eventora_Settings
                     <td>
                         <?php self::checkbox('gcal_email', __('Add a “Google Calendar” link to ticket emails', 'eventora'), $s); ?>
                         <p class="description"><?php esc_html_e('Event pages, booking pages and ticket cards always offer “Google Calendar” and “Apple / Outlook (.ics)” buttons.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="eventora-gcal-id"><?php esc_html_e('Show a Google Calendar', 'eventora'); ?></label></th>
+                    <td>
+                        <input type="text" id="eventora-gcal-id" class="regular-text code" name="<?php echo esc_attr($name); ?>[gcal_embed_id]" value="<?php echo esc_attr($s['gcal_embed_id']); ?>" placeholder="name@group.calendar.google.com">
+                        <p class="description"><?php esc_html_e('ID of a public Google Calendar (Google Calendar → Settings → Integrate calendar). Show it with the “Google Calendar” block or [eventora_google_calendar]. The calendar must be shared publicly. With “Load maps only after a click” on, it also waits for a click.', 'eventora'); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -507,6 +694,7 @@ class Eventora_Settings
             'emails'     => __('Emails', 'eventora'),
             'appearance' => __('Appearance', 'eventora'),
             'maps'       => __('Maps and calendars', 'eventora'),
+            'extras'     => __('PDF, Wallet, survey', 'eventora'),
             'cleanup'    => __('Housekeeping', 'eventora'),
         ];
         ?>
@@ -771,7 +959,7 @@ class Eventora_Settings
                                 <?php self::checkbox('mk_followup_checked_in', __('Only to people who checked in', 'eventora'), $s); ?>
                                 <p><input type="text" class="large-text" name="<?php echo esc_attr($name); ?>[mk_followup_subject]" value="<?php echo esc_attr($s['mk_followup_subject']); ?>" aria-label="<?php esc_attr_e('Follow-up subject', 'eventora'); ?>"></p>
                                 <textarea class="large-text" rows="6" name="<?php echo esc_attr($name); ?>[mk_followup_text]" aria-label="<?php esc_attr_e('Follow-up text', 'eventora'); ?>"><?php echo esc_textarea($s['mk_followup_text']); ?></textarea>
-                                <p class="description"><?php echo esc_html__('You can use:', 'eventora') . ' {name} {event} {date} {place} {event_url} {tickets_url} {events_url} {site}'; ?></p>
+                                <p class="description"><?php echo esc_html__('You can use:', 'eventora') . ' {name} {event} {date} {place} {event_url} {tickets_url} {events_url} {join_url} {survey_url} {certificate_url} {site}'; ?></p>
                                 <p class="description"><?php esc_html_e('To email the attendees of one event right away, open Events → Attendees and pick the event.', 'eventora'); ?></p>
                             </td>
                         </tr>
@@ -803,6 +991,8 @@ class Eventora_Settings
                 <?php self::appearance_tab($s, $name); ?>
 
                 <?php self::maps_tab($s, $name); ?>
+
+                <?php self::extras_tab($s, $name); ?>
 
                 <div class="eventora-tab" id="eventora-tab-cleanup">
                     <table class="form-table" role="presentation">

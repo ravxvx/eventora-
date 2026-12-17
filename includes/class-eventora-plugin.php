@@ -50,6 +50,13 @@ class Eventora_Plugin
         Eventora_Privacy::init();
         Eventora_Appearance::init();
         Eventora_Google::init();
+        Eventora_Pricing::init();
+        Eventora_Seating::init();
+        Eventora_Waitlist::init();
+        Eventora_Tickets_PDF::init();
+        Eventora_Wallet::init();
+        Eventora_Feedback::init();
+        Eventora_Profile::init();
         add_action(
             'widgets_init',
             static function () {

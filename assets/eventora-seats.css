@@ -1,0 +1,20 @@
+/* Eventora seating plan. */
+.eventora-seats { --s-accent: var(--eventora-accent, #4f46e5); --s-border: var(--eventora-border, rgba(15, 23, 42, .15)); margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--s-border); border-radius: var(--eventora-radius, 14px); }
+.eventora-seats__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .75rem; }
+.eventora-seats__count { font-size: .9em; opacity: .75; }
+.eventora-seats.is-full .eventora-seats__count { color: #15803d; opacity: 1; font-weight: 600; }
+.eventora-seats__scroll { overflow-x: auto; padding-bottom: .25rem; }
+.eventora-seats__plan { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; min-width: 100%; }
+.eventora-seats__stage { width: min(100%, 420px); margin: 0 auto .9rem; padding: .4rem; border-radius: 0 0 40px 40px / 0 0 18px 18px; background: color-mix(in srgb, var(--s-accent) 14%, transparent); color: var(--s-accent); font-size: .75em; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+.eventora-seats__row { display: flex; align-items: center; gap: 5px; }
+.eventora-seats__label { width: 1.6rem; font-size: .75em; font-weight: 700; opacity: .55; text-align: center; }
+.eventora-seats__aisle { width: 14px; }
+.eventora-seat { display: inline-grid; place-items: center; width: 28px; height: 26px; margin: 0; padding: 0; border: 1px solid color-mix(in srgb, var(--s-accent) 45%, transparent); border-radius: 7px 7px 4px 4px; background: color-mix(in srgb, var(--s-accent) 8%, transparent); color: inherit; font: 600 10px/1 system-ui, sans-serif; cursor: pointer; transition: transform .1s, background .1s; }
+.eventora-seat:hover:not(:disabled) { transform: translateY(-1px); background: color-mix(in srgb, var(--s-accent) 22%, transparent); }
+.eventora-seat:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
+.eventora-seat.is-chosen { border-color: var(--s-accent); background: var(--s-accent); color: var(--eventora-accent-text, #fff); }
+.eventora-seat.is-taken, .eventora-seat.is-blocked { border-color: transparent; background: rgba(100, 116, 139, .22); color: transparent; cursor: not-allowed; }
+.eventora-seat.is-blocked { background: repeating-linear-gradient(45deg, color-mix(in srgb, currentColor 12%, transparent) 0 3px, transparent 3px 6px); }
+.eventora-seats__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.2rem; margin: .9rem 0 0; font-size: .82em; }
+.eventora-seats__legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.eventora-seat--key { width: 16px; height: 15px; cursor: default; }

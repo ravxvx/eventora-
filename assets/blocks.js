@@ -105,6 +105,20 @@
                 ]);
             }
         },
+        'eventora/google-calendar': {
+            title: __('Google Calendar', 'eventora'),
+            description: __('Show a public Google Calendar. Leave the ID empty to use the one from Events → Settings → Maps and calendars.', 'eventora'),
+            icon: 'calendar-alt',
+            controls: function (props) {
+                var a = props.attributes;
+                var set = props.setAttributes;
+                return panel(__('Calendar', 'eventora'), [
+                    el(c.TextControl, { key: 'i', label: __('Calendar ID', 'eventora'), help: 'name@group.calendar.google.com', value: a.calendarId, onChange: function (v) { set({ calendarId: v }); } }),
+                    el(c.SelectControl, { key: 'm', label: __('View', 'eventora'), value: a.mode, options: [{ value: 'month', label: __('Month', 'eventora') }, { value: 'week', label: __('Week', 'eventora') }, { value: 'agenda', label: __('Agenda', 'eventora') }], onChange: function (v) { set({ mode: v }); } }),
+                    el(c.RangeControl, { key: 'h', label: __('Height (px)', 'eventora'), min: 300, max: 1200, step: 10, value: a.height, onChange: function (v) { set({ height: v }); } })
+                ]);
+            }
+        },
         'eventora/organizers': { title: __('Organizer directory', 'eventora'), description: __('All organizers, A to Z.', 'eventora'), icon: 'groups' },
         'eventora/venues': { title: __('Venue directory', 'eventora'), description: __('All venues, A to Z.', 'eventora'), icon: 'location' }
     };

@@ -15,7 +15,7 @@ if (empty($eventora_settings['delete_on_uninstall'])) {
 }
 
 // The plugin is not loaded during uninstall: register what the queries need.
-$eventora_types = ['eventora_event', 'eventora_organizer', 'eventora_venue'];
+$eventora_types = ['eventora_event', 'eventora_organizer', 'eventora_venue', 'eventora_coupon'];
 foreach ($eventora_types as $eventora_type) {
     register_post_type($eventora_type);
 }
@@ -73,4 +73,6 @@ wp_clear_scheduled_hook('eventora_hourly');
 wp_unschedule_hook('eventora_geocode');
 
 global $wpdb;
-$wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'eventora_attendees'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removing the plugin's own table on uninstall.
+$wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'eventora_attendees');
+$wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'eventora_waitlist'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removing the plugin's own table on uninstall.
+$wpdb->query("DELETE FROM {$wpdb->usermeta} WHERE meta_key IN ('eventora_avatar', 'eventora_city', 'eventora_phone')"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- removing the plugin's own user meta on uninstall. // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removing the plugin's own table on uninstall.

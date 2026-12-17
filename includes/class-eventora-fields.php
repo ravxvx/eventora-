@@ -137,7 +137,8 @@ class Eventora_Fields
                         'mixed'   => __('In person and online', 'eventora'),
                     ],
                 ],
-                'event_online_url'   => ['label' => __('Online event link', 'eventora'), 'type' => 'url', 'meta' => '_eventora_online_url', 'section' => 'where', 'admin' => true, 'description' => __('Stream or meeting address. Shown on the event page.', 'eventora')],
+                'event_online_url'   => ['label' => __('Online event link', 'eventora'), 'type' => 'url', 'meta' => '_eventora_online_url', 'section' => 'where', 'admin' => true, 'description' => __('Zoom, Google Meet, Teams or stream address.', 'eventora')],
+                'event_online_private' => ['label' => __('Send the link only to people with a ticket (not shown on the event page)', 'eventora'), 'type' => 'checkbox', 'meta' => '_eventora_online_private', 'section' => 'where', 'admin' => true],
                 'event_venue'        => ['label' => __('Venue', 'eventora'), 'type' => 'venue', 'store' => 'venue', 'section' => 'where', 'admin' => true],
                 'event_location'     => ['label' => __('Address', 'eventora'), 'type' => 'text', 'meta' => '_eventora_location', 'section' => 'where', 'admin' => true, 'description' => __('Only needed when the event is not at a saved venue.', 'eventora')],
                 'event_city'         => ['label' => __('City', 'eventora'), 'type' => 'text', 'meta' => '_eventora_city', 'section' => 'where', 'admin' => true],
@@ -146,6 +147,8 @@ class Eventora_Fields
 
                 'event_registration' => ['label' => __('Take registrations and sell tickets on this site', 'eventora'), 'type' => 'checkbox', 'meta' => '_eventora_registration', 'section' => 'tickets', 'admin' => true],
                 'event_tickets'      => ['label' => __('Ticket types', 'eventora'), 'type' => 'tickets', 'meta' => '_eventora_tickets', 'section' => 'tickets', 'admin' => true, 'description' => __('Price 0 = free ticket. Leave the quantity empty for no limit.', 'eventora')],
+                'event_certificate'  => ['label' => __('Offer a PDF certificate of attendance after the event', 'eventora'), 'type' => 'checkbox', 'meta' => '_eventora_certificate', 'section' => 'tickets', 'admin' => true],
+                'event_cert_hours'   => ['label' => __('Hours on the certificate', 'eventora'), 'type' => 'text', 'meta' => '_eventora_cert_hours', 'section' => 'tickets', 'admin' => true, 'description' => __('Optional, e.g. 6 or 2.5 (training hours).', 'eventora')],
                 'event_capacity'     => ['label' => __('Total places', 'eventora'), 'type' => 'number', 'meta' => '_eventora_capacity', 'section' => 'tickets', 'admin' => true, 'step' => '1', 'description' => __('Limit for all ticket types together. Leave empty for no limit.', 'eventora')],
                 'event_ticket_type'  => [
                     'label'   => __('Tickets', 'eventora'),
@@ -571,7 +574,18 @@ class Eventora_Fields
                 'price'       => $price,
                 'qty'         => '' === $qty ? '' : absint($qty),
                 'description' => sanitize_text_field((string) ($row['description'] ?? '')),
+                'early_price' => '',
+                'early_until' => '',
             ];
+            $early = trim((string) ($row['early_price'] ?? ''));
+            $until = (string) ($row['early_until'] ?? '');
+            if ('' !== $early && preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) {
+                $early = max(0, round((float) str_replace(',', '.', $early), 2));
+                if ($early < $price) {
+                    $out[count($out) - 1]['early_price'] = $early;
+                    $out[count($out) - 1]['early_until'] = $until;
+                }
+            }
             if (count($out) >= 20) {
                 break;
             }
@@ -1020,6 +1034,8 @@ class Eventora_Fields
                 'price'       => '',
                 'qty'         => '',
                 'description' => '',
+                'early_price' => '',
+                'early_until' => '',
             ]
         );
         $base = $key . '[' . $i . ']';
@@ -1028,6 +1044,8 @@ class Eventora_Fields
         echo '<label><span>' . esc_html__('Ticket name', 'eventora') . '</span><input type="text" class="eventora-input" name="' . esc_attr($base . '[name]') . '" value="' . esc_attr($row['name']) . '" placeholder="' . esc_attr__('General admission', 'eventora') . '"></label>';
         echo '<label><span>' . esc_html__('Price', 'eventora') . '</span><input type="number" class="eventora-input" min="0" step="0.01" name="' . esc_attr($base . '[price]') . '" value="' . esc_attr((string) $row['price']) . '" placeholder="0"></label>';
         echo '<label><span>' . esc_html__('Quantity', 'eventora') . '</span><input type="number" class="eventora-input" min="0" step="1" name="' . esc_attr($base . '[qty]') . '" value="' . esc_attr((string) $row['qty']) . '" placeholder="' . esc_attr__('No limit', 'eventora') . '"></label>';
+        echo '<label><span>' . esc_html__('Early bird price', 'eventora') . '</span><input type="number" class="eventora-input" min="0" step="0.01" name="' . esc_attr($base . '[early_price]') . '" value="' . esc_attr((string) $row['early_price']) . '" placeholder="' . esc_attr__('Optional', 'eventora') . '"></label>';
+        echo '<label><span>' . esc_html__('Early bird until', 'eventora') . '</span><input type="date" class="eventora-input" name="' . esc_attr($base . '[early_until]') . '" value="' . esc_attr((string) $row['early_until']) . '"></label>';
         echo '<label class="eventora-ticket-desc"><span>' . esc_html__('Short description', 'eventora') . '</span><input type="text" class="eventora-input" name="' . esc_attr($base . '[description]') . '" value="' . esc_attr($row['description']) . '"></label>';
         echo '<button type="button" class="eventora-remove-ticket button-link" aria-label="' . esc_attr__('Remove this ticket type', 'eventora') . '">&times;</button>';
         echo '</div>';

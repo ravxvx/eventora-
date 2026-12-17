@@ -29,6 +29,101 @@ class Eventora_Frontend
         add_action('pre_get_posts', [__CLASS__, 'archives']);
         add_action('wp_head', [__CLASS__, 'feed_link']);
         add_filter('body_class', [__CLASS__, 'body_class']);
+        add_filter('render_block_core/post-featured-image', [__CLASS__, 'hide_theme_image_block'], 10, 3);
+        add_filter('post_thumbnail_html', [__CLASS__, 'hide_theme_image'], 10, 2);
+        add_action('wp_enqueue_scripts', [__CLASS__, 'hero_script'], 30);
+    }
+
+    /** @var bool Drawing our own header image. */
+    private static $hero_image = false;
+
+    /**
+     * Does the compact event header replace the theme image here?
+     *
+     * @param int $post_id Post.
+     * @return bool
+     */
+    private static function hero_replaces($post_id)
+    {
+        return !self::$hero_image && eventora_setting('event_hero', 1) && eventora_setting('single_details') && is_singular(Eventora_Post_Types::EVENT) && (int) $post_id === (int) get_queried_object_id();
+    }
+
+    /**
+     * Block themes: no big featured image above the event.
+     *
+     * @param string   $content  Block HTML.
+     * @param array    $block    Block.
+     * @param WP_Block $instance Block instance.
+     * @return string
+     */
+    public static function hide_theme_image_block($content, $block, $instance = null)
+    {
+        $post_id = ($instance && isset($instance->context['postId'])) ? (int) $instance->context['postId'] : (int) get_the_ID();
+        return self::hero_replaces($post_id) ? '' : $content;
+    }
+
+    /**
+     * Classic themes: same, for the_post_thumbnail().
+     *
+     * @param string $html    Image HTML.
+     * @param int    $post_id Post.
+     * @return string
+     */
+    public static function hide_theme_image($html, $post_id)
+    {
+        return (self::hero_replaces($post_id) && !self::$in_content && did_action('wp_head')) ? '' : $html;
+    }
+
+    /**
+     * Image for the event header.
+     *
+     * @param Eventora_Event $event Event.
+     * @return string
+     */
+    public static function hero_image($event)
+    {
+        if (!has_post_thumbnail($event->post)) {
+            return '';
+        }
+        self::$hero_image = true;
+        $html = get_the_post_thumbnail(
+            $event->post,
+            'large',
+            [
+                'class'         => 'eventora-hero__img',
+                'loading'       => 'eager',
+                'fetchpriority' => 'high',
+                'sizes'         => '(max-width: 700px) 100vw, 420px',
+            ]
+        );
+        self::$hero_image = false;
+        return (string) $html;
+    }
+
+    /**
+     * Live countdown on event pages.
+     *
+     * @return void
+     */
+    public static function hero_script()
+    {
+        if (!is_singular(Eventora_Post_Types::EVENT) || !eventora_setting('event_hero', 1)) {
+            return;
+        }
+        wp_enqueue_script('eventora');
+        wp_localize_script(
+            'eventora',
+            'eventoraCountdown',
+            [
+                /* translators: %d: days */
+                'days'  => __('Starts in %d days', 'eventora'),
+                /* translators: %d: days */
+                'day'   => __('Starts in %d day', 'eventora'),
+                /* translators: %s: hours and minutes */
+                'soon'  => __('Starts in %s', 'eventora'),
+                'live'  => __('Happening now', 'eventora'),
+            ]
+        );
     }
 
     /**
@@ -141,7 +236,8 @@ class Eventora_Frontend
             if ($event) {
                 $extra = Eventora_Registration::form_html($event) . self::more_dates_html($event);
                 if (eventora_setting('single_details')) {
-                    $before  = eventora_template_html(
+                    $hero    = eventora_setting('event_hero', 1) ? eventora_template_html('event-hero', ['event' => $event]) : '';
+                    $before  = $hero . eventora_template_html(
                         'event-details',
                         [
                             'event'  => $event,
@@ -413,7 +509,7 @@ class Eventora_Frontend
         $desc    = wp_trim_words(wp_strip_all_tags(strip_shortcodes($event->post->post_content)), 80);
         $lines[] = 'DESCRIPTION:' . self::ics_text(trim($desc . "\n\n" . get_permalink($event->post)));
         $lines[] = 'URL:' . get_permalink($event->post);
-        $location = 'online' === $event->attendance() ? ($event->meta('online_url') ? $event->meta('online_url') : __('Online', 'eventora')) : trim(($event->venue() ? $event->venue()->post_title . ', ' : '') . $event->address_text(), ', ');
+        $location = 'online' === $event->attendance() ? ($event->online_url_public() ? $event->online_url_public() : __('Online', 'eventora')) : trim(($event->venue() ? $event->venue()->post_title . ', ' : '') . $event->address_text(), ', ');
         if ($location) {
             $lines[] = 'LOCATION:' . self::ics_text($location);
         }

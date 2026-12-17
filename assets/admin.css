@@ -108,3 +108,27 @@
 /* Map location box. */
 .eventora-geo__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .eventora-geo__map { height: 220px; margin: 8px 0; border: 1px solid #dcdcde; border-radius: 4px; }
+
+/* Feedback box. */
+.eventora-fb { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-bottom: 12px; }
+.eventora-fb__score { display: grid; justify-items: center; }
+.eventora-fb__score strong { font-size: 40px; line-height: 1; }
+.eventora-fb__stars { color: #f59e0b; letter-spacing: 2px; }
+.eventora-fb__bars { flex: 1; min-width: 220px; }
+.eventora-fb__bar { display: grid; grid-template-columns: 36px 1fr 30px; gap: 8px; align-items: center; font-size: 12px; }
+.eventora-fb__bar i { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #f59e0b var(--w), #f0f0f1 var(--w)); }
+.eventora-fb__list li { padding: 8px 0; border-top: 1px solid #f0f0f1; }
+.eventora-fb__list p { margin: 4px 0 0; }
+.eventora-seating-admin__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .eventora-seating-admin__grid { grid-template-columns: 1fr; } }
+
+.eventora-badge {
+	display: inline-block;
+	margin-left: 4px;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: #eef2ff;
+	color: #3730a3;
+	font-size: 11px;
+	line-height: 18px;
+}

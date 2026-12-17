@@ -169,6 +169,26 @@ class Eventora_Post_Types
     }
 
     /**
+     * Keep a ticket-holders-only meeting link out of the REST API.
+     *
+     * @param WP_REST_Response $response Response.
+     * @param WP_Post          $post     Event.
+     * @return WP_REST_Response
+     */
+    public static function rest_hide_private_link($response, $post)
+    {
+        $data = $response->get_data();
+        if (isset($data['meta']['_eventora_online_url']) && !current_user_can('edit_post', $post->ID)) {
+            $event = eventora_event($post);
+            if ($event && $event->online_private()) {
+                $data['meta']['_eventora_online_url'] = '';
+                $response->set_data($data);
+            }
+        }
+        return $response;
+    }
+
+    /**
      * Expose the main meta in the REST API (read-only for the public,
      * editable by users who can edit the post).
      *
@@ -176,6 +196,7 @@ class Eventora_Post_Types
      */
     private static function register_meta()
     {
+        add_filter('rest_prepare_' . self::EVENT, [__CLASS__, 'rest_hide_private_link'], 10, 2);
         $auth = static function ($allowed, $meta_key, $post_id) {
             return current_user_can('edit_post', $post_id);
         };

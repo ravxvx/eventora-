@@ -6,7 +6,8 @@
  *
  * @package Eventora
  * @var array $args event, tickets (with "left"), errors, name, email, phone, optin, qty,
- *                  phone_mode, show_optin, terms_url, max, open, sold_out, method.
+ *                  phone_mode, show_optin, terms_url, max, open, sold_out, method,
+ *                  code, codes (bool), seats.
  */
 
 if (!defined('ABSPATH')) {
@@ -17,7 +18,7 @@ if (!defined('ABSPATH')) {
 $eventora_e      = $args['event'];
 $eventora_paid   = false;
 foreach ($args['tickets'] as $eventora_t) {
-    if ((float) $eventora_t['price'] > 0) {
+    if ((float) $eventora_t['price'] > 0 || (float) ($eventora_t['list_price'] ?? 0) > 0) {
         $eventora_paid = true;
     }
 }
@@ -32,6 +33,7 @@ $eventora_single = 1 === count($args['tickets']);
         <p class="eventora-message eventora-message--info"><?php esc_html_e('Registration is closed.', 'eventora'); ?></p>
     <?php elseif ($args['sold_out']) : ?>
         <p class="eventora-message eventora-message--info"><?php esc_html_e('Sorry, this event is sold out.', 'eventora'); ?></p>
+        <?php echo Eventora_Waitlist::form_html($eventora_e); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
     <?php else : ?>
         <?php if ($args['errors'] && $args['errors']->has_errors()) : ?>
             <div class="eventora-message eventora-message--error" role="alert" tabindex="-1">
@@ -60,6 +62,14 @@ $eventora_single = 1 === count($args['tickets']);
                             <?php if ($eventora_t['description']) : ?>
                                 <span class="eventora-muted"><?php echo esc_html($eventora_t['description']); ?></span>
                             <?php endif; ?>
+                            <?php if (!empty($eventora_t['early_ends'])) : ?>
+                                <span class="eventora-badge eventora-badge--early">
+                                    <?php
+                                    /* translators: %s: date */
+                                    echo esc_html(sprintf(__('Early bird until %s', 'eventora'), wp_date(get_option('date_format'), (int) $eventora_t['early_ends'], $eventora_e->timezone())));
+                                    ?>
+                                </span>
+                            <?php endif; ?>
                             <?php if ($eventora_max < 1) : ?>
                                 <span class="eventora-badge eventora-badge--soldout"><?php esc_html_e('Sold out', 'eventora'); ?></span>
                             <?php elseif (null !== $eventora_left && eventora_setting('reg_show_remaining')) : ?>
@@ -71,7 +81,12 @@ $eventora_single = 1 === count($args['tickets']);
                                 </span>
                             <?php endif; ?>
                         </div>
-                        <span class="eventora-ticket-option__price"><?php echo (float) $eventora_t['price'] > 0 ? esc_html(Eventora_Attendees::money($eventora_t['price'])) : esc_html__('Free', 'eventora'); ?></span>
+                        <span class="eventora-ticket-option__price">
+                            <?php if (!empty($eventora_t['early_ends'])) : ?>
+                                <del><?php echo esc_html(Eventora_Attendees::money($eventora_t['list_price'])); ?></del>
+                            <?php endif; ?>
+                            <?php echo (float) $eventora_t['price'] > 0 ? esc_html(Eventora_Attendees::money($eventora_t['price'])) : esc_html__('Free', 'eventora'); ?>
+                        </span>
                         <select class="eventora-input eventora-qty" id="<?php echo esc_attr($eventora_id); ?>" name="eventora_qty[<?php echo esc_attr($eventora_t['id']); ?>]" data-price="<?php echo esc_attr((string) (float) $eventora_t['price']); ?>"<?php disabled($eventora_max < 1); ?>>
                             <?php for ($eventora_i = 0; $eventora_i <= max(0, $eventora_max); $eventora_i++) : ?>
                                 <option value="<?php echo esc_attr($eventora_i); ?>" <?php selected(min($eventora_val, max(0, $eventora_max)), $eventora_i); ?>><?php echo esc_html($eventora_i); ?></option>
@@ -80,6 +95,19 @@ $eventora_single = 1 === count($args['tickets']);
                     </div>
                 <?php endforeach; ?>
             </div>
+
+            <?php echo Eventora_Seating::picker_html($eventora_e, (array) $args['seats']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+
+            <?php if ($eventora_paid && !empty($args['codes'])) : ?>
+                <div class="eventora-coupon" data-nonce="<?php echo esc_attr(wp_create_nonce('eventora_coupon')); ?>" data-event="<?php echo esc_attr($eventora_e->id); ?>">
+                    <label class="eventora-label" for="eventora-coupon"><?php esc_html_e('Discount code', 'eventora'); ?> <span class="eventora-optional"><?php esc_html_e('(optional)', 'eventora'); ?></span></label>
+                    <div class="eventora-coupon__row">
+                        <input type="text" class="eventora-input" id="eventora-coupon" name="eventora_coupon" value="<?php echo esc_attr($args['code']); ?>" autocomplete="off" spellcheck="false">
+                        <button type="button" class="eventora-button eventora-coupon__apply"><?php esc_html_e('Apply', 'eventora'); ?></button>
+                    </div>
+                    <p class="eventora-coupon__msg" aria-live="polite"></p>
+                </div>
+            <?php endif; ?>
 
             <?php if ($eventora_paid) : ?>
                 <p class="eventora-register-total"><?php esc_html_e('Total:', 'eventora'); ?> <strong class="eventora-total-value" aria-live="polite"></strong></p>

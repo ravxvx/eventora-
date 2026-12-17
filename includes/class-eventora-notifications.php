@@ -17,6 +17,9 @@ class Eventora_Notifications
     /** @var array cid => PNG data for the next email. */
     private static $embeds = [];
 
+    /** @var array File name => bytes attached to the next email. */
+    private static $attachments = [];
+
     /**
      * Hooks.
      *
@@ -77,6 +80,9 @@ class Eventora_Notifications
             '{tickets_url}' => Eventora_Attendees::booking_url($row->booking, (int) $row->event_id),
             '{events_url}'  => $list ? get_permalink($list) : home_url('/'),
             '{site}'        => wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES),
+            '{join_url}'    => 'confirmed' === $row->status ? self::join_url((int) $row->event_id) : '',
+            '{survey_url}'  => Eventora_Feedback::survey_url($row->booking, (int) $row->event_id),
+            '{certificate_url}' => ($event && Eventora_Tickets_PDF::can_certify($row, $event)) ? Eventora_Tickets_PDF::certificate_url($row) : '',
         ];
         return strtr((string) $text, $map);
     }
@@ -137,7 +143,7 @@ class Eventora_Notifications
             esc_html($first->name)
         ) . '</p>';
         $html .= '<p>' . esc_html__('You are registered. Show the QR code at the entrance (on your phone or printed).', 'eventora') . '</p>';
-        $html .= self::event_block($event);
+        $html .= self::event_block($event, true);
         foreach ($rows as $i => $row) {
             $cid  = 'eventora-qr-' . $row->code;
             $png  = Eventora_QR::png(Eventora_Attendees::checkin_url($row->code), 5);
@@ -152,6 +158,10 @@ class Eventora_Notifications
                 /* translators: 1: number, 2: total */
                 $html .= ' <span style="color:#666">' . esc_html(sprintf(__('(%1$d of %2$d)', 'eventora'), $i + 1, count($rows))) . '</span>';
             }
+            if (!empty($row->seat)) {
+                /* translators: %s: seat */
+                $html .= '<br><strong>' . esc_html(sprintf(__('Seat %s', 'eventora'), $row->seat)) . '</strong>';
+            }
             $html .= '<br>' . esc_html($row->name);
             $html .= '<br><span style="font-family:monospace;font-size:16px;letter-spacing:2px">' . esc_html(Eventora_Attendees::pretty_code($row->code)) . '</span>';
             $html .= '</td></tr></table>';
@@ -160,6 +170,17 @@ class Eventora_Notifications
         $html .= '<p><a href="' . esc_url(Eventora_Attendees::booking_url($booking, $event->id)) . '">' . esc_html__('View or print your tickets', 'eventora') . '</a>'
             . ($gcal ? ' · <a href="' . esc_url($gcal) . '">' . esc_html__('Add to Google Calendar', 'eventora') . '</a>' : '')
             . ' · <a href="' . esc_url($event->ics_url()) . '">' . esc_html($gcal ? __('Apple / Outlook (.ics)', 'eventora') : __('Add to calendar', 'eventora')) . '</a></p>';
+        $wallet = Eventora_Wallet::buttons_html($rows, $event);
+        if ('' !== $wallet) {
+            $html .= '<p>' . str_replace('class="eventora-button', 'style="display:inline-block;margin:0 8px 8px 0;padding:8px 14px;border-radius:6px;background:#111;color:#fff;text-decoration:none" class="eventora-button', $wallet) . '</p>';
+        }
+        if (eventora_setting('pdf_tickets_email', 1)) {
+            $pdf = Eventora_Tickets_PDF::tickets_pdf($rows, $event);
+            if ('' !== $pdf) {
+                self::$attachments[sanitize_file_name($post->post_name . '-tickets.pdf')] = $pdf;
+                $html .= '<p style="color:#666;font-size:13px">' . esc_html__('Your tickets are also attached as a PDF.', 'eventora') . '</p>';
+            }
+        }
         self::send_html($first->email, $subject, $html);
     }
 
@@ -200,7 +221,7 @@ class Eventora_Notifications
             esc_html(Eventora_Attendees::money($due, $first->currency))
         ) . '</p>';
         $html   .= wpautop(wp_kses_post((string) eventora_setting('reg_offline_text')));
-        $html   .= self::event_block($event);
+        $html   .= self::event_block($event, false);
         $html   .= '<p>' . esc_html__('Your tickets with QR codes will be sent as soon as the payment is confirmed.', 'eventora') . '</p>';
         $html   .= '<p><a href="' . esc_url(Eventora_Attendees::booking_url($booking, $event->id)) . '">' . esc_html__('View your booking', 'eventora') . '</a></p>';
         self::send_html($first->email, $subject, $html);
@@ -337,20 +358,37 @@ class Eventora_Notifications
      * @param Eventora_Event $event Event.
      * @return string
      */
-    private static function event_block($event)
+    private static function event_block($event, $with_link = false)
     {
         $html  = '<p style="font-family:Arial,sans-serif"><strong><a href="' . esc_url(get_permalink($event->post)) . '">' . esc_html(get_the_title($event->post)) . '</a></strong><br>';
         $html .= esc_html($event->date_text());
         if ($event->place_text()) {
             $html .= '<br>' . esc_html($event->place_text());
         }
-        if ('online' === $event->attendance() || 'hybrid' === $event->attendance()) {
-            $url = $event->meta('online_url');
+        if ('offline' !== $event->attendance()) {
+            $url = $with_link ? (string) $event->meta('online_url') : $event->online_url_public();
             if ($url) {
-                $html .= '<br><a href="' . esc_url($url) . '">' . esc_html__('Join online', 'eventora') . '</a>';
+                $html .= '<br><a href="' . esc_url($url) . '">' . esc_html__('Join online', 'eventora') . '</a> <span style="color:#777;font-size:13px">' . esc_html($url) . '</span>';
+            } elseif ($event->online_private()) {
+                $html .= '<br><span style="color:#777">' . esc_html__('The link to join online comes with your tickets once the booking is confirmed.', 'eventora') . '</span>';
             }
         }
         return $html . '</p>';
+    }
+
+    /**
+     * Meeting link of an online or hybrid event (for ticket holders).
+     *
+     * @param int $event_id Event.
+     * @return string
+     */
+    public static function join_url($event_id)
+    {
+        $event = eventora_event($event_id);
+        if (!$event || 'offline' === $event->attendance()) {
+            return '';
+        }
+        return (string) $event->meta('online_url');
     }
 
     /**
@@ -380,7 +418,8 @@ class Eventora_Notifications
         add_action('phpmailer_init', [__CLASS__, 'embed']);
         $sent = !empty($email['to']) && wp_mail($email['to'], $email['subject'], $email['body'], $email['headers']);
         remove_action('phpmailer_init', [__CLASS__, 'embed']);
-        self::$embeds = [];
+        self::$embeds      = [];
+        self::$attachments = [];
         return $sent;
     }
 
@@ -394,6 +433,9 @@ class Eventora_Notifications
     {
         foreach (self::$embeds as $cid => $png) {
             $phpmailer->addStringEmbeddedImage($png, $cid, $cid . '.png', 'base64', 'image/png');
+        }
+        foreach (self::$attachments as $name => $bytes) {
+            $phpmailer->addStringAttachment($bytes, $name, 'base64', 'application/pdf');
         }
     }
 
@@ -524,6 +566,11 @@ class Eventora_Notifications
                 }
                 $subject = self::fill((string) eventora_setting('mk_reminder_subject', $texts['mk_reminder_subject']), $first);
                 $body    = self::fill((string) eventora_setting('mk_reminder_text', $texts['mk_reminder_text']), $first);
+                $join    = self::join_url((int) $event_id);
+                if ($join && false === strpos($body, $join)) {
+                    /* translators: %s: meeting link */
+                    $body .= "\n\n" . sprintf(__('Join online: %s', 'eventora'), $join);
+                }
                 self::send_html($first->email, $subject, self::text_to_html($body));
                 Eventora_Attendees::update($ids, ['reminder_sent' => 1]);
                 $sent++;
@@ -578,6 +625,17 @@ class Eventora_Notifications
                 }
                 $subject = self::fill((string) eventora_setting('mk_followup_subject', $texts['mk_followup_subject']), $first);
                 $body    = self::fill((string) eventora_setting('mk_followup_text', $texts['mk_followup_text']), $first);
+                $event   = eventora_event((int) $event_id);
+                if ($event && Eventora_Feedback::can_answer($group, $event) && false === strpos($body, '#eventora-survey')) {
+                    /* translators: %s: link */
+                    $body .= "\n\n" . sprintf(__('Tell us how it was (takes a minute): %s', 'eventora'), Eventora_Feedback::survey_url($first->booking, (int) $event_id));
+                }
+                foreach ($event ? $group : [] as $r) {
+                    if (Eventora_Tickets_PDF::can_certify($r, $event) && false === strpos($body, Eventora_Tickets_PDF::certificate_url($r))) {
+                        /* translators: 1: name, 2: link */
+                        $body .= "\n\n" . sprintf(__('Certificate of attendance for %1$s: %2$s', 'eventora'), $r->name, Eventora_Tickets_PDF::certificate_url($r));
+                    }
+                }
                 self::send_html($first->email, $subject, self::text_to_html($body));
                 Eventora_Attendees::update($ids, ['followup_sent' => 1]);
                 $sent++;

@@ -714,6 +714,63 @@ class Eventora_Google
     }
 
     /**
+     * [eventora_google_calendar]: a public Google Calendar shown on the page.
+     *
+     * @param array $atts id, mode, height, title.
+     * @return string
+     */
+    public static function calendar_embed_html($atts)
+    {
+        $atts = shortcode_atts(
+            [
+                'id'     => (string) eventora_setting('gcal_embed_id', ''),
+                'mode'   => 'month',
+                'height' => 600,
+                'title'  => '',
+            ],
+            $atts,
+            'eventora_google_calendar'
+        );
+        $ids = array_filter(array_map('trim', explode(',', (string) $atts['id'])));
+        $ids = array_filter(
+            $ids,
+            static function ($id) {
+                return (bool) preg_match('/^[A-Za-z0-9._%+\-#]+@[A-Za-z0-9.\-]+$/', $id);
+            }
+        );
+        if (!$ids) {
+            return current_user_can('manage_options') ? '<div class="eventora eventora-notice">' . esc_html__('Add the ID of a public Google Calendar (Google Calendar → Settings → Integrate calendar → Calendar ID) in Settings → Maps and calendars, or as id="…" in the shortcode. (Only administrators see this message.)', 'eventora') . '</div>' : '';
+        }
+        $modes = [
+            'month'  => 'MONTH',
+            'week'   => 'WEEK',
+            'agenda' => 'AGENDA',
+        ];
+        $query = 'ctz=' . rawurlencode(wp_timezone_string()) . '&mode=' . ($modes[$atts['mode']] ?? 'MONTH') . '&showPrint=0&showTitle=' . ('' !== $atts['title'] ? '1&title=' . rawurlencode($atts['title']) : '0') . '&hl=' . rawurlencode(substr(get_locale(), 0, 2));
+        foreach ($ids as $id) {
+            $query .= '&src=' . rawurlencode($id);
+        }
+        $src    = 'https://calendar.google.com/calendar/embed?' . $query;
+        $height = max(300, min(1200, (int) $atts['height']));
+        $title  = '' !== $atts['title'] ? $atts['title'] : __('Google Calendar', 'eventora');
+        $iframe = sprintf('<iframe title="%1$s" loading="lazy" src="%2$s"></iframe>', esc_attr($title), esc_url($src));
+        $out    = '<div class="eventora eventora-gcal"><div class="eventora-gmap eventora-gmap--calendar" style="--eventora-map-h:' . (int) $height . 'px">';
+        if (self::needs_consent()) {
+            wp_enqueue_script('eventora-maps');
+            $out .= '<div class="eventora-gmap__consent" data-eventora-embed="' . esc_url($src) . '" data-title="' . esc_attr($title) . '">'
+                . '<span class="eventora-icon eventora-icon--calendar" aria-hidden="true"></span>'
+                . '<p><strong>' . esc_html($title) . '</strong></p>'
+                . '<button type="button" class="eventora-button eventora-button--primary eventora-gmap__load">' . esc_html__('Show the calendar', 'eventora') . '</button>'
+                . '<p class="eventora-gmap__note">' . esc_html__('The calendar is loaded from Google, which may set cookies.', 'eventora') . ' <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">' . esc_html__('Google Privacy Policy', 'eventora') . '</a></p>'
+                . '<noscript>' . $iframe . '</noscript></div>';
+        } else {
+            $out .= $iframe;
+        }
+        wp_enqueue_style('eventora');
+        return $out . '</div></div>';
+    }
+
+    /**
      * "Google Calendar · .ics" links for a booking card.
      *
      * @param Eventora_Event $event Event.

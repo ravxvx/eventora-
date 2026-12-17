@@ -21,7 +21,12 @@ $eventora_tabs    = isset($args['tabs']) ? $args['tabs'] : [];
 ?>
 <div class="eventora eventora-dashboard alignwide">
     <header class="eventora-ud-hero">
-        <span class="eventora-ud-hero__avatar" style="--eventora-hue: <?php echo esc_attr((string) eventora_hue(crc32((string) $eventora_user->user_email))); ?>" aria-hidden="true"><?php echo esc_html($eventora_initial); ?></span>
+        <?php $eventora_photo = (int) get_user_meta($eventora_user->ID, 'eventora_avatar', true); ?>
+        <?php if ($eventora_photo && wp_get_attachment_image_url($eventora_photo, 'thumbnail')) : ?>
+            <img class="eventora-ud-hero__avatar" src="<?php echo esc_url((string) wp_get_attachment_image_url($eventora_photo, 'thumbnail')); ?>" alt="" width="58" height="58">
+        <?php else : ?>
+            <span class="eventora-ud-hero__avatar" style="--eventora-hue: <?php echo esc_attr((string) eventora_hue(crc32((string) $eventora_user->user_email))); ?>" aria-hidden="true"><?php echo esc_html($eventora_initial); ?></span>
+        <?php endif; ?>
         <div class="eventora-ud-hero__text">
             <p class="eventora-ud-hero__eyebrow"><?php echo !empty($args['organizer']) ? esc_html__('Your events and tickets', 'eventora') : esc_html__('Your tickets', 'eventora'); ?></p>
             <h2 class="eventora-ud-hero__title">

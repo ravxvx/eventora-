@@ -19,7 +19,7 @@ $eventora_address = $eventora_e->address_text();
 $eventora_mode    = $eventora_e->attendance();
 $eventora_ticket  = $eventora_e->meta('ticket_url');
 $eventora_email   = $eventora_e->meta('register_email');
-$eventora_online  = $eventora_e->meta('online_url');
+$eventora_online  = $eventora_e->online_url_public();
 $eventora_cats    = get_the_terms($eventora_e->id, Eventora_Post_Types::CATEGORY);
 $eventora_types   = get_the_terms($eventora_e->id, Eventora_Post_Types::TYPE);
 ?>
@@ -75,6 +75,9 @@ $eventora_types   = get_the_terms($eventora_e->id, Eventora_Post_Types::TYPE);
                         <br>
                     <?php endif; ?>
                     <span class="eventora-strong"><?php esc_html_e('Online', 'eventora'); ?></span>
+                    <?php if (!$eventora_online && $eventora_e->online_private() && $eventora_e->meta('online_url')) : ?>
+                        · <span class="eventora-muted"><?php esc_html_e('The link is sent with your ticket', 'eventora'); ?></span>
+                    <?php endif; ?>
                     <?php if ($eventora_online && !$eventora_e->has_ended() && 'cancelled' !== $eventora_e->status()) : ?>
                         · <a href="<?php echo esc_url($eventora_online); ?>" target="_blank" rel="noopener nofollow"><?php esc_html_e('Join online', 'eventora'); ?></a>
                     <?php endif; ?>

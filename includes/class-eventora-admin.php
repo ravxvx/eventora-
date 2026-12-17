@@ -80,6 +80,9 @@ class Eventora_Admin
             wp_enqueue_style('eventora-preview', EVENTORA_URL . 'assets/eventora.css', [], EVENTORA_VERSION);
         }
         wp_enqueue_style('eventora-admin', EVENTORA_URL . 'assets/admin.css', [], EVENTORA_VERSION);
+        if ($screen && Eventora_Post_Types::EVENT === $screen->post_type && 'post' === $screen->base) {
+            wp_enqueue_style('eventora-seats', EVENTORA_URL . 'assets/eventora-seats.css', [], EVENTORA_VERSION);
+        }
         wp_enqueue_script('eventora-admin', EVENTORA_URL . 'assets/admin.js', [], EVENTORA_VERSION, true);
         wp_localize_script(
             'eventora-admin',

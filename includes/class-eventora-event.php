@@ -492,12 +492,18 @@ class Eventora_Event
      */
     public function places_left()
     {
-        $cap = $this->meta('capacity');
-        if ('' === $cap || null === $cap) {
-            return null;
+        $cap  = $this->meta('capacity');
+        $left = null;
+        if ('' !== $cap && null !== $cap) {
+            $counts = Eventora_Attendees::counts($this->id);
+            $left   = max(0, (int) $cap - $counts['taken']);
         }
-        $counts = Eventora_Attendees::counts($this->id);
-        return max(0, (int) $cap - $counts['taken']);
+        // With a seating plan, no more tickets than free seats.
+        if (Eventora_Seating::enabled($this)) {
+            $seats = Eventora_Seating::free_count($this);
+            $left  = null === $left ? $seats : min($left, $seats);
+        }
+        return $left;
     }
 
     /**
@@ -581,6 +587,26 @@ class Eventora_Event
             return '';
         }
         return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query);
+    }
+
+    /**
+     * Is the online link only for ticket holders?
+     *
+     * @return bool
+     */
+    public function online_private()
+    {
+        return '1' === (string) $this->meta('online_private') && $this->takes_registrations();
+    }
+
+    /**
+     * Online link that may be shown to everybody ('' when private).
+     *
+     * @return string
+     */
+    public function online_url_public()
+    {
+        return $this->online_private() ? '' : (string) $this->meta('online_url');
     }
 
     /**
@@ -722,7 +748,7 @@ class Eventora_Event
         if ('offline' !== $this->attendance()) {
             $locations[] = [
                 '@type' => 'VirtualLocation',
-                'url'   => $this->meta('online_url') ? $this->meta('online_url') : get_permalink($this->post),
+                'url'   => $this->online_url_public() ? $this->online_url_public() : get_permalink($this->post),
             ];
         }
         if ('online' !== $this->attendance()) {

@@ -263,7 +263,7 @@ class Eventora_Dashboard
             return Eventora_Forms::login_prompt(__('Please log in to manage your events.', 'eventora'));
         }
         $organizer = self::is_organizer();
-        $allowed   = $organizer ? ['overview', 'tickets', 'events', 'organizers', 'venues'] : ['overview', 'tickets'];
+        $allowed   = $organizer ? ['overview', 'tickets', 'events', 'organizers', 'venues', 'profile'] : ['overview', 'tickets', 'profile'];
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- view switches only.
         $tab  = isset($_GET['eventora_tab']) ? sanitize_key(wp_unslash($_GET['eventora_tab'])) : 'overview';
@@ -295,6 +295,8 @@ class Eventora_Dashboard
                     'upcoming'  => $organizer ? self::organizer_upcoming(4) : [],
                 ]
             );
+        } elseif ('profile' === $tab) {
+            $inner = Eventora_Profile::html();
         } elseif ('tickets' === $tab) {
             $inner = eventora_template_html(
                 'my-tickets',
@@ -367,6 +369,7 @@ class Eventora_Dashboard
             $tabs['organizers'] = [__('My organizers', 'eventora'), 'user', 0];
             $tabs['venues']     = [__('My venues', 'eventora'), 'pin', 0];
         }
+        $tabs['profile'] = [__('My profile', 'eventora'), 'user', 0];
 
         return eventora_template_html(
             'dashboard',

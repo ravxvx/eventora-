@@ -303,9 +303,16 @@ class Eventora_Admin_Attendees
                                 </td>
                                 <td><a href="<?php echo esc_url(self::url(['event_id' => $row->event_id])); ?>"><?php echo esc_html(get_the_title((int) $row->event_id)); ?></a></td>
                                 <td>
-                                    <?php echo esc_html($row->ticket_name); ?><br>
+                                    <?php echo esc_html($row->ticket_name); ?>
+                                    <?php if (!empty($row->seat)) : ?>
+                                        <span class="eventora-badge"><?php echo esc_html(sprintf(/* translators: %s: seat label */ __('Seat %s', 'eventora'), $row->seat)); ?></span>
+                                    <?php endif; ?>
+                                    <br>
                                     <code><?php echo esc_html(Eventora_Attendees::pretty_code($row->code)); ?></code><br>
                                     <span class="description"><?php echo esc_html((float) $row->price > 0 ? Eventora_Attendees::money($row->price, $row->currency) : __('Free', 'eventora')); ?></span>
+                                    <?php if (!empty($row->coupon)) : ?>
+                                        <br><span class="description"><?php echo esc_html(sprintf(/* translators: %s: discount code */ __('Code: %s', 'eventora'), $row->coupon)); ?></span>
+                                    <?php endif; ?>
                                 </td>
                                 <td>
                                     <span class="eventora-status eventora-status--<?php echo esc_attr($row->status); ?>"><?php echo esc_html($statuses[$row->status] ?? $row->status); ?></span><br>
@@ -367,7 +374,6 @@ class Eventora_Admin_Attendees
         }
         wp_cache_delete('counts_' . $event_id, 'eventora');
         $c       = Eventora_Attendees::counts($event_id);
-        $cap     = $event->meta('capacity');
         $revenue = 0.0;
         $paid    = Eventora_Attendees::query(
             [
@@ -385,7 +391,7 @@ class Eventora_Admin_Attendees
             <ul>
                 <li><strong><?php echo esc_html($c['confirmed']); ?></strong> <?php esc_html_e('confirmed', 'eventora'); ?></li>
                 <li><strong><?php echo esc_html($c['pending']); ?></strong> <?php esc_html_e('awaiting payment', 'eventora'); ?></li>
-                <li><strong><?php echo esc_html('' !== $cap ? max(0, (int) $cap - $c['taken']) : '∞'); ?></strong> <?php esc_html_e('places left', 'eventora'); ?></li>
+                <li><strong><?php $eventora_left = $event->places_left(); echo esc_html(null !== $eventora_left ? (string) $eventora_left : '∞'); ?></strong> <?php esc_html_e('places left', 'eventora'); ?></li>
                 <li><strong><?php echo esc_html($c['checked_in']); ?></strong> <?php esc_html_e('inside now', 'eventora'); ?></li>
                 <li><strong><?php echo esc_html($c['checked_out']); ?></strong> <?php esc_html_e('checked out', 'eventora'); ?></li>
                 <li><strong><?php echo esc_html(Eventora_Attendees::money($revenue)); ?></strong> <?php esc_html_e('confirmed revenue', 'eventora'); ?></li>
@@ -636,7 +642,7 @@ class Eventora_Admin_Attendees
         header('Content-Disposition: attachment; filename="eventora-attendees-' . gmdate('Y-m-d') . '.csv"');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF"); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- streaming the CSV.
-        fputcsv($out, ['Event', 'Event date', 'Name', 'Email', 'Phone', 'Ticket', 'Price', 'Currency', 'Code', 'Status', 'Payment', 'Order', 'News opt-in', 'Checked in', 'Checked out', 'Booked (UTC)']);
+        fputcsv($out, ['Event', 'Event date', 'Name', 'Email', 'Phone', 'Ticket', 'Price', 'Currency', 'Code', 'Status', 'Payment', 'Order', 'News opt-in', 'Checked in', 'Checked out', 'Booked (UTC)', 'Seat', 'List price', 'Discount', 'Discount code', 'Rating']);
         $cache = [];
         foreach ($result['rows'] as $row) {
             if (!isset($cache[$row->event_id])) {
@@ -665,6 +671,11 @@ class Eventora_Admin_Attendees
                         Eventora_Attendees::local_time($row->checked_in, 'Y-m-d H:i'),
                         Eventora_Attendees::local_time($row->checked_out, 'Y-m-d H:i'),
                         $row->created,
+                        isset($row->seat) ? $row->seat : '',
+                        isset($row->list_price) ? $row->list_price : '',
+                        isset($row->discount) ? $row->discount : '',
+                        isset($row->coupon) ? $row->coupon : '',
+                        !empty($row->rating) ? $row->rating : '',
                     ]
                 )
             );

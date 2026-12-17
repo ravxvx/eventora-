@@ -362,12 +362,90 @@
             var num = (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0);
             return zero.replace(/0(?:[.,]00)?/, num);
         }
+        var coupon = null;
+        var couponBox = form.querySelector('.eventora-coupon');
+        var seatsBox = form.querySelector('[data-eventora-seats]');
+        function count() {
+            var n = 0;
+            form.querySelectorAll('.eventora-qty').forEach(function (s) { n += parseInt(s.value, 10) || 0; });
+            return n;
+        }
         function sum() {
             var total = 0;
             form.querySelectorAll('.eventora-qty').forEach(function (s) {
                 total += (parseInt(s.value, 10) || 0) * (parseFloat(s.getAttribute('data-price')) || 0);
             });
+            if (coupon && total > 0) {
+                var off = coupon.type === 'percent' ? total * Math.min(100, coupon.amount) / 100 : Math.min(total, coupon.amount);
+                total = Math.max(0, total - off);
+            }
             if (out) { out.textContent = money(total); }
+            seats();
+        }
+        /* Seat picker: as many seats as tickets. */
+        function seats() {
+            if (!seatsBox) { return; }
+            var need = count();
+            var chosen = seatsBox.querySelectorAll('.eventora-seat.is-chosen:not(.eventora-seat--key)');
+            for (var i = chosen.length - 1; i >= need; i--) {
+                chosen[i].classList.remove('is-chosen');
+                chosen[i].setAttribute('aria-pressed', 'false');
+            }
+            var list = [];
+            seatsBox.querySelectorAll('.eventora-seat.is-chosen:not(.eventora-seat--key)').forEach(function (b) { list.push(b.getAttribute('data-seat')); });
+            seatsBox.querySelector('input[name="eventora_seats"]').value = list.join(',');
+            var c = seatsBox.querySelector('.eventora-seats__count');
+            if (c) { c.textContent = (c.getAttribute('data-template') || '%1$s / %2$s').replace('%1$s', list.length).replace('%2$s', need); }
+            seatsBox.classList.toggle('is-full', list.length >= need);
+        }
+        if (seatsBox) {
+            seatsBox.addEventListener('click', function (e) {
+                var b = e.target.closest('.eventora-seat');
+                if (!b || b.disabled || b.classList.contains('eventora-seat--key')) { return; }
+                e.preventDefault();
+                var on = b.classList.contains('is-chosen');
+                if (!on && seatsBox.querySelectorAll('.eventora-seat.is-chosen:not(.eventora-seat--key)').length >= count()) {
+                    // Full: move the oldest choice to this seat.
+                    var first = seatsBox.querySelector('.eventora-seat.is-chosen:not(.eventora-seat--key)');
+                    if (!first) { return; }
+                    first.classList.remove('is-chosen');
+                    first.setAttribute('aria-pressed', 'false');
+                }
+                b.classList.toggle('is-chosen', !on);
+                b.setAttribute('aria-pressed', on ? 'false' : 'true');
+                seats();
+            });
+        }
+        /* Discount code: check it, then show the new total. */
+        if (couponBox && window.eventoraData) {
+            var input = couponBox.querySelector('input');
+            var msg = couponBox.querySelector('.eventora-coupon__msg');
+            var check = function () {
+                var code = input.value.trim();
+                coupon = null;
+                msg.textContent = '';
+                msg.className = 'eventora-coupon__msg';
+                if (!code) { sum(); return; }
+                var body = new FormData();
+                body.append('action', 'eventora_coupon');
+                body.append('nonce', couponBox.getAttribute('data-nonce'));
+                body.append('event', couponBox.getAttribute('data-event'));
+                body.append('tickets', Math.max(1, count()));
+                body.append('code', code);
+                fetch(window.eventoraData.ajax, { method: 'POST', body: body, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+                    if (r && r.success) {
+                        coupon = r.data;
+                        msg.classList.add('is-ok');
+                    } else {
+                        msg.classList.add('is-error');
+                    }
+                    msg.textContent = (r && r.data && r.data.message) || '';
+                    sum();
+                }).catch(function () { sum(); });
+            };
+            couponBox.querySelector('.eventora-coupon__apply').addEventListener('click', check);
+            input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+            if (input.value.trim()) { check(); }
         }
         form.addEventListener('change', sum);
         sum();
@@ -375,7 +453,30 @@
         if (error) { error.focus(); }
     }
 
+    /* "Starts in …" on the event header. */
+    function initCountdown(el) {
+        var t = window.eventoraCountdown || {};
+        var start = parseInt(el.getAttribute('data-eventora-countdown'), 10) * 1000;
+        var out = el.querySelector('.eventora-hero__countdown-text');
+        function tick() {
+            var s = Math.floor((start - Date.now()) / 1000);
+            if (s <= 0) { out.textContent = t.live || ''; return; }
+            var d = Math.floor(s / 86400);
+            if (d >= 1) {
+                out.textContent = (d === 1 ? t.day : t.days || '').replace('%d', d);
+            } else {
+                var h = Math.floor(s / 3600);
+                var m = Math.floor((s % 3600) / 60);
+                var sec = s % 60;
+                out.textContent = (t.soon || '%s').replace('%s', h + ' h ' + (m < 10 ? '0' : '') + m + ' min ' + (sec < 10 ? '0' : '') + sec + ' s');
+            }
+            window.setTimeout(tick, d >= 1 ? 60000 : 1000);
+        }
+        if (out && t.days) { tick(); }
+    }
+
     function ready() {
+        document.querySelectorAll('[data-eventora-countdown]').forEach(initCountdown);
         document.querySelectorAll('.eventora-listings').forEach(initListing);
         document.querySelectorAll('.eventora-calendar').forEach(initCalendar);
         document.querySelectorAll('.eventora-form').forEach(initForm);

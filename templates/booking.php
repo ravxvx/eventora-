@@ -71,6 +71,24 @@ if ($eventora_all_cancelled) {
         ?>
     </p>
 
+    <?php
+    $eventora_has_confirmed = in_array('confirmed', wp_list_pluck($args['rows'], 'status'), true);
+    $eventora_join          = $eventora_has_confirmed ? Eventora_Notifications::join_url($eventora_e->id) : '';
+    ?>
+    <?php if ($eventora_join && !$eventora_e->has_ended() && 'cancelled' !== $eventora_e->status()) : ?>
+        <div class="eventora-join">
+            <span class="eventora-icon eventora-icon--link" aria-hidden="true"></span>
+            <div>
+                <strong><?php esc_html_e('Join online', 'eventora'); ?></strong>
+                <span class="eventora-muted"><?php esc_html_e('Your personal access to the online event. Please do not share it.', 'eventora'); ?></span>
+            </div>
+            <a class="eventora-button eventora-button--primary" href="<?php echo esc_url($eventora_join); ?>" target="_blank" rel="noopener nofollow"><?php esc_html_e('Open the meeting', 'eventora'); ?></a>
+        </div>
+    <?php endif; ?>
+
+    <?php echo Eventora_Tickets_PDF::booking_buttons_html($args['rows'], $eventora_e); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+    <?php echo Eventora_Feedback::booking_html($args['rows'], $eventora_e); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+
     <div class="eventora-ticket-cards">
         <?php foreach ($eventora_rows as $eventora_i => $eventora_r) : ?>
             <article class="eventora-ticket-card eventora-ticket-card--<?php echo esc_attr($eventora_r->status); ?>">
@@ -106,6 +124,14 @@ if ($eventora_all_cancelled) {
                             </span>
                         <?php endif; ?>
                     </p>
+                    <?php if (!empty($eventora_r->seat)) : ?>
+                        <p class="eventora-ticket-seat">
+                            <?php
+                            /* translators: %s: seat, e.g. B7 */
+                            echo esc_html(sprintf(__('Seat %s', 'eventora'), $eventora_r->seat));
+                            ?>
+                        </p>
+                    <?php endif; ?>
                     <p><?php echo esc_html($eventora_r->name); ?></p>
                     <p class="eventora-ticket-code"><?php echo esc_html(Eventora_Attendees::pretty_code($eventora_r->code)); ?></p>
                     <?php if ($eventora_r->checked_in) : ?>

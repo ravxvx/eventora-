@@ -87,8 +87,29 @@ class Eventora_Privacy
                     ['name' => __('Status', 'eventora'), 'value' => $row->status],
                     ['name' => __('Booked (UTC)', 'eventora'), 'value' => $row->created],
                     ['name' => __('Checked in (UTC)', 'eventora'), 'value' => (string) $row->checked_in],
+                    ['name' => __('Seat', 'eventora'), 'value' => isset($row->seat) ? (string) $row->seat : ''],
+                    ['name' => __('Discount code', 'eventora'), 'value' => isset($row->coupon) ? (string) $row->coupon : ''],
+                    ['name' => __('Rating', 'eventora'), 'value' => !empty($row->rating) ? (string) $row->rating : ''],
+                    ['name' => __('Feedback', 'eventora'), 'value' => !empty($row->feedback) ? (string) $row->feedback : ''],
                 ],
             ];
+        }
+        if (1 === (int) $page && class_exists('Eventora_Waitlist')) {
+            foreach (Eventora_Waitlist::by_email($email) as $entry) {
+                $items[] = [
+                    'group_id'    => 'eventora-waitlist',
+                    'group_label' => __('Event waiting lists', 'eventora'),
+                    'item_id'     => 'eventora-waitlist-' . $entry->id,
+                    'data'        => [
+                        ['name' => __('Event', 'eventora'), 'value' => get_the_title((int) $entry->event_id)],
+                        ['name' => __('Name', 'eventora'), 'value' => $entry->name],
+                        ['name' => __('Email', 'eventora'), 'value' => $entry->email],
+                        ['name' => __('Places', 'eventora'), 'value' => (string) $entry->qty],
+                        ['name' => __('Status', 'eventora'), 'value' => $entry->status],
+                        ['name' => __('Joined (UTC)', 'eventora'), 'value' => $entry->created],
+                    ],
+                ];
+            }
         }
         return [
             'data' => $items,
@@ -116,16 +137,18 @@ class Eventora_Privacy
             Eventora_Attendees::update(
                 $ids,
                 [
-                    'name'    => __('Deleted', 'eventora'),
-                    'email'   => 'deleted@' . wp_parse_url(home_url('/'), PHP_URL_HOST),
-                    'phone'   => '',
-                    'user_id' => 0,
-                    'optin'   => 0,
+                    'name'     => __('Deleted', 'eventora'),
+                    'email'    => 'deleted@' . wp_parse_url(home_url('/'), PHP_URL_HOST),
+                    'phone'    => '',
+                    'user_id'  => 0,
+                    'optin'    => 0,
+                    'feedback' => '',
                 ]
             );
         }
+        $waitlist = (1 === (int) $page && class_exists('Eventora_Waitlist')) ? Eventora_Waitlist::erase($email) : 0;
         return [
-            'items_removed'  => count($ids) > 0,
+            'items_removed'  => count($ids) > 0 || $waitlist > 0,
             'items_retained' => false,
             'messages'       => [],
             'done'           => count($ids) < 500,

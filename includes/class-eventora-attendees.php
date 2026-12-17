@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 
 class Eventora_Attendees
 {
-    const DB_VERSION = '2';
+    const DB_VERSION = '3';
 
     /**
      * Table name.
@@ -57,6 +57,12 @@ class Eventora_Attendees
             checked_out datetime DEFAULT NULL,
             reminder_sent tinyint(1) NOT NULL DEFAULT 0,
             followup_sent tinyint(1) NOT NULL DEFAULT 0,
+            seat varchar(20) NOT NULL DEFAULT '',
+            list_price decimal(12,2) NOT NULL DEFAULT 0,
+            discount decimal(12,2) NOT NULL DEFAULT 0,
+            coupon varchar(40) NOT NULL DEFAULT '',
+            rating tinyint(1) NOT NULL DEFAULT 0,
+            feedback text NULL,
             created datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
             PRIMARY KEY  (id),
             UNIQUE KEY code (code),
@@ -64,9 +70,11 @@ class Eventora_Attendees
             KEY booking (booking),
             KEY email (email),
             KEY order_id (order_id),
-            KEY created (created)
+            KEY created (created),
+            KEY coupon (coupon)
             ) {$charset};"
         );
+        Eventora_Waitlist::install();
         update_option('eventora_db_version', self::DB_VERSION);
     }
 
@@ -152,6 +160,10 @@ class Eventora_Attendees
                     'ticket_id'   => (string) $ticket['id'],
                     'ticket_name' => (string) $ticket['name'],
                     'price'       => (float) $ticket['price'],
+                    'list_price'  => (float) ($ticket['list_price'] ?? $ticket['price']),
+                    'discount'    => (float) ($ticket['discount'] ?? 0),
+                    'coupon'      => (string) ($meta['coupon'] ?? ''),
+                    'seat'        => isset($ticket['seats'][$i]) ? (string) $ticket['seats'][$i] : '',
                     'currency'    => $currency,
                     'name'        => (string) $buyer['name'],
                     'email'       => (string) $buyer['email'],

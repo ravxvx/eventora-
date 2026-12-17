@@ -134,6 +134,8 @@ class Eventora_Registration
         $optin = !empty($_POST['eventora_optin']);
         $terms = !empty($_POST['eventora_terms']);
         $qty   = isset($_POST['eventora_qty']) && is_array($_POST['eventora_qty']) ? array_map('absint', wp_unslash($_POST['eventora_qty'])) : [];
+        $code  = isset($_POST['eventora_coupon']) ? Eventora_Pricing::clean_code(sanitize_text_field(wp_unslash($_POST['eventora_coupon']))) : '';
+        $seats = isset($_POST['eventora_seats']) ? Eventora_Seating::parse(sanitize_text_field(wp_unslash($_POST['eventora_seats']))) : [];
         $phone_mode = (string) eventora_setting('reg_phone', 'off');
 
         self::$old = [
@@ -142,6 +144,8 @@ class Eventora_Registration
             'phone' => $phone,
             'optin' => $optin,
             'qty'   => $qty,
+            'code'  => $code,
+            'seats' => $seats,
         ];
 
         if ('' === $name) {
@@ -163,6 +167,10 @@ class Eventora_Registration
         foreach ($event->tickets() as $ticket) {
             $n = (int) ($qty[$ticket['id']] ?? 0);
             if ($n > 0) {
+                $price                = Eventora_Pricing::ticket_price($event, $ticket);
+                $ticket['list_price'] = $price['list'];
+                $ticket['discount']   = round($price['list'] - $price['price'], 2);
+                $ticket['price']      = $price['price'];
                 $lines[] = [$ticket, $n];
                 $count  += $n;
                 $total  += $n * (float) $ticket['price'];
@@ -173,6 +181,24 @@ class Eventora_Registration
         } elseif ($count > self::max_per_order()) {
             /* translators: %d: number */
             $errors->add('qty', sprintf(__('You can book up to %d tickets at once.', 'eventora'), self::max_per_order()));
+        }
+        $coupon = null;
+        if ('' !== $code && $total > 0) {
+            $coupon = Eventora_Pricing::find($code, $event_id, $count);
+            if (is_wp_error($coupon)) {
+                $errors->add('coupon', $coupon->get_error_message());
+            } else {
+                $applied = Eventora_Pricing::apply($lines, $coupon);
+                $lines   = $applied['lines'];
+                $total   = 0.0;
+                foreach ($lines as $line) {
+                    $total += $line[1] * (float) $line[0]['price'];
+                }
+            }
+        }
+        if (Eventora_Seating::enabled($event) && $count && count($seats) !== $count) {
+            /* translators: %d: number of tickets */
+            $errors->add('seats', sprintf(_n('Please choose %d seat on the seating plan.', 'Please choose %d seats on the seating plan.', $count, 'eventora'), $count));
         }
         if ($errors->has_errors()) {
             self::fail($event_id, $errors);
@@ -195,6 +221,14 @@ class Eventora_Registration
                 $errors->add('qty', sprintf(__('Sorry, only %2$d “%1$s” tickets are left.', 'eventora'), $line[0]['name'], $left));
             }
         }
+        if (Eventora_Seating::enabled($event)) {
+            $assigned = Eventora_Seating::assign($event, $lines, $seats);
+            if (is_wp_error($assigned)) {
+                $errors->add('seats', $assigned->get_error_message());
+            } else {
+                $lines = $assigned;
+            }
+        }
         if ($errors->has_errors()) {
             $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- named lock.
             self::fail($event_id, $errors);
@@ -215,6 +249,7 @@ class Eventora_Registration
             [
                 'status'  => 'free' === $method ? 'confirmed' : 'pending',
                 'payment' => $method,
+                'coupon'  => ($coupon && !is_wp_error($coupon)) ? $coupon['code'] : '',
             ]
         );
         $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- named lock.
@@ -371,8 +406,12 @@ class Eventora_Registration
         $old  = (isset(self::$old['event']) && (int) self::$old['event'] === (int) $event->id) ? self::$old : [];
         $tickets = [];
         foreach ($event->tickets() as $ticket) {
-            $ticket['left'] = $event->ticket_left($ticket);
-            $tickets[]      = $ticket;
+            $price                 = Eventora_Pricing::ticket_price($event, $ticket);
+            $ticket['left']        = $event->ticket_left($ticket);
+            $ticket['list_price']  = $price['list'];
+            $ticket['price']       = $price['price'];
+            $ticket['early_ends']  = $price['early'] ? $price['until'] : 0;
+            $tickets[]             = $ticket;
         }
         $terms = (int) eventora_setting('reg_terms_page');
 
@@ -384,7 +423,7 @@ class Eventora_Registration
                 'errors'    => ($old && self::$errors) ? self::$errors : null,
                 'name'      => $old['name'] ?? ($user->exists() ? $user->display_name : ''),
                 'email'     => $old['email'] ?? ($user->exists() ? $user->user_email : ''),
-                'phone'     => $old['phone'] ?? '',
+                'phone'     => $old['phone'] ?? ($user->exists() ? (string) get_user_meta($user->ID, 'eventora_phone', true) : ''),
                 'optin'     => !empty($old['optin']),
                 'qty'       => $old['qty'] ?? [],
                 'phone_mode' => (string) eventora_setting('reg_phone', 'off'),
@@ -394,6 +433,9 @@ class Eventora_Registration
                 'open'      => $event->registration_open(),
                 'sold_out'  => $event->sold_out(),
                 'method'    => self::payment_method(),
+                'code'      => $old['code'] ?? '',
+                'codes'     => Eventora_Pricing::has_codes(),
+                'seats'     => $old['seats'] ?? [],
             ]
         );
     }
