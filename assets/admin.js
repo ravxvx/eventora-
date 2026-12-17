@@ -141,7 +141,71 @@
         }
     }
 
+
+    function appearance() {
+        var tab = document.getElementById('eventora-tab-appearance');
+        var demo = document.getElementById('eventora-look-demo');
+        if (!tab || !demo) { return; }
+        var stage = document.getElementById('eventora-look-stage');
+        var card = document.getElementById('eventora-look-card');
+        var custom = tab.querySelector('.eventora-look__custom');
+        var accent = document.getElementById('eventora-accent');
+        var accent2 = document.getElementById('eventora-accent2');
+        var dark = { '--eventora-surface': '#161b2e', '--eventora-text': '#e7e9f2', '--eventora-soft': 'rgba(255,255,255,.05)', '--eventora-border': 'rgba(255,255,255,.12)', '--eventora-muted': 'rgba(231,233,242,.68)' };
+        function lum(hex) {
+            var v = [0, 2, 4].map(function (i) {
+                var c = parseInt(hex.substr(1 + i, 2), 16) / 255;
+                return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+        }
+        function hue(hex) {
+            var r = parseInt(hex.substr(1, 2), 16) / 255, g = parseInt(hex.substr(3, 2), 16) / 255, b = parseInt(hex.substr(5, 2), 16) / 255;
+            var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, h = 0;
+            if (!d) { return 250; }
+            if (max === r) { h = ((g - b) / d) % 6; } else if (max === g) { h = (b - r) / d + 2; } else { h = (r - g) / d + 4; }
+            h = Math.round(h * 60);
+            return h < 0 ? h + 360 : h;
+        }
+        function val(n) {
+            var el = tab.querySelector('input[name$="[' + n + ']"]:checked');
+            return el || null;
+        }
+        function update() {
+            var p = val('style_preset');
+            var key = p ? p.value : 'theme';
+            var a = '', a2 = '';
+            if (key === 'custom') { a = accent.value; a2 = accent2.value; } else if (key !== 'theme') { a = p.getAttribute('data-accent'); a2 = p.getAttribute('data-accent2'); }
+            custom.style.display = key === 'custom' ? '' : 'none';
+            ['--eventora-accent', '--eventora-accent-2', '--eventora-accent-text'].forEach(function (k) { demo.style.removeProperty(k); });
+            if (a) {
+                demo.style.setProperty('--eventora-accent', a);
+                demo.style.setProperty('--eventora-accent-2', a2 || a);
+                var L = lum(a);
+                demo.style.setProperty('--eventora-accent-text', (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.062) ? '#ffffff' : '#111827');
+            }
+            var r = val('style_radius');
+            if (r) { demo.style.setProperty('--eventora-radius', r.getAttribute('data-r') + 'px'); demo.style.setProperty('--eventora-radius-sm', r.getAttribute('data-rs') + 'px'); }
+            var sh = val('style_shadow');
+            var shadow = sh ? sh.value : 'soft';
+            demo.style.setProperty('--eventora-shadow', shadow === 'none' ? 'none' : (shadow === 'strong' ? '0 2px 4px rgba(15,23,42,.06), 0 14px 32px -8px rgba(15,23,42,.22)' : '0 1px 2px rgba(15,23,42,.04), 0 4px 16px -4px rgba(15,23,42,.08)'));
+            var scheme = document.getElementById('eventora-scheme').value;
+            var isDark = scheme === 'dark';
+            Object.keys(dark).forEach(function (k) { if (isDark) { demo.style.setProperty(k, dark[k]); } else { demo.style.removeProperty(k); } });
+            stage.classList.toggle('is-dark', isDark);
+            demo.classList.toggle('is-dark', isDark);
+            var cat = tab.querySelector('input[name$="[style_category_colors]"]');
+            if (card) { card.style.setProperty('--eventora-hue', (cat && !cat.checked) ? (a ? hue(a) : 250) : 330); }
+            var dot = tab.querySelector('input[value="custom"] + .eventora-swatch__dot');
+            if (dot) { dot.style.background = 'linear-gradient(135deg, ' + accent.value + ', ' + accent2.value + ')'; }
+        }
+        tab.addEventListener('change', update);
+        tab.addEventListener('input', update);
+        update();
+    }
+
     function ready() {
+        appearance();
         attendees();
         settingsTabs();
         eventBox();

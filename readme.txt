@@ -4,7 +4,7 @@ Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ Everything listed below is in the free plugin. There are no paid add-ons and no 
 = Check-in app for the door =
 
 A phone-friendly check-in page for organizers and staff: pick the event, see registered / inside / left counts, scan tickets with the phone camera, type a code, or search the guest list. Check in, check out and undo with one tap. Warnings for tickets that are already used, unpaid, cancelled or for another event. No app to install: scanning a ticket QR code with any phone camera opens the check-in page with that ticket.
+
+= Your colours and style =
+
+* Settings → Appearance with a live preview: ready colour sets or your own colours, light or dark mode, corner style and shadows
+* Follows your theme's colours by default
 
 = Admin dashboard =
 
@@ -114,7 +119,7 @@ A classic "Upcoming events" widget is included for older themes.
 * Every front-end template can be overridden by copying it to `yourtheme/eventora/`
 * Filters: `eventora_fields`, `eventora_query_args`, `eventora_schema`, `eventora_email`, `eventora_price_text`, `eventora_template_file`, `eventora_add_content`
 * Actions: `eventora_frontend_saved`, `eventora_user_registered`, `eventora_booking_created`, `eventora_booking_status`, `eventora_attendee_checked`, `eventora_event_fields_saved`
-* More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`
+* More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`, `eventora_hue`, `eventora_color_presets`, `eventora_appearance_css`
 * Event dates are stored as UTC timestamps in `_eventora_start_ts` and `_eventora_end_ts`, and exposed in the REST API
 
 = Privacy =
@@ -183,8 +188,16 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 7. Check-in app on a phone.
 8. Attendees screen.
 9. Eventora admin dashboard.
+10. Appearance settings with live preview.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: Settings → Appearance with a live preview.
+* New: colour sets (theme colours, Indigo, Ocean, Emerald, Sunset, Rose, Graphite) or your own main and second colour. Text on buttons switches between white and dark for readable contrast.
+* New: light, dark or follow-the-device colour scheme; corner style (square to extra round); shadows (flat, soft, strong); option to use one colour for all event cards instead of a colour per category.
+* New: the colours are also used in the check-in app, the admin dashboard and the top line of emails.
+* Developers: filters eventora_color_presets and eventora_appearance_css.
 
 = 1.4.0 =
 * New: redesigned front-end user dashboard with a header, side navigation (tabs on phones) and a new Overview page.
@@ -222,6 +235,9 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 * First release.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+New appearance settings: colours, dark mode, corners and shadows with a live preview.
 
 = 1.4.0 =
 New front-end user dashboard with tickets, QR codes and organizer statistics.

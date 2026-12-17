@@ -145,6 +145,10 @@ class Eventora_Checkin
 
         $events = self::events();
         wp_enqueue_style('eventora-app', EVENTORA_URL . 'assets/eventora-app.css', [], EVENTORA_VERSION);
+        $eventora_app_css = Eventora_Appearance::app_css();
+        if ('' !== $eventora_app_css) {
+            wp_add_inline_style('eventora-app', $eventora_app_css);
+        }
         wp_enqueue_script('eventora-app', EVENTORA_URL . 'assets/eventora-app.js', [], EVENTORA_VERSION, true);
         wp_localize_script(
             'eventora-app',

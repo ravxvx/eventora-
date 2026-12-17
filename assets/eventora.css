@@ -1,6 +1,7 @@
 /* Eventora front end. Colors follow your theme; change them with the custom properties below. */
 .eventora {
     --eventora-accent: var(--wp--preset--color--primary, #4f46e5);
+    --eventora-accent-2: color-mix(in srgb, var(--eventora-accent) 45%, #a21caf);
     --eventora-accent-text: #fff;
     --eventora-accent-soft: color-mix(in srgb, var(--eventora-accent) 10%, transparent);
     --eventora-text: inherit;
@@ -170,7 +171,7 @@
 
 /* Single event */
 .eventora-details { position: relative; margin: 0 0 2rem; padding: 1.5rem; border: 1px solid var(--eventora-border); border-radius: var(--eventora-radius); background: var(--eventora-surface); box-shadow: var(--eventora-shadow); overflow: hidden; }
-.eventora-details::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--eventora-accent), color-mix(in srgb, var(--eventora-accent) 40%, #ec4899)); }
+.eventora-details::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--eventora-accent), var(--eventora-accent-2)); }
 .eventora-details__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1.25rem 1.75rem; margin: 0; }
 .eventora-details__item { position: relative; min-height: 2.6rem; padding-inline-start: 3.45rem; }
 .eventora-details__item dt { margin: 0; font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--eventora-muted); }
@@ -357,7 +358,7 @@ td.is-today .eventora-calendar__day { background: var(--eventora-accent); color:
 .eventora-ticket-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 1.25rem; margin: 1.25rem 0; }
 .eventora-ticket-card { position: relative; display: flex; gap: 0; border-radius: 18px; background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 12px 32px -12px rgba(15, 23, 42, .28); overflow: hidden; break-inside: avoid; }
 .eventora-ticket-card p { margin: 0 0 .2rem; }
-.eventora-ticket-card__qr { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 168px; padding: 14px; background: linear-gradient(160deg, var(--eventora-accent), color-mix(in srgb, var(--eventora-accent) 55%, #ec4899)); }
+.eventora-ticket-card__qr { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 168px; padding: 14px; background: linear-gradient(160deg, var(--eventora-accent), var(--eventora-accent-2)); }
 .eventora-ticket-card__qr svg { width: 140px; height: 140px; display: block; border-radius: 10px; padding: 6px; background: #fff; }
 .eventora-ticket-card__qr::after { content: ""; position: absolute; right: -9px; top: 0; bottom: 0; width: 18px; background: radial-gradient(circle at 9px 9px, #fff 6px, transparent 6.5px) 0 0 / 18px 18px repeat-y; }
 .eventora-ticket-card__placeholder { display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; border-radius: 10px; background: rgba(255, 255, 255, .9); color: #475569; text-align: center; font-size: .9em; font-weight: 600; padding: .5rem; }
@@ -389,15 +390,15 @@ td.is-today .eventora-calendar__day { background: var(--eventora-accent); color:
 
 
 /* ===== User dashboard (1.4.0) ===== */
-.eventora-dashboard, .eventora-my-tickets { --ud-radius: 18px; --ud-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06); }
-.eventora-ud-hero { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin: 0 0 1.5rem; padding: 1.6rem 1.75rem; border-radius: 22px; color: #fff; background: radial-gradient(circle at 90% -30%, rgba(255, 255, 255, .3), transparent 45%), radial-gradient(circle at 0% 130%, rgba(236, 72, 153, .5), transparent 50%), linear-gradient(120deg, var(--eventora-accent), color-mix(in srgb, var(--eventora-accent) 45%, #a21caf)); box-shadow: 0 14px 34px color-mix(in srgb, var(--eventora-accent) 30%, transparent); overflow: hidden; }
+.eventora-dashboard, .eventora-my-tickets { --ud-radius: calc(var(--eventora-radius) + 2px); --ud-shadow: var(--eventora-shadow); }
+.eventora-ud-hero { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin: 0 0 1.5rem; padding: 1.6rem 1.75rem; border-radius: calc(var(--eventora-radius) + 6px); color: var(--eventora-accent-text); background: radial-gradient(circle at 90% -30%, rgba(255, 255, 255, .3), transparent 45%), radial-gradient(circle at 0% 130%, color-mix(in srgb, var(--eventora-accent-2) 60%, transparent), transparent 50%), linear-gradient(120deg, var(--eventora-accent), var(--eventora-accent-2)); box-shadow: 0 14px 34px color-mix(in srgb, var(--eventora-accent) 30%, transparent); overflow: hidden; }
 .eventora-ud-hero::after { content: ""; position: absolute; right: -50px; bottom: -70px; width: 200px; height: 200px; border-radius: 50%; border: 28px solid rgba(255, 255, 255, .08); pointer-events: none; }
 .eventora-ud-hero__avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; font-size: 1.5rem; font-weight: 800; color: hsl(var(--eventora-hue) 60% 28%); background: hsl(var(--eventora-hue) 90% 92%); box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); }
 .eventora-ud-hero__text { flex: 1 1 14rem; min-width: 0; }
 .eventora-ud-hero__eyebrow { margin: 0; font-size: .75em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
-.eventora-ud-hero__title { margin: .1rem 0 0 !important; font-size: 1.65em !important; font-weight: 800 !important; line-height: 1.2; letter-spacing: -.02em; color: #fff !important; }
+.eventora-ud-hero__title { margin: .1rem 0 0 !important; font-size: 1.65em !important; font-weight: 800 !important; line-height: 1.2; letter-spacing: -.02em; color: var(--eventora-accent-text) !important; }
 .eventora-ud-hero__actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .5rem; }
-.eventora-ud-btn { display: inline-flex; align-items: center; gap: .35em; padding: .6em 1.05em; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff !important; font-size: .88em; font-weight: 700; text-decoration: none !important; transition: background-color .15s, transform .15s; }
+.eventora-ud-btn { display: inline-flex; align-items: center; gap: .35em; padding: .6em 1.05em; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; background: rgba(255, 255, 255, .14); color: var(--eventora-accent-text) !important; font-size: .88em; font-weight: 700; text-decoration: none !important; transition: background-color .15s, transform .15s; }
 .eventora-ud-btn:hover { background: rgba(255, 255, 255, .26); transform: translateY(-1px); }
 .eventora-ud-btn.is-light { background: #fff; border-color: #fff; color: var(--eventora-accent) !important; box-shadow: 0 6px 16px rgba(15, 23, 42, .15); }
 
@@ -455,7 +456,7 @@ td.is-today .eventora-calendar__day { background: var(--eventora-accent); color:
 .eventora-ov__ev-sales { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6rem; font-size: .82em; font-weight: 600; }
 .eventora-ov__ev-sales a { color: var(--eventora-accent); text-decoration: none; }
 .eventora-ov__bar { display: block; height: 7px; border-radius: 999px; background: var(--eventora-soft); overflow: hidden; }
-.eventora-ov__bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--eventora-accent), #a855f7); }
+.eventora-ov__bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--eventora-accent), var(--eventora-accent-2)); }
 .eventora-ov__bar.is-hot > span { background: linear-gradient(90deg, #f59e0b, #ef4444); }
 .eventora-ov__recent li { display: flex; align-items: center; gap: .75rem; padding: .65rem 0; border-top: 1px solid var(--eventora-border); }
 .eventora-ov__avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.3rem; height: 2.3rem; border-radius: 50%; font-weight: 800; color: hsl(var(--eventora-hue) 60% 30%); background: hsl(var(--eventora-hue) 85% 92%); }

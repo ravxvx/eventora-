@@ -361,7 +361,7 @@ class Eventora_Notifications
     public static function send_html($to, $subject, $inner)
     {
         $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
-        $body = '<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#f6f6f6"><div style="max-width:600px;margin:0 auto;background:#fff;padding:24px;border-radius:8px;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222">'
+        $body = '<!DOCTYPE html><html><body style="margin:0;padding:16px;background:#f6f6f6"><div style="max-width:600px;margin:0 auto;background:#fff;padding:24px;border-top:4px solid ' . esc_attr(Eventora_Appearance::email_accent()) . ';border-radius:8px;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222">'
             . $inner
             . '<p style="color:#777;font-size:13px;border-top:1px solid #eee;padding-top:12px;margin-top:24px">' . esc_html($site) . ' · <a href="' . esc_url(home_url('/')) . '">' . esc_html(wp_parse_url(home_url('/'), PHP_URL_HOST)) . '</a></p>'
             . '</div></body></html>';

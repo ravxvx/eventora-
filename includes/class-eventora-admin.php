@@ -76,6 +76,9 @@ class Eventora_Admin
         if (!$ours && 'plugins.php' !== $hook) {
             return;
         }
+        if ($screen && false !== strpos((string) $screen->id, 'eventora-settings')) {
+            wp_enqueue_style('eventora-preview', EVENTORA_URL . 'assets/eventora.css', [], EVENTORA_VERSION);
+        }
         wp_enqueue_style('eventora-admin', EVENTORA_URL . 'assets/admin.css', [], EVENTORA_VERSION);
         wp_enqueue_script('eventora-admin', EVENTORA_URL . 'assets/admin.js', [], EVENTORA_VERSION, true);
         wp_localize_script(

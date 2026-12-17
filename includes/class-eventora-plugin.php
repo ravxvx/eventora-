@@ -48,6 +48,7 @@ class Eventora_Plugin
         Eventora_Checkin::init();
         Eventora_Woo::init();
         Eventora_Privacy::init();
+        Eventora_Appearance::init();
         add_action(
             'widgets_init',
             static function () {

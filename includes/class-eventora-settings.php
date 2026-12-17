@@ -83,6 +83,14 @@ class Eventora_Settings
             'mk_followup_subject'    => '',
             'mk_followup_text'       => '',
             'mk_followup_checked_in' => 0,
+            // Appearance.
+            'style_preset'           => 'theme',
+            'style_accent'           => '#4f46e5',
+            'style_accent2'          => '#a21caf',
+            'style_scheme'           => 'light',
+            'style_radius'           => 'round',
+            'style_shadow'           => 'soft',
+            'style_category_colors'  => 1,
             // Housekeeping.
             'finished_action'        => 'none',
             'finished_after_days'    => 30,
@@ -210,8 +218,21 @@ class Eventora_Settings
             }
         }
 
+        $preset                     = isset($input['style_preset']) ? sanitize_key($input['style_preset']) : 'theme';
+        $out['style_preset']        = array_key_exists($preset, Eventora_Appearance::presets()) ? $preset : 'theme';
+        foreach (['style_accent', 'style_accent2'] as $k) {
+            $hex     = isset($input[$k]) ? Eventora_Appearance::hex((string) $input[$k]) : '';
+            $out[$k] = '' !== $hex ? $hex : $d[$k];
+        }
+        $scheme                     = isset($input['style_scheme']) ? sanitize_key($input['style_scheme']) : 'light';
+        $out['style_scheme']        = in_array($scheme, ['light', 'dark', 'auto'], true) ? $scheme : 'light';
+        $radius                     = isset($input['style_radius']) ? sanitize_key($input['style_radius']) : 'round';
+        $out['style_radius']        = array_key_exists($radius, Eventora_Appearance::radii()) ? $radius : 'round';
+        $shadow                     = isset($input['style_shadow']) ? sanitize_key($input['style_shadow']) : 'soft';
+        $out['style_shadow']        = in_array($shadow, ['none', 'soft', 'strong'], true) ? $shadow : 'soft';
+
         $checkboxes = [
-            'hide_past', 'hide_cancelled', 'enable_categories', 'enable_types', 'enable_price_filter',
+            'style_category_colors', 'hide_past', 'hide_cancelled', 'enable_categories', 'enable_types', 'enable_price_filter',
             'requires_approval', 'edit_pending', 'allow_new_organizers', 'allow_new_venues',
             'single_details', 'show_map_link', 'embed_map', 'show_related', 'show_share', 'schema', 'ics_feed',
             'email_admin_new', 'email_author_received', 'email_author_published', 'delete_on_uninstall',
@@ -224,6 +245,121 @@ class Eventora_Settings
 
         self::$cache = null;
         return $out;
+    }
+
+    /**
+     * Appearance tab with a live preview.
+     *
+     * @param array  $s    Settings.
+     * @param string $name Option name.
+     * @return void
+     */
+    private static function appearance_tab($s, $name)
+    {
+        $presets = Eventora_Appearance::presets();
+        $radii   = Eventora_Appearance::radii();
+        ?>
+        <div class="eventora-tab" id="eventora-tab-appearance">
+            <div class="eventora-look">
+                <div class="eventora-look__form">
+                    <h2 class="eventora-look__h"><?php esc_html_e('Colours', 'eventora'); ?></h2>
+                    <p class="description"><?php esc_html_e('Used for buttons, links, badges, ticket cards, the user dashboard, the check-in app, the admin dashboard and the top line of emails.', 'eventora'); ?></p>
+                    <div class="eventora-swatches" role="radiogroup" aria-label="<?php esc_attr_e('Colour set', 'eventora'); ?>">
+                        <?php foreach ($presets as $key => $preset) : ?>
+                            <?php
+                            if ('theme' === $key) {
+                                $bg = 'conic-gradient(from 45deg, #4f46e5, #0ea5e9, #10b981, #f59e0b, #ef4444, #4f46e5)';
+                            } elseif ('custom' === $key) {
+                                $bg = 'linear-gradient(135deg, ' . Eventora_Appearance::hex($s['style_accent']) . ', ' . Eventora_Appearance::hex($s['style_accent2']) . ')';
+                            } else {
+                                $bg = 'linear-gradient(135deg, ' . Eventora_Appearance::hex($preset[1]) . ', ' . Eventora_Appearance::hex($preset[2]) . ')';
+                            }
+                            ?>
+                            <label class="eventora-swatch">
+                                <input type="radio" name="<?php echo esc_attr($name); ?>[style_preset]" value="<?php echo esc_attr($key); ?>" data-accent="<?php echo esc_attr(Eventora_Appearance::hex($preset[1])); ?>" data-accent2="<?php echo esc_attr(Eventora_Appearance::hex($preset[2])); ?>" <?php checked($s['style_preset'], $key); ?>>
+                                <span class="eventora-swatch__dot" style="background: <?php echo esc_attr($bg); ?>"></span>
+                                <span class="eventora-swatch__name"><?php echo esc_html($preset[0]); ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="description eventora-look__theme-note"><?php esc_html_e('“Theme colours” uses the primary colour of your theme (from theme.json), or indigo when the theme has none.', 'eventora'); ?></p>
+                    <div class="eventora-look__custom">
+                        <label><input type="color" id="eventora-accent" name="<?php echo esc_attr($name); ?>[style_accent]" value="<?php echo esc_attr(Eventora_Appearance::hex($s['style_accent'])); ?>"> <?php esc_html_e('Main colour', 'eventora'); ?></label>
+                        <label><input type="color" id="eventora-accent2" name="<?php echo esc_attr($name); ?>[style_accent2]" value="<?php echo esc_attr(Eventora_Appearance::hex($s['style_accent2'])); ?>"> <?php esc_html_e('Second colour (gradients)', 'eventora'); ?></label>
+                    </div>
+
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><label for="eventora-scheme"><?php esc_html_e('Light or dark', 'eventora'); ?></label></th>
+                            <td>
+                                <select id="eventora-scheme" name="<?php echo esc_attr($name); ?>[style_scheme]">
+                                    <option value="light" <?php selected($s['style_scheme'], 'light'); ?>><?php esc_html_e('Light', 'eventora'); ?></option>
+                                    <option value="dark" <?php selected($s['style_scheme'], 'dark'); ?>><?php esc_html_e('Dark (for themes with a dark background)', 'eventora'); ?></option>
+                                    <option value="auto" <?php selected($s['style_scheme'], 'auto'); ?>><?php esc_html_e('Follow the visitor’s device setting', 'eventora'); ?></option>
+                                </select>
+                                <p class="description"><?php esc_html_e('Dark makes cards, forms and text dark-friendly. The page background itself comes from your theme.', 'eventora'); ?></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Corners', 'eventora'); ?></th>
+                            <td class="eventora-look__pills">
+                                <?php foreach ($radii as $key => $r) : ?>
+                                    <label><input type="radio" name="<?php echo esc_attr($name); ?>[style_radius]" value="<?php echo esc_attr($key); ?>" data-r="<?php echo esc_attr((string) $r[1]); ?>" data-rs="<?php echo esc_attr((string) $r[2]); ?>" <?php checked($s['style_radius'], $key); ?>> <?php echo esc_html($r[0]); ?></label>
+                                <?php endforeach; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Shadows', 'eventora'); ?></th>
+                            <td class="eventora-look__pills">
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[style_shadow]" value="none" <?php checked($s['style_shadow'], 'none'); ?>> <?php esc_html_e('None (flat)', 'eventora'); ?></label>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[style_shadow]" value="soft" <?php checked($s['style_shadow'], 'soft'); ?>> <?php esc_html_e('Soft', 'eventora'); ?></label>
+                                <label><input type="radio" name="<?php echo esc_attr($name); ?>[style_shadow]" value="strong" <?php checked($s['style_shadow'], 'strong'); ?>> <?php esc_html_e('Strong', 'eventora'); ?></label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Event cards', 'eventora'); ?></th>
+                            <td><?php self::checkbox('style_category_colors', __('Give each category its own colour (off: all cards use the main colour)', 'eventora'), $s); ?></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="eventora-look__preview" aria-label="<?php esc_attr_e('Preview', 'eventora'); ?>">
+                    <p class="eventora-look__h"><?php esc_html_e('Preview', 'eventora'); ?></p>
+                    <div class="eventora-look__stage" id="eventora-look-stage">
+                        <div class="eventora eventora-look__demo" id="eventora-look-demo">
+                            <article class="eventora-card" id="eventora-look-card" style="--eventora-hue: 250">
+                                <span class="eventora-card__media">
+                                    <span class="eventora-card__placeholder"><span class="eventora-card__placeholder-label"><?php esc_html_e('Music', 'eventora'); ?></span></span>
+                                    <span class="eventora-card__badge"><span class="eventora-card__weekday"><?php esc_html_e('Sat', 'eventora'); ?></span><span class="eventora-card__day">19</span><span class="eventora-card__month"><?php esc_html_e('Dec', 'eventora'); ?></span></span>
+                                </span>
+                                <div class="eventora-card__body">
+                                    <p class="eventora-card__flags"><span class="eventora-status eventora-status--live"><?php esc_html_e('Happening now', 'eventora'); ?></span></p>
+                                    <h3 class="eventora-card__title"><a href="#eventora-look-demo"><?php esc_html_e('Jazz by the harbour', 'eventora'); ?></a></h3>
+                                    <ul class="eventora-card__meta">
+                                        <li class="eventora-meta"><span class="eventora-icon eventora-icon--calendar" aria-hidden="true"></span><?php esc_html_e('19 Dec, 8:00 pm', 'eventora'); ?></li>
+                                        <li class="eventora-meta"><span class="eventora-icon eventora-icon--pin" aria-hidden="true"></span><?php esc_html_e('Harbour Hall', 'eventora'); ?></li>
+                                    </ul>
+                                    <p class="eventora-card__tags"><span class="eventora-tag eventora-tag--price"><?php echo esc_html(Eventora_Attendees::money(25)); ?></span><span class="eventora-tag"><?php esc_html_e('Concert', 'eventora'); ?></span></p>
+                                </div>
+                            </article>
+                            <div class="eventora-look__row">
+                                <a class="eventora-button eventora-button--primary" href="#eventora-look-demo"><?php esc_html_e('Get tickets', 'eventora'); ?></a>
+                                <a class="eventora-button" href="#eventora-look-demo"><?php esc_html_e('Add to calendar', 'eventora'); ?></a>
+                            </div>
+                            <div class="eventora-ud-hero eventora-look__hero">
+                                <span class="eventora-ud-hero__avatar" style="--eventora-hue: 20" aria-hidden="true">A</span>
+                                <div class="eventora-ud-hero__text">
+                                    <p class="eventora-ud-hero__eyebrow"><?php esc_html_e('Your tickets', 'eventora'); ?></p>
+                                    <p class="eventora-ud-hero__title"><?php esc_html_e('Hi, Anna', 'eventora'); ?></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="description"><?php esc_html_e('The preview updates as you choose. Fonts and the page background come from your theme. Save to apply the changes to the site.', 'eventora'); ?></p>
+                </div>
+            </div>
+        </div>
+        <?php
     }
 
     /**
@@ -266,6 +402,7 @@ class Eventora_Settings
             'tickets'    => __('Registrations and tickets', 'eventora'),
             'attendees'  => __('Attendee emails', 'eventora'),
             'emails'     => __('Emails', 'eventora'),
+            'appearance' => __('Appearance', 'eventora'),
             'cleanup'    => __('Housekeeping', 'eventora'),
         ];
         ?>
@@ -559,6 +696,8 @@ class Eventora_Settings
                         </tr>
                     </table>
                 </div>
+
+                <?php self::appearance_tab($s, $name); ?>
 
                 <div class="eventora-tab" id="eventora-tab-cleanup">
                     <table class="form-table" role="presentation">

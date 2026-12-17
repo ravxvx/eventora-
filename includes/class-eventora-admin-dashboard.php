@@ -438,7 +438,7 @@ class Eventora_Admin_Dashboard
         $step  = $plotw / $count;
         $barw  = max(2, min(28, $step * 0.62));
         $svg   = '<svg class="eventora-chart" viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="' . esc_attr__('Tickets and revenue over time', 'eventora') . '">';
-        $svg  .= '<defs><linearGradient id="eventora-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>';
+        $svg  .= '<defs><linearGradient id="eventora-bar" x1="0" y1="0" x2="0" y2="1"><stop class="eventora-chart__stop1" offset="0" stop-color="#6366f1"/><stop class="eventora-chart__stop2" offset="1" stop-color="#a855f7"/></linearGradient></defs>';
         for ($i = 0; $i <= 4; $i++) {
             $y    = $top + $ploth - ($ploth * $i / 4);
             $svg .= '<line class="eventora-chart__grid" x1="' . $left . '" x2="' . ($w - $right) . '" y1="' . round($y, 1) . '" y2="' . round($y, 1) . '"/>';
