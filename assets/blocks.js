@@ -76,7 +76,7 @@
             }
         },
         'eventora/my-tickets': { title: __('My tickets', 'eventora'), description: __('Bookings of the logged-in visitor.', 'eventora'), icon: 'tickets-alt' },
-        'eventora/dashboard': { title: __('Event dashboard', 'eventora'), description: __('Users manage their events, organizers and venues.', 'eventora'), icon: 'dashboard' },
+        'eventora/dashboard': { title: __('Event dashboard', 'eventora'), description: __('Users see their tickets and manage their events, organizers and venues.', 'eventora'), icon: 'dashboard' },
         'eventora/organizers': { title: __('Organizer directory', 'eventora'), description: __('All organizers, A to Z.', 'eventora'), icon: 'groups' },
         'eventora/venues': { title: __('Venue directory', 'eventora'), description: __('All venues, A to Z.', 'eventora'), icon: 'location' }
     };

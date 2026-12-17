@@ -399,7 +399,89 @@ class Eventora_Registration
     }
 
     /**
-     * Bookings of the logged-in visitor.
+     * Bookings of the logged-in user, grouped and split into upcoming and past.
+     *
+     * @return array all, upcoming, past (lists of booking arrays).
+     */
+    public static function my_bookings()
+    {
+        $out = [
+            'all'      => [],
+            'upcoming' => [],
+            'past'     => [],
+        ];
+        if (!is_user_logged_in()) {
+            return $out;
+        }
+        $user   = wp_get_current_user();
+        $result = Eventora_Attendees::query(
+            [
+                'email'   => $user->user_email,
+                'user_id' => $user->ID,
+                'limit'   => 500,
+            ]
+        );
+        $groups = [];
+        foreach ($result['rows'] as $row) {
+            $groups[$row->booking]['event_id'] = (int) $row->event_id;
+            $groups[$row->booking]['rows'][]   = $row;
+        }
+        $now = time();
+        foreach ($groups as $token => $group) {
+            $post = get_post($group['event_id']);
+            if (!$post || Eventora_Post_Types::EVENT !== $post->post_type) {
+                continue;
+            }
+            $event    = eventora_event($post);
+            $statuses = wp_list_pluck($group['rows'], 'status');
+            $status   = in_array('confirmed', $statuses, true) ? 'confirmed' : (in_array('pending', $statuses, true) ? 'pending' : 'cancelled');
+            $total    = 0.0;
+            $live     = [];
+            foreach ($group['rows'] as $row) {
+                if ('cancelled' !== $row->status) {
+                    $total += (float) $row->price;
+                    $live[] = $row;
+                }
+            }
+            $start   = $event && $event->start() ? $event->start()->getTimestamp() : 0;
+            $end     = (int) get_post_meta($post->ID, '_eventora_end_ts', true);
+            $booking = [
+                'token'    => (string) $token,
+                'event_id' => $post->ID,
+                'event'    => $event,
+                'post'     => $post,
+                'rows'     => $group['rows'],
+                'live'     => $live,
+                'status'   => $status,
+                'total'    => $total,
+                'currency' => $group['rows'][0]->currency,
+                'start'    => $start,
+                'url'      => Eventora_Attendees::booking_url((string) $token, $post->ID) . '#eventora-booking',
+            ];
+            $out['all'][(string) $token] = $group;
+            if ('cancelled' !== $status && ($end ? $end : $start) >= $now) {
+                $out['upcoming'][] = $booking;
+            } else {
+                $out['past'][] = $booking;
+            }
+        }
+        usort(
+            $out['upcoming'],
+            static function ($a, $b) {
+                return $a['start'] <=> $b['start'];
+            }
+        );
+        usort(
+            $out['past'],
+            static function ($a, $b) {
+                return $b['start'] <=> $a['start'];
+            }
+        );
+        return $out;
+    }
+
+    /**
+     * "My tickets" list for the logged-in user.
      *
      * @return string
      */
@@ -409,24 +491,14 @@ class Eventora_Registration
             return Eventora_Forms::login_prompt(__('Please log in to see your tickets.', 'eventora'));
         }
         wp_enqueue_style('eventora');
-        $user   = wp_get_current_user();
-        $result = Eventora_Attendees::query(
+        $bookings = self::my_bookings();
+        return eventora_template_html(
+            'my-tickets',
             [
-                'email'   => $user->user_email,
-                'user_id' => $user->ID,
-                'limit'   => 500,
+                'bookings' => $bookings['all'],
+                'upcoming' => $bookings['upcoming'],
+                'past'     => $bookings['past'],
             ]
         );
-        $bookings = [];
-        foreach ($result['rows'] as $row) {
-            if (!isset($bookings[$row->booking])) {
-                $bookings[$row->booking] = [
-                    'event_id' => (int) $row->event_id,
-                    'rows'     => [],
-                ];
-            }
-            $bookings[$row->booking]['rows'][] = $row;
-        }
-        return eventora_template_html('my-tickets', ['bookings' => $bookings]);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Front-end dashboard: a user's events, organizers and venues.
+ * Front-end dashboard: overview, tickets, and a user's events, organizers and venues.
  *
  * @package Eventora
  */
@@ -118,6 +118,141 @@ class Eventora_Dashboard
     }
 
     /**
+     * IDs of all events owned by the current user (every status, every date).
+     *
+     * @return int[]
+     */
+    public static function owned_event_ids()
+    {
+        static $ids = null;
+        if (null !== $ids) {
+            return $ids;
+        }
+        $ids = array_map(
+            'absint',
+            get_posts(
+                [
+                    'post_type'      => Eventora_Post_Types::EVENT,
+                    'post_status'    => ['publish', 'pending', 'draft', 'future', 'private', Eventora_Post_Types::PREVIEW],
+                    'author'         => get_current_user_id(),
+                    'posts_per_page' => 2000,
+                    'fields'         => 'ids',
+                    'no_found_rows'  => true,
+                ]
+            )
+        );
+        return $ids;
+    }
+
+    /**
+     * Ticket sales for the user's events.
+     *
+     * @return array sold, confirmed, pending, checked_in, revenue (currency => amount), recent (rows).
+     */
+    public static function organizer_stats()
+    {
+        global $wpdb;
+        $out = [
+            'sold'       => 0,
+            'confirmed'  => 0,
+            'pending'    => 0,
+            'checked_in' => 0,
+            'revenue'    => [],
+            'recent'     => [],
+        ];
+        $ids = self::owned_event_ids();
+        if (!$ids) {
+            return $out;
+        }
+        $table = Eventora_Attendees::table();
+        $in    = implode(',', array_map('absint', $ids));
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- custom table; $in holds integers only.
+        $rows = (array) $wpdb->get_results("SELECT status, currency, COUNT(*) AS n, SUM(price) AS total, SUM(checked_in IS NOT NULL) AS checked FROM {$table} WHERE event_id IN ({$in}) GROUP BY status, currency");
+        foreach ($rows as $row) {
+            if ('cancelled' === $row->status) {
+                continue;
+            }
+            $n           = (int) $row->n;
+            $out['sold'] += $n;
+            if ('confirmed' === $row->status) {
+                $out['confirmed']  += $n;
+                $out['checked_in'] += (int) $row->checked;
+                $cur                = $row->currency ? $row->currency : (string) eventora_setting('currency', 'EUR');
+                if ((float) $row->total > 0) {
+                    $out['revenue'][$cur] = ($out['revenue'][$cur] ?? 0) + (float) $row->total;
+                }
+            } else {
+                $out['pending'] += $n;
+            }
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- custom table; $in holds integers only.
+        $out['recent'] = (array) $wpdb->get_results("SELECT booking, event_id, MAX(name) AS name, MAX(status) AS status, MAX(currency) AS currency, COUNT(*) AS n, SUM(price) AS total, MAX(created) AS created FROM {$table} WHERE event_id IN ({$in}) GROUP BY booking, event_id ORDER BY created DESC LIMIT 5");
+        return $out;
+    }
+
+    /**
+     * The user's own upcoming events (each date of a series counts).
+     *
+     * @param int $limit Rows.
+     * @return WP_Post[]
+     */
+    public static function organizer_upcoming($limit = 4)
+    {
+        return get_posts(
+            [
+                'post_type'      => Eventora_Post_Types::EVENT,
+                'post_status'    => ['publish', 'future', 'pending'],
+                'author'         => get_current_user_id(),
+                'posts_per_page' => $limit,
+                'no_found_rows'  => true,
+                'meta_key'       => '_eventora_start_ts', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small per-user list.
+                'orderby'        => 'meta_value_num',
+                'order'          => 'ASC',
+                'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- small per-user list.
+                    [
+                        'key'     => '_eventora_end_ts',
+                        'value'   => time(),
+                        'compare' => '>=',
+                        'type'    => 'NUMERIC',
+                    ],
+                ],
+            ]
+        );
+    }
+
+    /**
+     * Whether the organizer parts of the dashboard are shown.
+     *
+     * @return bool
+     */
+    public static function is_organizer()
+    {
+        return true === Eventora_Forms::can_submit() || (bool) self::owned_event_ids();
+    }
+
+    /**
+     * Capacity: the capacity field, or the sum of limited ticket types.
+     *
+     * @param Eventora_Event $event Event.
+     * @return int|null
+     */
+    public static function capacity($event)
+    {
+        $cap = $event->meta('capacity');
+        if ('' !== $cap && null !== $cap) {
+            return (int) $cap;
+        }
+        $sum = 0;
+        foreach ($event->tickets() as $ticket) {
+            if (!isset($ticket['qty']) || '' === (string) $ticket['qty']) {
+                return null;
+            }
+            $sum += (int) $ticket['qty'];
+        }
+        return $sum > 0 ? $sum : null;
+    }
+
+    /**
      * Render the dashboard.
      *
      * @return string
@@ -127,14 +262,19 @@ class Eventora_Dashboard
         if (!is_user_logged_in()) {
             return Eventora_Forms::login_prompt(__('Please log in to manage your events.', 'eventora'));
         }
+        $organizer = self::is_organizer();
+        $allowed   = $organizer ? ['overview', 'tickets', 'events', 'organizers', 'venues'] : ['overview', 'tickets'];
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- view switches only.
-        $tab  = isset($_GET['eventora_tab']) ? sanitize_key(wp_unslash($_GET['eventora_tab'])) : 'events';
-        $tab  = in_array($tab, ['events', 'organizers', 'venues', 'tickets'], true) ? $tab : 'events';
+        $tab  = isset($_GET['eventora_tab']) ? sanitize_key(wp_unslash($_GET['eventora_tab'])) : 'overview';
+        $tab  = in_array($tab, $allowed, true) ? $tab : 'overview';
         $attendees = isset($_GET['eventora_attendees']) ? absint($_GET['eventora_attendees']) : 0;
         $form = isset($_GET['eventora_new']) || isset($_GET['eventora_edit']) || isset($_GET['eventora_done']);
         $msg  = isset($_GET['eventora_msg']) ? sanitize_key(wp_unslash($_GET['eventora_msg'])) : '';
         // phpcs:enable
+        if ($attendees || ($form && 'overview' === $tab)) {
+            $tab = 'overview' === $tab ? 'events' : $tab;
+        }
 
         $messages = [
             'deleted'    => __('Deleted.', 'eventora'),
@@ -143,9 +283,27 @@ class Eventora_Dashboard
         ];
         $notice = self::$message ? self::$message : ($messages[$msg] ?? '');
 
-        $inner = '';
-        if ('tickets' === $tab) {
-            $inner = Eventora_Registration::my_tickets_html();
+        $bookings = Eventora_Registration::my_bookings();
+        $inner    = '';
+        if ('overview' === $tab) {
+            $inner = eventora_template_html(
+                'dashboard-overview',
+                [
+                    'bookings'  => $bookings,
+                    'organizer' => $organizer,
+                    'stats'     => $organizer ? self::organizer_stats() : null,
+                    'upcoming'  => $organizer ? self::organizer_upcoming(4) : [],
+                ]
+            );
+        } elseif ('tickets' === $tab) {
+            $inner = eventora_template_html(
+                'my-tickets',
+                [
+                    'bookings' => $bookings['all'],
+                    'upcoming' => $bookings['upcoming'],
+                    'past'     => $bookings['past'],
+                ]
+            );
         } elseif ($attendees && Eventora_Checkin::can_manage($attendees)) {
             $result = Eventora_Attendees::query(
                 [
@@ -200,12 +358,42 @@ class Eventora_Dashboard
             );
         }
 
+        $tabs = [
+            'overview' => [__('Overview', 'eventora'), 'home', 0],
+            'tickets'  => [__('My tickets', 'eventora'), 'ticket', count($bookings['upcoming'])],
+        ];
+        if ($organizer) {
+            $tabs['events']     = [__('My events', 'eventora'), 'calendar', 0];
+            $tabs['organizers'] = [__('My organizers', 'eventora'), 'user', 0];
+            $tabs['venues']     = [__('My venues', 'eventora'), 'pin', 0];
+        }
+
         return eventora_template_html(
             'dashboard',
             [
-                'tab'    => $tab,
-                'notice' => $notice,
-                'inner'  => $inner,
+                'tab'       => $tab,
+                'tabs'      => $tabs,
+                'notice'    => $notice,
+                'inner'     => $inner,
+                'organizer' => $organizer,
+            ]
+        );
+    }
+
+    /**
+     * One booking as a compact card (used on the overview and My tickets).
+     *
+     * @param array $booking Booking from Eventora_Registration::my_bookings().
+     * @param bool  $qr      Show a QR code of the first ticket.
+     * @return string
+     */
+    public static function booking_card_html($booking, $qr = true)
+    {
+        return eventora_template_html(
+            'dashboard-booking',
+            [
+                'booking' => $booking,
+                'qr'      => $qr,
             ]
         );
     }

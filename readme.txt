@@ -4,7 +4,7 @@ Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,7 +81,11 @@ A clean month calendar of your events with previous / next navigation. On phones
 
 = User dashboard =
 
-Logged-in users see their events, organizers and venues in one place, and can edit, duplicate, mark as cancelled or delete them.
+* Overview with the next ticket and its QR code, upcoming tickets and events attended
+* My tickets: ticket cards for upcoming and past bookings
+* For organizers: tickets sold, paid revenue, upcoming events with sales progress, latest bookings and attendee lists
+* Manage events, organizers and venues: edit, duplicate, mark as cancelled or delete
+* Works on phones (the side navigation becomes tabs)
 
 = Form field editor =
 
@@ -182,6 +186,13 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 
 == Changelog ==
 
+= 1.4.0 =
+* New: redesigned front-end user dashboard with a header, side navigation (tabs on phones) and a new Overview page.
+* New: Overview shows the next ticket with its QR code, upcoming tickets, events attended and, for organizers, tickets sold, paid revenue, upcoming events with sales progress and latest bookings.
+* New: My tickets shows ticket cards split into upcoming and past, with a QR code for each upcoming booking.
+* New: My events shows event cards with sales progress, check-ins and a menu for more actions.
+* Tweak: the Event dashboard block uses wide alignment by default.
+
 = 1.3.0 =
 * New: Eventora dashboard (Events → Dashboard) with tickets booked, paid revenue, check-in rate and payments due, each compared with the previous period.
 * New: bookings chart (tickets and revenue), ticket status chart, upcoming events with sales progress, top events, latest bookings and a "Needs attention" list.
@@ -211,6 +222,9 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 * First release.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+New front-end user dashboard with tickets, QR codes and organizer statistics.
 
 = 1.3.0 =
 New admin dashboard with sales, revenue and check-in statistics.

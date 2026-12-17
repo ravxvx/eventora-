@@ -116,7 +116,12 @@ class Eventora_Blocks
                 },
             ],
             'dashboard'    => [
-                [],
+                [
+                    'align' => [
+                        'type'    => 'string',
+                        'default' => 'wide',
+                    ],
+                ],
                 static function () {
                     return Eventora_Shortcodes::dashboard();
                 },
