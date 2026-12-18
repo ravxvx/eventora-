@@ -127,6 +127,10 @@ class Eventora_Notifications
         if (!$rows || !eventora_setting('mk_tickets_email', 1)) {
             return;
         }
+        // WooCommerce's own order email carries the tickets when the owner prefers one email.
+        if ('woocommerce' === $rows[0]->payment && (int) $rows[0]->order_id && !eventora_setting('woo_own_email', 0) && eventora_setting('woo_email_tickets', 1) && Eventora_Woo::available()) {
+            return;
+        }
         $first = $rows[0];
         $post  = get_post((int) $first->event_id);
         $event = $post ? eventora_event($post) : null;

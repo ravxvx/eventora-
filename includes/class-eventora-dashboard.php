@@ -264,6 +264,10 @@ class Eventora_Dashboard
         }
         $organizer = self::is_organizer();
         $allowed   = $organizer ? ['overview', 'tickets', 'events', 'organizers', 'venues', 'profile'] : ['overview', 'tickets', 'profile'];
+        $earnings  = $organizer && Eventora_Payouts::show_tab(get_current_user_id());
+        if ($earnings) {
+            $allowed[] = 'earnings';
+        }
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- view switches only.
         $tab  = isset($_GET['eventora_tab']) ? sanitize_key(wp_unslash($_GET['eventora_tab'])) : 'overview';
@@ -297,6 +301,8 @@ class Eventora_Dashboard
             );
         } elseif ('profile' === $tab) {
             $inner = Eventora_Profile::html();
+        } elseif ('earnings' === $tab) {
+            $inner = Eventora_Payouts::tab_html();
         } elseif ('tickets' === $tab) {
             $inner = eventora_template_html(
                 'my-tickets',
@@ -368,6 +374,9 @@ class Eventora_Dashboard
             $tabs['events']     = [__('My events', 'eventora'), 'calendar', 0];
             $tabs['organizers'] = [__('My organizers', 'eventora'), 'user', 0];
             $tabs['venues']     = [__('My venues', 'eventora'), 'pin', 0];
+        }
+        if ($earnings) {
+            $tabs['earnings'] = [__('Earnings', 'eventora'), 'money', 0];
         }
         $tabs['profile'] = [__('My profile', 'eventora'), 'user', 0];
 

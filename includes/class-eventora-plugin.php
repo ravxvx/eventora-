@@ -57,6 +57,7 @@ class Eventora_Plugin
         Eventora_Wallet::init();
         Eventora_Feedback::init();
         Eventora_Profile::init();
+        Eventora_Payouts::init();
         add_action(
             'widgets_init',
             static function () {

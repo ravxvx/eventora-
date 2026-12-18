@@ -73,6 +73,26 @@ class Eventora_Settings
             'reg_allow_cancel'       => 1,
             'reg_notify_organizer'   => 1,
             'reg_hold_hours'         => 2,
+            'woo_account_tab'        => 1,
+            'woo_email_tickets'      => 1,
+            'woo_own_email'          => 0,
+            'woo_autocomplete'       => 1,
+            'woo_admin_box'          => 1,
+            'payouts_enabled'        => 0,
+            'commission_mode'        => 'none',
+            'commission_percent'     => 0,
+            'commission_fixed'       => 0,
+            'payout_hold_days'       => 3,
+            'payout_min'             => 0,
+            'payout_auto'            => 0,
+            'payout_manual'          => 1,
+            'payout_stripe'          => 0,
+            'payout_paypal'          => 0,
+            'stripe_secret'          => '',
+            'stripe_country'         => '',
+            'paypal_client_id'       => '',
+            'paypal_secret'          => '',
+            'paypal_sandbox'         => 1,
             'reg_show_remaining'     => 1,
             // Attendee emails.
             'mk_tickets_email'       => 1,
@@ -301,6 +321,31 @@ class Eventora_Settings
             $out['apple_p12_pass'] = '';
         }
 
+        // Payouts.
+        $mode                      = isset($input['commission_mode']) ? sanitize_key($input['commission_mode']) : 'none';
+        $out['commission_mode']    = in_array($mode, ['none', 'percent', 'fixed', 'both'], true) ? $mode : 'none';
+        $out['commission_percent'] = isset($input['commission_percent']) ? min(100, max(0, round((float) $input['commission_percent'], 2))) : 0;
+        $out['commission_fixed']   = isset($input['commission_fixed']) ? max(0, round((float) $input['commission_fixed'], 2)) : 0;
+        $out['payout_hold_days']   = isset($input['payout_hold_days']) ? min(90, absint($input['payout_hold_days'])) : 3;
+        $out['payout_min']         = isset($input['payout_min']) ? max(0, round((float) $input['payout_min'], 2)) : 0;
+        $country                   = isset($input['stripe_country']) ? strtoupper(sanitize_text_field((string) $input['stripe_country'])) : '';
+        $out['stripe_country']     = preg_match('/^[A-Z]{2}$/', $country) ? $country : '';
+        $out['paypal_client_id']   = isset($input['paypal_client_id']) ? sanitize_text_field((string) $input['paypal_client_id']) : '';
+        foreach (['stripe_secret', 'paypal_secret'] as $k) {
+            $val = isset($input[$k]) ? trim(sanitize_text_field((string) $input[$k])) : '';
+            if (!empty($input[$k . '_remove'])) {
+                $out[$k] = '';
+            } elseif ('' === $val) {
+                $out[$k] = isset($saved[$k]) ? (string) $saved[$k] : '';
+            } else {
+                $out[$k] = $val;
+            }
+        }
+        if ('' !== $out['stripe_secret'] && !preg_match('/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/', $out['stripe_secret'])) {
+            $out['stripe_secret'] = isset($saved['stripe_secret']) ? (string) $saved['stripe_secret'] : '';
+            add_settings_error(self::OPTION, 'stripe_secret', __('The Stripe key should start with sk_live_, sk_test_, rk_live_ or rk_test_.', 'eventora'));
+        }
+
         $checkboxes = [
             'waitlist', 'pdf_tickets_email', 'survey', 'survey_checkin', 'cert_checkin', 'event_hero',
             'google_geocode', 'map_consent', 'map_on_venue', 'subscribe_listings', 'gcal_email',
@@ -310,6 +355,8 @@ class Eventora_Settings
             'email_admin_new', 'email_author_received', 'email_author_published', 'delete_on_uninstall',
             'reg_enabled', 'reg_optin', 'reg_allow_cancel', 'reg_notify_organizer', 'reg_show_remaining',
             'mk_tickets_email', 'mk_followup_checked_in',
+            'woo_account_tab', 'woo_email_tickets', 'woo_own_email', 'woo_autocomplete', 'woo_admin_box',
+            'payouts_enabled', 'payout_auto', 'payout_manual', 'payout_stripe', 'payout_paypal', 'paypal_sandbox',
         ];
         foreach ($checkboxes as $k) {
             $out[$k] = empty($input[$k]) ? 0 : 1;
@@ -440,6 +487,103 @@ class Eventora_Settings
                     </td>
                 </tr>
                 <tr><th scope="row"><?php esc_html_e('Status', 'eventora'); ?></th><td><?php echo Eventora_Wallet::google_ready() ? '<strong style="color:#15803d">' . esc_html__('Ready', 'eventora') . '</strong>' : esc_html__('Not set up', 'eventora'); ?></td></tr>
+            </table>
+        </div>
+        <?php
+    }
+
+    /**
+     * "Organizer payouts" tab.
+     *
+     * @param array  $s    Settings.
+     * @param string $name Option name.
+     * @return void
+     */
+    private static function payouts_tab($s, $name)
+    {
+        $secret = static function ($key, $label, $s, $name, $placeholder, $desc) {
+            ?>
+            <tr>
+                <th scope="row"><label for="eventora-<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></label></th>
+                <td>
+                    <input type="password" id="eventora-<?php echo esc_attr($key); ?>" class="regular-text" name="<?php echo esc_attr($name); ?>[<?php echo esc_attr($key); ?>]" value="" autocomplete="new-password" placeholder="<?php echo '' !== (string) $s[$key] ? esc_attr__('Saved – type to replace', 'eventora') : esc_attr($placeholder); ?>">
+                    <?php if ('' !== (string) $s[$key]) : ?>
+                        <label><input type="checkbox" name="<?php echo esc_attr($name); ?>[<?php echo esc_attr($key); ?>_remove]" value="1"> <?php esc_html_e('Remove', 'eventora'); ?></label>
+                    <?php endif; ?>
+                    <?php if ($desc) : ?>
+                        <p class="description"><?php echo esc_html($desc); ?></p>
+                    <?php endif; ?>
+                </td>
+            </tr>
+            <?php
+        };
+        $cur = (string) $s['currency'];
+        ?>
+        <div class="eventora-tab" id="eventora-tab-payouts">
+            <p><?php esc_html_e('Let organizers who publish events on your site receive the money from their ticket sales. Customers pay you as before (WooCommerce or pay later); Eventora works out what each organizer earned, keeps your commission if you set one, and pays out after the event.', 'eventora'); ?></p>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('Payouts', 'eventora'); ?></th>
+                    <td><?php self::checkbox('payouts_enabled', __('Pay organizers for their ticket sales (adds an “Earnings” tab to their dashboard and Events → Payouts)', 'eventora'), $s); ?>
+                        <p class="description"><?php esc_html_e('Events created by administrators are never paid out.', 'eventora'); ?></p></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="eventora-commission-mode"><?php esc_html_e('Your commission', 'eventora'); ?></label></th>
+                    <td>
+                        <select id="eventora-commission-mode" name="<?php echo esc_attr($name); ?>[commission_mode]">
+                            <option value="none" <?php selected($s['commission_mode'], 'none'); ?>><?php esc_html_e('No commission – organizers get everything', 'eventora'); ?></option>
+                            <option value="percent" <?php selected($s['commission_mode'], 'percent'); ?>><?php esc_html_e('Percent of each ticket', 'eventora'); ?></option>
+                            <option value="fixed" <?php selected($s['commission_mode'], 'fixed'); ?>><?php esc_html_e('Fixed amount per ticket', 'eventora'); ?></option>
+                            <option value="both" <?php selected($s['commission_mode'], 'both'); ?>><?php esc_html_e('Percent + fixed amount per ticket', 'eventora'); ?></option>
+                        </select>
+                        <label><input type="number" step="0.01" min="0" max="100" class="small-text" name="<?php echo esc_attr($name); ?>[commission_percent]" value="<?php echo esc_attr((string) $s['commission_percent']); ?>"> %</label>
+                        <label><input type="number" step="0.01" min="0" class="small-text" name="<?php echo esc_attr($name); ?>[commission_fixed]" value="<?php echo esc_attr((string) $s['commission_fixed']); ?>"> <?php echo esc_html($cur); ?></label>
+                        <p class="description"><?php esc_html_e('You can give single organizers their own commission (or none) on their user profile.', 'eventora'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('When', 'eventora'); ?></th>
+                    <td>
+                        <label><?php esc_html_e('Earnings can be paid out', 'eventora'); ?> <input type="number" min="0" max="90" class="small-text" name="<?php echo esc_attr($name); ?>[payout_hold_days]" value="<?php echo esc_attr((string) $s['payout_hold_days']); ?>"> <?php esc_html_e('days after the event ends (time for refunds)', 'eventora'); ?></label><br>
+                        <label><?php esc_html_e('Smallest payout', 'eventora'); ?> <input type="number" step="0.01" min="0" class="small-text" name="<?php echo esc_attr($name); ?>[payout_min]" value="<?php echo esc_attr((string) $s['payout_min']); ?>"> <?php echo esc_html($cur); ?></label><br>
+                        <?php self::checkbox('payout_auto', __('Send Stripe and PayPal payouts automatically once a day (otherwise you click “Pay now” in Events → Payouts)', 'eventora'), $s); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Payout methods', 'eventora'); ?></th>
+                    <td>
+                        <?php
+                        self::checkbox('payout_stripe', __('Stripe Connect – organizers connect their own Stripe account', 'eventora'), $s);
+                        self::checkbox('payout_paypal', __('PayPal – sent to the organizer’s PayPal email', 'eventora'), $s);
+                        self::checkbox('payout_manual', __('Bank transfer – you pay by hand and mark the payout as paid', 'eventora'), $s);
+                        ?>
+                    </td>
+                </tr>
+            </table>
+
+            <h2><?php esc_html_e('Stripe Connect', 'eventora'); ?></h2>
+            <p><?php esc_html_e('Needs your Stripe account with Connect switched on (Stripe dashboard → Connect). Organizers create an Express account through Stripe; payouts are Stripe transfers from your Stripe balance, so the ticket money should reach your Stripe balance (for example with the WooCommerce Stripe payment method). Try it with a test key (sk_test_…) first.', 'eventora'); ?></p>
+            <table class="form-table" role="presentation">
+                <?php $secret('stripe_secret', __('Secret key', 'eventora'), $s, $name, 'sk_test_…', __('Use a restricted key if you like: it needs write access to Connect accounts, account links and transfers.', 'eventora')); ?>
+                <tr>
+                    <th scope="row"><label for="eventora-stripe-country"><?php esc_html_e('Organizers’ country', 'eventora'); ?></label></th>
+                    <td><input type="text" id="eventora-stripe-country" class="small-text" maxlength="2" name="<?php echo esc_attr($name); ?>[stripe_country]" value="<?php echo esc_attr((string) $s['stripe_country']); ?>" placeholder="IE">
+                        <p class="description"><?php esc_html_e('Two-letter code. Leave empty to let organizers choose on Stripe.', 'eventora'); ?></p></td>
+                </tr>
+            </table>
+
+            <h2><?php esc_html_e('PayPal Payouts', 'eventora'); ?></h2>
+            <p><?php esc_html_e('Needs a PayPal Business account with Payouts switched on, and a REST app (developer.paypal.com → Apps & Credentials). Paste its client ID and secret.', 'eventora'); ?></p>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><label for="eventora-paypal-client"><?php esc_html_e('Client ID', 'eventora'); ?></label></th>
+                    <td><input type="text" id="eventora-paypal-client" class="regular-text" name="<?php echo esc_attr($name); ?>[paypal_client_id]" value="<?php echo esc_attr((string) $s['paypal_client_id']); ?>" autocomplete="off"></td>
+                </tr>
+                <?php $secret('paypal_secret', __('Secret', 'eventora'), $s, $name, '', ''); ?>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Mode', 'eventora'); ?></th>
+                    <td><?php self::checkbox('paypal_sandbox', __('Sandbox (test money). Untick for real payouts.', 'eventora'), $s); ?></td>
+                </tr>
             </table>
         </div>
         <?php
@@ -695,6 +839,7 @@ class Eventora_Settings
             'appearance' => __('Appearance', 'eventora'),
             'maps'       => __('Maps and calendars', 'eventora'),
             'extras'     => __('PDF, Wallet, survey', 'eventora'),
+            'payouts'    => __('Organizer payouts', 'eventora'),
             'cleanup'    => __('Housekeeping', 'eventora'),
         ];
         ?>
@@ -901,6 +1046,23 @@ class Eventora_Settings
                             </td>
                         </tr>
                         <tr>
+                            <th scope="row"><?php esc_html_e('WooCommerce', 'eventora'); ?></th>
+                            <td>
+                                <?php
+                                self::checkbox('woo_account_tab', __('“Event tickets” tab in My account, with QR codes, PDF and Wallet', 'eventora'), $s);
+                                echo '<br>';
+                                self::checkbox('woo_email_tickets', __('Add the tickets (codes, seats, PDF attachment) to WooCommerce order emails', 'eventora'), $s);
+                                echo '<br>';
+                                self::checkbox('woo_own_email', __('Also send Eventora’s own ticket email for WooCommerce orders', 'eventora'), $s);
+                                echo '<br>';
+                                self::checkbox('woo_autocomplete', __('Mark paid orders with only tickets as Completed', 'eventora'), $s);
+                                echo '<br>';
+                                self::checkbox('woo_admin_box', __('Show the tickets and their check-in state on the order screen', 'eventora'), $s);
+                                ?>
+                                <p class="description"><?php esc_html_e('WooCommerce coupons work on tickets too: the discount is saved on each ticket. A partial refund of ticket lines cancels that many tickets.', 'eventora'); ?></p>
+                            </td>
+                        </tr>
+                        <tr>
                             <th scope="row"><label for="eventora-offline-text"><?php esc_html_e('Payment instructions', 'eventora'); ?></label></th>
                             <td><textarea id="eventora-offline-text" name="<?php echo esc_attr($name); ?>[reg_offline_text]" rows="4" class="large-text"><?php echo esc_textarea($s['reg_offline_text']); ?></textarea>
                                 <p class="description"><?php esc_html_e('Shown and emailed when tickets are reserved and paid later (for example your bank details).', 'eventora'); ?></p></td>
@@ -993,6 +1155,8 @@ class Eventora_Settings
                 <?php self::maps_tab($s, $name); ?>
 
                 <?php self::extras_tab($s, $name); ?>
+
+                <?php self::payouts_tab($s, $name); ?>
 
                 <div class="eventora-tab" id="eventora-tab-cleanup">
                     <table class="form-table" role="presentation">

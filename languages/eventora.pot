@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T13:22:25+00:00\n"
-"Project-Id-Version: Eventora 1.7.0\n"
+"POT-Creation-Date: 2026-12-18T07:51:55+00:00\n"
+"Project-Id-Version: Eventora 1.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/eventora\n"
 "X-Domain: eventora\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -58,9 +58,10 @@ msgstr ""
 #: includes/class-eventora-checkin.php:217
 #: includes/class-eventora-post-types.php:43
 #: includes/class-eventora-privacy.php:82
-#: includes/class-eventora-privacy.php:104
+#: includes/class-eventora-privacy.php:122
 #: includes/class-eventora-wallet.php:381
-#: includes/class-eventora-woo.php:169
+#: includes/class-eventora-woo.php:192
+#: includes/class-eventora-woo.php:813
 msgid "Event"
 msgstr ""
 
@@ -75,12 +76,15 @@ msgstr ""
 #: includes/class-eventora-admin-attendees.php:259
 #: includes/class-eventora-admin-dashboard.php:906
 #: includes/class-eventora-privacy.php:87
-#: includes/class-eventora-privacy.php:108
-#: includes/class-eventora-settings.php:418
-#: includes/class-eventora-settings.php:442
+#: includes/class-eventora-privacy.php:126
+#: includes/class-eventora-settings.php:465
+#: includes/class-eventora-settings.php:489
 #: includes/class-eventora-waitlist.php:477
+#: includes/class-eventora-woo.php:813
+#: templates/admin-payouts.php:113
 #: templates/dashboard-attendees.php:49
 #: templates/dashboard-attendees.php:58
+#: templates/dashboard-earnings.php:125
 #: templates/dashboard-people.php:32
 #: templates/dashboard-people.php:46
 msgid "Status"
@@ -94,6 +98,7 @@ msgstr ""
 #: includes/class-eventora-admin-attendees.php:260
 #: includes/class-eventora-checkin.php:205
 #: includes/class-eventora-checkin.php:211
+#: includes/class-eventora-woo.php:813
 #: templates/dashboard-attendees.php:50
 #: templates/dashboard-attendees.php:59
 msgid "Check-in"
@@ -198,7 +203,7 @@ msgstr ""
 #: includes/class-eventora-admin-attendees.php:256
 #: includes/class-eventora-admin-attendees.php:428
 #: includes/class-eventora-privacy.php:83
-#: includes/class-eventora-privacy.php:105
+#: includes/class-eventora-privacy.php:123
 #: includes/class-eventora-tickets-pdf.php:282
 #: includes/class-eventora-waitlist.php:477
 #: includes/class-eventora-wallet.php:346
@@ -215,6 +220,7 @@ msgstr ""
 #: includes/class-eventora-privacy.php:86
 #: includes/class-eventora-tickets-pdf.php:280
 #: includes/class-eventora-wallet.php:341
+#: includes/class-eventora-woo.php:813
 #: templates/dashboard-attendees.php:48
 #: templates/dashboard-attendees.php:57
 msgid "Ticket"
@@ -231,6 +237,7 @@ msgid "No attendees found."
 msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:282
+#: templates/admin-payouts.php:94
 msgid "Mark as paid"
 msgstr ""
 
@@ -246,7 +253,8 @@ msgstr ""
 #. translators: %s: seat
 #. translators: %s: seat, e.g. B7
 #: includes/class-eventora-admin-attendees.php:308
-#: includes/class-eventora-notifications.php:163
+#: includes/class-eventora-notifications.php:167
+#: includes/class-eventora-woo.php:703
 #: templates/booking.php:131
 #, php-format
 msgid "Seat %s"
@@ -254,7 +262,7 @@ msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:312
 #: includes/class-eventora-admin-dashboard.php:924
-#: includes/class-eventora-attendees.php:115
+#: includes/class-eventora-attendees.php:120
 #: includes/class-eventora-event.php:411
 #: includes/class-eventora-event.php:424
 #: includes/class-eventora-fields.php:161
@@ -321,7 +329,7 @@ msgstr ""
 #: includes/class-eventora-fields.php:28
 #: includes/class-eventora-fields.php:55
 #: includes/class-eventora-privacy.php:84
-#: includes/class-eventora-privacy.php:106
+#: includes/class-eventora-privacy.php:124
 #: includes/class-eventora-profile.php:271
 #: includes/class-eventora-waitlist.php:424
 #: includes/class-eventora-waitlist.php:477
@@ -352,7 +360,7 @@ msgid "Email the attendees"
 msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:461
-#: includes/class-eventora-settings.php:975
+#: includes/class-eventora-settings.php:1137
 msgid "Send to"
 msgstr ""
 
@@ -381,13 +389,13 @@ msgid "Message"
 msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:470
-#: includes/class-eventora-settings.php:962
+#: includes/class-eventora-settings.php:1124
 msgid "You can use:"
 msgstr ""
 
 #: includes/class-eventora-admin-attendees.php:471
-#: includes/class-eventora-settings.php:950
-#: includes/class-eventora-settings.php:958
+#: includes/class-eventora-settings.php:1112
+#: includes/class-eventora-settings.php:1120
 msgid "Send"
 msgstr ""
 
@@ -528,7 +536,7 @@ msgstr ""
 
 #: includes/class-eventora-admin-dashboard.php:639
 #: includes/class-eventora-admin-dashboard.php:810
-#: includes/class-eventora-settings.php:932
+#: includes/class-eventora-settings.php:1094
 msgid "Check-in app"
 msgstr ""
 
@@ -574,7 +582,7 @@ msgid "%1$s of %2$s attendees"
 msgstr ""
 
 #: includes/class-eventora-admin-dashboard.php:689
-#: includes/class-eventora-attendees.php:102
+#: includes/class-eventora-attendees.php:107
 #: templates/booking.php:107
 msgid "Awaiting payment"
 msgstr ""
@@ -594,8 +602,10 @@ msgstr ""
 #: includes/class-eventora-admin-dashboard.php:704
 #: includes/class-eventora-admin-dashboard.php:904
 #: includes/class-eventora-fields.php:154
-#: includes/class-eventora-settings.php:353
-#: includes/class-eventora-settings.php:944
+#: includes/class-eventora-settings.php:400
+#: includes/class-eventora-settings.php:1106
+#: templates/admin-payouts.php:113
+#: templates/dashboard-earnings.php:125
 #: templates/event-details.php:89
 #: templates/registration-form.php:28
 msgid "Tickets"
@@ -612,7 +622,7 @@ msgid "Ticket status"
 msgstr ""
 
 #: includes/class-eventora-admin-dashboard.php:722
-#: includes/class-eventora-attendees.php:101
+#: includes/class-eventora-attendees.php:106
 #: includes/class-eventora-checkin.php:163
 msgid "Confirmed"
 msgstr ""
@@ -622,7 +632,7 @@ msgid "Pending"
 msgstr ""
 
 #: includes/class-eventora-admin-dashboard.php:724
-#: includes/class-eventora-attendees.php:103
+#: includes/class-eventora-attendees.php:108
 #: includes/class-eventora-checkin.php:165
 #: includes/class-eventora-event.php:40
 #: templates/booking.php:107
@@ -635,6 +645,7 @@ msgstr ""
 #: includes/class-eventora-widget.php:62
 #: includes/elementor-widgets.php:230
 #: includes/elementor-widgets.php:246
+#: templates/admin-payouts.php:58
 #: templates/profile.php:83
 #: assets/blocks.js:43
 msgid "Upcoming events"
@@ -650,7 +661,7 @@ msgstr ""
 
 #: includes/class-eventora-admin-dashboard.php:779
 #: includes/class-eventora-frontend.php:124
-#: includes/class-eventora-settings.php:626
+#: includes/class-eventora-settings.php:770
 #: templates/event-card.php:57
 #: templates/event-hero.php:48
 msgid "Happening now"
@@ -755,6 +766,7 @@ msgid "Total"
 msgstr ""
 
 #: includes/class-eventora-admin-dashboard.php:907
+#: includes/class-eventora-settings.php:545
 #: templates/filters.php:45
 msgid "When"
 msgstr ""
@@ -793,7 +805,7 @@ msgid "Shortcodes"
 msgstr ""
 
 #: includes/class-eventora-admin.php:51
-#: includes/class-eventora-settings.php:702
+#: includes/class-eventora-settings.php:847
 msgid "Eventora settings"
 msgstr ""
 
@@ -904,7 +916,7 @@ msgid "Event status"
 msgstr ""
 
 #: includes/class-eventora-admin.php:362
-#: includes/class-eventora-dashboard.php:414
+#: includes/class-eventora-dashboard.php:423
 msgid "Published"
 msgstr ""
 
@@ -956,12 +968,12 @@ msgid "The event could not be duplicated."
 msgstr ""
 
 #: includes/class-eventora-admin.php:568
-#: includes/class-eventora-settings.php:715
+#: includes/class-eventora-settings.php:860
 msgid "Events page"
 msgstr ""
 
 #: includes/class-eventora-admin.php:569
-#: includes/class-eventora-settings.php:716
+#: includes/class-eventora-settings.php:861
 msgid "Submit event page"
 msgstr ""
 
@@ -973,7 +985,7 @@ msgid "Event dashboard"
 msgstr ""
 
 #: includes/class-eventora-admin.php:571
-#: includes/class-eventora-dashboard.php:365
+#: includes/class-eventora-dashboard.php:371
 #: includes/class-eventora-install.php:63
 #: assets/blocks.js:78
 msgid "My tickets"
@@ -1061,15 +1073,15 @@ msgstr ""
 msgid "Extra round"
 msgstr ""
 
-#: includes/class-eventora-attendees.php:116
+#: includes/class-eventora-attendees.php:121
 msgid "Pay later / at the door"
 msgstr ""
 
-#: includes/class-eventora-attendees.php:117
+#: includes/class-eventora-attendees.php:122
 msgid "Online (WooCommerce)"
 msgstr ""
 
-#: includes/class-eventora-attendees.php:118
+#: includes/class-eventora-attendees.php:123
 msgid "Added by staff"
 msgstr ""
 
@@ -1203,60 +1215,64 @@ msgstr ""
 msgid "Please log in to manage your events."
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:280
+#: includes/class-eventora-dashboard.php:284
 msgid "Deleted."
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:281
+#: includes/class-eventora-dashboard.php:285
 msgid "The event is now marked as cancelled."
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:282
+#: includes/class-eventora-dashboard.php:286
 msgid "The event is scheduled again."
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:317
-#: includes/class-eventora-dashboard.php:327
+#: includes/class-eventora-dashboard.php:323
+#: includes/class-eventora-dashboard.php:333
 msgid "Back to the list"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:364
+#: includes/class-eventora-dashboard.php:370
 msgid "Overview"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:368
+#: includes/class-eventora-dashboard.php:374
 #: templates/dashboard-events.php:19
 msgid "My events"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:369
+#: includes/class-eventora-dashboard.php:375
 #: templates/dashboard-people.php:20
 msgid "My organizers"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:370
+#: includes/class-eventora-dashboard.php:376
 #: templates/dashboard-people.php:20
 msgid "My venues"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:372
+#: includes/class-eventora-dashboard.php:379
+msgid "Earnings"
+msgstr ""
+
+#: includes/class-eventora-dashboard.php:381
 msgid "My profile"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:416
+#: includes/class-eventora-dashboard.php:425
 msgid "Waiting for approval"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:418
+#: includes/class-eventora-dashboard.php:427
 msgid "Not submitted yet"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:420
+#: includes/class-eventora-dashboard.php:429
 #: includes/class-eventora-event.php:39
 msgid "Scheduled"
 msgstr ""
 
-#: includes/class-eventora-dashboard.php:422
+#: includes/class-eventora-dashboard.php:431
 msgid "Draft"
 msgstr ""
 
@@ -1312,9 +1328,10 @@ msgstr ""
 #. translators: %s: name
 #: includes/class-eventora-emails.php:79
 #: includes/class-eventora-emails.php:155
-#: includes/class-eventora-notifications.php:142
-#: includes/class-eventora-notifications.php:214
-#: includes/class-eventora-notifications.php:252
+#: includes/class-eventora-notifications.php:146
+#: includes/class-eventora-notifications.php:218
+#: includes/class-eventora-notifications.php:256
+#: includes/class-eventora-payouts.php:549
 #: includes/class-eventora-waitlist.php:202
 #: includes/class-eventora-waitlist.php:373
 #, php-format
@@ -1398,6 +1415,7 @@ msgstr ""
 
 #: includes/class-eventora-event.php:428
 #: includes/class-eventora-fields.php:162
+#: includes/class-eventora-payouts.php:1037
 #: templates/filters.php:104
 msgid "Paid"
 msgstr ""
@@ -1507,7 +1525,7 @@ msgstr ""
 #: includes/class-eventora-field-editor.php:82
 #: includes/class-eventora-field-editor.php:107
 #: includes/class-eventora-field-editor.php:150
-#: includes/class-eventora-settings.php:919
+#: includes/class-eventora-settings.php:1081
 msgid "Required"
 msgstr ""
 
@@ -1573,7 +1591,7 @@ msgstr ""
 
 #: includes/class-eventora-field-editor.php:179
 #: includes/class-eventora-fields.php:92
-#: includes/class-eventora-settings.php:769
+#: includes/class-eventora-settings.php:914
 msgid "Time zone"
 msgstr ""
 
@@ -1629,8 +1647,10 @@ msgstr ""
 #: includes/class-eventora-fields.php:31
 #: includes/class-eventora-tickets-pdf.php:360
 #: includes/class-eventora-wallet.php:388
-#: includes/class-eventora-woo.php:173
-#: includes/class-eventora-woo.php:244
+#: includes/class-eventora-woo.php:196
+#: includes/class-eventora-woo.php:267
+#: templates/admin-payouts.php:113
+#: templates/dashboard-earnings.php:125
 msgid "Date"
 msgstr ""
 
@@ -1838,7 +1858,7 @@ msgid "Fri"
 msgstr ""
 
 #: includes/class-eventora-fields.php:120
-#: includes/class-eventora-settings.php:623
+#: includes/class-eventora-settings.php:767
 msgid "Sat"
 msgstr ""
 
@@ -1955,6 +1975,7 @@ msgstr ""
 #: includes/class-eventora-fields.php:170
 #: includes/class-eventora-post-types.php:73
 #: includes/class-eventora-post-types.php:75
+#: templates/admin-payouts.php:50
 msgid "Organizers"
 msgstr ""
 
@@ -2117,7 +2138,7 @@ msgid "Early bird price"
 msgstr ""
 
 #: includes/class-eventora-fields.php:1047
-#: includes/class-eventora-settings.php:918
+#: includes/class-eventora-settings.php:1080
 msgid "Optional"
 msgstr ""
 
@@ -2389,7 +2410,7 @@ msgstr ""
 #: includes/class-eventora-google.php:707
 #: includes/class-eventora-google.php:755
 #: includes/class-eventora-google.php:789
-#: includes/class-eventora-settings.php:511
+#: includes/class-eventora-settings.php:655
 #: templates/booking.php:155
 #: templates/event-details.php:50
 #: assets/blocks.js:109
@@ -2421,7 +2442,7 @@ msgid "The calendar is loaded from Google, which may set cookies."
 msgstr ""
 
 #: includes/class-eventora-google.php:790
-#: includes/class-eventora-notifications.php:172
+#: includes/class-eventora-notifications.php:176
 #: templates/event-details.php:51
 msgid "Apple / Outlook (.ics)"
 msgstr ""
@@ -2465,153 +2486,347 @@ msgid "see the event page"
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-eventora-notifications.php:138
+#: includes/class-eventora-notifications.php:142
 #, php-format
 msgid "Your tickets for %s"
 msgstr ""
 
-#: includes/class-eventora-notifications.php:145
+#: includes/class-eventora-notifications.php:149
 msgid "You are registered. Show the QR code at the entrance (on your phone or printed)."
 msgstr ""
 
-#: includes/class-eventora-notifications.php:153
+#: includes/class-eventora-notifications.php:157
 #: templates/dashboard-booking.php:69
 msgid "Ticket QR code"
 msgstr ""
 
 #. translators: 1: number, 2: total
 #. translators: 1: ticket number, 2: number of tickets
-#: includes/class-eventora-notifications.php:159
+#: includes/class-eventora-notifications.php:163
 #: templates/booking.php:122
 #, php-format
 msgid "(%1$d of %2$d)"
 msgstr ""
 
-#: includes/class-eventora-notifications.php:170
+#: includes/class-eventora-notifications.php:174
 msgid "View or print your tickets"
 msgstr ""
 
-#: includes/class-eventora-notifications.php:171
+#: includes/class-eventora-notifications.php:175
 msgid "Add to Google Calendar"
 msgstr ""
 
-#: includes/class-eventora-notifications.php:172
-#: includes/class-eventora-settings.php:514
-#: includes/class-eventora-settings.php:637
+#: includes/class-eventora-notifications.php:176
+#: includes/class-eventora-settings.php:658
+#: includes/class-eventora-settings.php:781
 #: templates/event-hero.php:103
 msgid "Add to calendar"
 msgstr ""
 
-#: includes/class-eventora-notifications.php:181
+#: includes/class-eventora-notifications.php:185
 msgid "Your tickets are also attached as a PDF."
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-eventora-notifications.php:211
+#: includes/class-eventora-notifications.php:215
 #, php-format
 msgid "Your booking for %s: payment needed"
 msgstr ""
 
 #. translators: 1: number of places, 2: amount
-#: includes/class-eventora-notifications.php:219
+#: includes/class-eventora-notifications.php:223
 #, php-format
 msgid "We reserved %1$d place(s) for you. Amount to pay: %2$s."
 msgstr ""
 
-#: includes/class-eventora-notifications.php:225
+#: includes/class-eventora-notifications.php:229
 msgid "Your tickets with QR codes will be sent as soon as the payment is confirmed."
 msgstr ""
 
-#: includes/class-eventora-notifications.php:226
+#: includes/class-eventora-notifications.php:230
 msgid "View your booking"
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-eventora-notifications.php:249
+#: includes/class-eventora-notifications.php:253
 #, php-format
 msgid "Your booking for %s was cancelled"
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-eventora-notifications.php:257
+#: includes/class-eventora-notifications.php:261
 #, php-format
 msgid "Your booking for “%s” was cancelled. If this is a mistake, please contact us."
 msgstr ""
 
 #. translators: 1: name, 2: event title
-#: includes/class-eventora-notifications.php:265
+#: includes/class-eventora-notifications.php:269
 #, php-format
 msgid "%1$s cancelled their booking for “%2$s”."
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-eventora-notifications.php:267
+#: includes/class-eventora-notifications.php:271
 #, php-format
 msgid "Booking cancelled: %s"
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-eventora-notifications.php:303
+#: includes/class-eventora-notifications.php:307
 #, php-format
 msgid "New booking for “%s”"
 msgstr ""
 
 #. translators: %s: name and email
-#: includes/class-eventora-notifications.php:306
+#: includes/class-eventora-notifications.php:310
 #, php-format
 msgid "Name: %s"
 msgstr ""
 
 #. translators: %s: phone
-#: includes/class-eventora-notifications.php:310
+#: includes/class-eventora-notifications.php:314
 #, php-format
 msgid "Phone: %s"
 msgstr ""
 
 #. translators: %s: status
-#: includes/class-eventora-notifications.php:316
+#: includes/class-eventora-notifications.php:320
 #, php-format
 msgid "Status: %s"
 msgstr ""
 
 #. translators: %d: number
-#: includes/class-eventora-notifications.php:319
+#: includes/class-eventora-notifications.php:323
 #, php-format
 msgid "Places booked so far: %d"
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-eventora-notifications.php:323
+#: includes/class-eventora-notifications.php:327
 #, php-format
 msgid "New booking: %s"
 msgstr ""
 
-#: includes/class-eventora-notifications.php:371
+#: includes/class-eventora-notifications.php:375
+#: includes/class-eventora-woo.php:714
 #: templates/booking.php:82
 #: templates/event-details.php:82
 msgid "Join online"
 msgstr ""
 
-#: includes/class-eventora-notifications.php:373
+#: includes/class-eventora-notifications.php:377
 msgid "The link to join online comes with your tickets once the booking is confirmed."
 msgstr ""
 
 #. translators: %s: meeting link
-#: includes/class-eventora-notifications.php:572
+#: includes/class-eventora-notifications.php:576
 #, php-format
 msgid "Join online: %s"
 msgstr ""
 
 #. translators: %s: link
-#: includes/class-eventora-notifications.php:631
+#: includes/class-eventora-notifications.php:635
 #, php-format
 msgid "Tell us how it was (takes a minute): %s"
 msgstr ""
 
 #. translators: 1: name, 2: link
-#: includes/class-eventora-notifications.php:636
+#: includes/class-eventora-notifications.php:640
 #, php-format
 msgid "Certificate of attendance for %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: amount
+#: includes/class-eventora-payouts.php:159
+#, php-format
+msgid "%s per ticket"
+msgstr ""
+
+#. translators: 1: percent, 2: amount
+#: includes/class-eventora-payouts.php:162
+#, php-format
+msgid "%1$s + %2$s per ticket"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:164
+#: includes/class-eventora-payouts.php:1134
+msgid "No commission"
+msgstr ""
+
+#. translators: %s: ticket code
+#: includes/class-eventora-payouts.php:334
+#, php-format
+msgid "Ticket %s cancelled after the payout"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:355
+#: templates/dashboard-earnings.php:83
+msgid "Stripe"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:358
+#: templates/dashboard-earnings.php:96
+msgid "PayPal"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:361
+#: templates/dashboard-earnings.php:104
+msgid "Bank transfer"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:404
+msgid "This organizer has not set up a payout method yet."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:407
+msgid "This user does not receive payouts."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:412
+msgid "A payout for this organizer is already running."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:420
+msgid "There is nothing to pay out yet."
+msgstr ""
+
+#. translators: %s: amount
+#: includes/class-eventora-payouts.php:425
+#, php-format
+msgid "Less %s for tickets refunded after an earlier payout."
+msgstr ""
+
+#. translators: 1: amount, 2: method
+#: includes/class-eventora-payouts.php:553
+#, php-format
+msgid "We have paid out %1$s to you by %2$s."
+msgstr ""
+
+#. translators: 1: tickets, 2: ticket sales, 3: commission
+#: includes/class-eventora-payouts.php:561
+#, php-format
+msgid "Tickets: %1$d · Ticket sales: %2$s · Commission: %3$s"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:567
+msgid "See your earnings"
+msgstr ""
+
+#. translators: %s: amount
+#: includes/class-eventora-payouts.php:569
+#, php-format
+msgid "Payout sent: %s"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:618
+msgid "Stripe is not set up."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:642
+msgid "Stripe did not answer."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:739
+msgid "The organizer has not connected a Stripe account."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:748
+msgid "event ticket earnings"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:803
+msgid "PayPal: could not sign in with the client ID and secret."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:830
+msgid "no answer."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:848
+msgid "The organizer has no PayPal email address."
+msgstr ""
+
+#. translators: %s: site name
+#: includes/class-eventora-payouts.php:858
+#, php-format
+msgid "You have a payout from %s"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:868
+msgid "Event ticket earnings"
+msgstr ""
+
+#. translators: %s: PayPal status
+#: includes/class-eventora-payouts.php:911
+#, php-format
+msgid "PayPal status: %s"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:956
+#: includes/class-eventora-registration.php:114
+msgid "Your session expired. Please try again."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:976
+msgid "Stripe did not open the dashboard. Please try again later."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1035
+msgid "Processing"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1036
+msgid "Sent, waiting for PayPal"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1038
+msgid "Failed"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1057
+#: includes/class-eventora-settings.php:526
+#: templates/admin-payouts.php:31
+#: templates/dashboard-earnings.php:119
+msgid "Payouts"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1068
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1127
+msgid "Eventora payouts"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1130
+#: templates/admin-payouts.php:57
+#: templates/admin-payouts.php:113
+#: templates/dashboard-earnings.php:125
+msgid "Commission"
+msgstr ""
+
+#. translators: %s: rule
+#: includes/class-eventora-payouts.php:1133
+#, php-format
+msgid "Site setting (%s)"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1135
+#: includes/class-eventora-settings.php:535
+msgid "Percent of each ticket"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1136
+#: includes/class-eventora-settings.php:536
+msgid "Fixed amount per ticket"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1137
+msgid "Percent + fixed amount"
+msgstr ""
+
+#: includes/class-eventora-payouts.php:1141
+msgid "Only for this organizer. Changes apply to tickets that were not paid out yet."
 msgstr ""
 
 #: includes/class-eventora-post-types.php:46
@@ -2662,8 +2877,10 @@ msgid "event"
 msgstr ""
 
 #: includes/class-eventora-post-types.php:74
-#: includes/class-eventora-settings.php:394
+#: includes/class-eventora-settings.php:441
 #: includes/class-eventora-tickets-pdf.php:356
+#: templates/admin-payouts.php:56
+#: templates/admin-payouts.php:113
 #: templates/event-after.php:38
 #: templates/submit-preview.php:50
 msgid "Organizer"
@@ -2913,6 +3130,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-eventora-pricing.php:455
+#: includes/class-eventora-woo.php:813
 msgid "Code"
 msgstr ""
 
@@ -2947,29 +3165,51 @@ msgstr ""
 msgid "Rating"
 msgstr ""
 
-#: includes/class-eventora-privacy.php:101
+#: includes/class-eventora-privacy.php:100
+#: templates/admin-payouts.php:61
+msgid "Payout method"
+msgstr ""
+
+#: includes/class-eventora-privacy.php:100
+#: templates/dashboard-earnings.php:97
+msgid "PayPal email"
+msgstr ""
+
+#: includes/class-eventora-privacy.php:100
+msgid "Bank details"
+msgstr ""
+
+#: includes/class-eventora-privacy.php:100
+msgid "Stripe account"
+msgstr ""
+
+#: includes/class-eventora-privacy.php:109
+msgid "Event payouts"
+msgstr ""
+
+#: includes/class-eventora-privacy.php:119
 msgid "Event waiting lists"
 msgstr ""
 
-#: includes/class-eventora-privacy.php:107
+#: includes/class-eventora-privacy.php:125
 #: includes/class-eventora-waitlist.php:428
 #: includes/class-eventora-waitlist.php:477
 msgid "Places"
 msgstr ""
 
-#: includes/class-eventora-privacy.php:109
+#: includes/class-eventora-privacy.php:127
 msgid "Joined (UTC)"
 msgstr ""
 
-#: includes/class-eventora-privacy.php:140
+#: includes/class-eventora-privacy.php:158
 msgid "Deleted"
 msgstr ""
 
-#: includes/class-eventora-privacy.php:170
+#: includes/class-eventora-privacy.php:188
 msgid "When you register for an event we store your name, email address, phone number (if asked), your tickets and when you checked in. We use them to send your tickets, reminders and messages about the event, and to let the organizer check you in. If you choose to receive news about future events, we keep that choice with your booking. Paid tickets are processed by our shop and payment provider."
 msgstr ""
 
-#: includes/class-eventora-privacy.php:170
+#: includes/class-eventora-privacy.php:188
 msgid "Maps on event and venue pages are provided by Google Maps. When a map is shown, your browser connects to Google, which receives your IP address and the address of the place. “Add to Google Calendar” and calendar subscription links open Google Calendar only when you click them. See the Google Privacy Policy: https://policies.google.com/privacy"
 msgstr ""
 
@@ -3130,10 +3370,6 @@ msgstr ""
 msgid "Repeating"
 msgstr ""
 
-#: includes/class-eventora-registration.php:114
-msgid "Your session expired. Please try again."
-msgstr ""
-
 #: includes/class-eventora-registration.php:121
 msgid "Registration for this event is closed."
 msgstr ""
@@ -3279,818 +3515,970 @@ msgstr ""
 msgid "Please pay at the entrance or contact the organizer for payment details."
 msgstr ""
 
-#: includes/class-eventora-settings.php:345
-#: includes/class-eventora-settings.php:691
-#: includes/class-eventora-settings.php:852
+#: includes/class-eventora-settings.php:346
+msgid "The Stripe key should start with sk_live_, sk_test_, rk_live_ or rk_test_."
+msgstr ""
+
+#: includes/class-eventora-settings.php:392
+#: includes/class-eventora-settings.php:835
+#: includes/class-eventora-settings.php:997
 msgid "Event page"
 msgstr ""
 
-#: includes/class-eventora-settings.php:348
+#: includes/class-eventora-settings.php:395
 msgid "Header"
 msgstr ""
 
-#: includes/class-eventora-settings.php:349
+#: includes/class-eventora-settings.php:396
 msgid "Show a compact header with the image beside the date, place and ticket button (hides the large theme image on event pages)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:356
+#: includes/class-eventora-settings.php:403
 msgid "PDF tickets"
 msgstr ""
 
-#: includes/class-eventora-settings.php:357
+#: includes/class-eventora-settings.php:404
 msgid "Attach the tickets as a PDF to the ticket email (they can always be downloaded from the booking page)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:360
+#: includes/class-eventora-settings.php:407
 #: includes/class-eventora-waitlist.php:458
 msgid "Waiting list"
 msgstr ""
 
-#: includes/class-eventora-settings.php:362
+#: includes/class-eventora-settings.php:409
 msgid "Sold-out events offer a waiting list; people get an email automatically when places become free"
 msgstr ""
 
-#: includes/class-eventora-settings.php:363
+#: includes/class-eventora-settings.php:410
 msgid "Keep freed places for the people emailed for"
 msgstr ""
 
-#: includes/class-eventora-settings.php:363
+#: includes/class-eventora-settings.php:410
 msgid "hours, then email the next people"
 msgstr ""
 
-#: includes/class-eventora-settings.php:368
+#: includes/class-eventora-settings.php:415
 msgid "Survey after the event"
 msgstr ""
 
-#: includes/class-eventora-settings.php:371
+#: includes/class-eventora-settings.php:418
 msgid "Survey"
 msgstr ""
 
-#: includes/class-eventora-settings.php:374
+#: includes/class-eventora-settings.php:421
 msgid "Ask attendees for a star rating and a comment after the event (on the booking page and in the follow-up email)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:375
+#: includes/class-eventora-settings.php:422
 msgid "Only attendees who checked in"
 msgstr ""
 
-#: includes/class-eventora-settings.php:377
+#: includes/class-eventora-settings.php:424
 msgid "The follow-up email is set under Attendee emails. Results appear in the “Feedback” box of each event."
 msgstr ""
 
-#: includes/class-eventora-settings.php:380
+#: includes/class-eventora-settings.php:427
 msgid "Your own question (optional)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:380
+#: includes/class-eventora-settings.php:427
 msgid "e.g. Which topic would you like next time?"
 msgstr ""
 
-#: includes/class-eventora-settings.php:383
+#: includes/class-eventora-settings.php:430
 msgid "Certificates of attendance"
 msgstr ""
 
-#: includes/class-eventora-settings.php:384
+#: includes/class-eventora-settings.php:431
 msgid "Switch certificates on per event (“Offer a PDF certificate of attendance” under Tickets). Attendees download them from the booking page and get a link in the follow-up email. Each certificate has a QR code to check it is real."
 msgstr ""
 
-#: includes/class-eventora-settings.php:387
+#: includes/class-eventora-settings.php:434
 msgid "Who gets one"
 msgstr ""
 
-#: includes/class-eventora-settings.php:388
+#: includes/class-eventora-settings.php:435
 msgid "Only attendees who checked in at the event"
 msgstr ""
 
-#: includes/class-eventora-settings.php:391
+#: includes/class-eventora-settings.php:438
 #: includes/elementor-widgets.php:250
 #: assets/blocks.js:50
 #: assets/blocks.js:103
 msgid "Heading"
 msgstr ""
 
-#: includes/class-eventora-settings.php:391
+#: includes/class-eventora-settings.php:438
 #: includes/class-eventora-tickets-pdf.php:333
 msgid "Certificate of attendance"
 msgstr ""
 
-#: includes/class-eventora-settings.php:392
+#: includes/class-eventora-settings.php:439
 msgid "Text before the event name"
 msgstr ""
 
-#: includes/class-eventora-settings.php:392
+#: includes/class-eventora-settings.php:439
 #: includes/class-eventora-tickets-pdf.php:340
 msgid "took part in"
 msgstr ""
 
-#: includes/class-eventora-settings.php:393
+#: includes/class-eventora-settings.php:440
 msgid "Signed by"
 msgstr ""
 
-#: includes/class-eventora-settings.php:394
+#: includes/class-eventora-settings.php:441
 msgid "Role of the signer"
 msgstr ""
 
-#: includes/class-eventora-settings.php:398
+#: includes/class-eventora-settings.php:445
 msgid "Apple Wallet"
 msgstr ""
 
-#: includes/class-eventora-settings.php:399
+#: includes/class-eventora-settings.php:446
 msgid "Needs an Apple Developer account: create a Pass Type ID, download its certificate (.p12, or .pem with the private key) and Apple’s WWDR certificate (.pem), and upload both to your server outside the public folder. The “Add to Apple Wallet” button appears once everything is filled in."
 msgstr ""
 
-#: includes/class-eventora-settings.php:402
+#: includes/class-eventora-settings.php:449
 msgid "Pass Type ID"
 msgstr ""
 
-#: includes/class-eventora-settings.php:403
+#: includes/class-eventora-settings.php:450
 msgid "Team ID"
 msgstr ""
 
-#: includes/class-eventora-settings.php:404
+#: includes/class-eventora-settings.php:451
 msgid "Certificate file (.p12 or .pem with the key), full path"
 msgstr ""
 
-#: includes/class-eventora-settings.php:404
-#: includes/class-eventora-settings.php:416
+#: includes/class-eventora-settings.php:451
+#: includes/class-eventora-settings.php:463
 msgid "This file cannot be read."
 msgstr ""
 
-#: includes/class-eventora-settings.php:407
+#: includes/class-eventora-settings.php:454
 msgid "Certificate password"
 msgstr ""
 
-#: includes/class-eventora-settings.php:409
+#: includes/class-eventora-settings.php:456
+#: includes/class-eventora-settings.php:509
 msgid "Saved – type to replace"
 msgstr ""
 
-#: includes/class-eventora-settings.php:411
+#: includes/class-eventora-settings.php:458
 msgid "Remove the saved password"
 msgstr ""
 
-#: includes/class-eventora-settings.php:416
+#: includes/class-eventora-settings.php:463
 msgid "Apple WWDR certificate (.pem), full path"
 msgstr ""
 
-#: includes/class-eventora-settings.php:418
-#: includes/class-eventora-settings.php:442
+#: includes/class-eventora-settings.php:465
+#: includes/class-eventora-settings.php:489
 msgid "Ready"
 msgstr ""
 
-#: includes/class-eventora-settings.php:418
-#: includes/class-eventora-settings.php:442
+#: includes/class-eventora-settings.php:465
+#: includes/class-eventora-settings.php:489
 msgid "Not set up"
 msgstr ""
 
-#: includes/class-eventora-settings.php:421
+#: includes/class-eventora-settings.php:468
 msgid "Google Wallet"
 msgstr ""
 
-#: includes/class-eventora-settings.php:422
+#: includes/class-eventora-settings.php:469
 msgid "Needs a Google Wallet issuer account (Google Pay & Wallet Console) and a Google Cloud service account with access to it. Paste the issuer ID and the service account key (JSON)."
 msgstr ""
 
-#: includes/class-eventora-settings.php:424
+#: includes/class-eventora-settings.php:471
 msgid "Issuer ID"
 msgstr ""
 
-#: includes/class-eventora-settings.php:426
+#: includes/class-eventora-settings.php:473
 msgid "Service account key (JSON)"
 msgstr ""
 
 #. translators: %s: service account email
-#: includes/class-eventora-settings.php:434
+#: includes/class-eventora-settings.php:481
 #, php-format
 msgid "A key is saved for %s. Paste a new key to replace it."
 msgstr ""
 
-#: includes/class-eventora-settings.php:436
+#: includes/class-eventora-settings.php:483
 msgid "Remove the saved key"
 msgstr ""
 
-#: includes/class-eventora-settings.php:439
+#: includes/class-eventora-settings.php:486
 msgid "Only the client email and the private key are kept. The key is never shown again."
 msgstr ""
 
-#: includes/class-eventora-settings.php:460
+#: includes/class-eventora-settings.php:511
+#: includes/class-eventora-waitlist.php:487
+msgid "Remove"
+msgstr ""
+
+#: includes/class-eventora-settings.php:523
+msgid "Let organizers who publish events on your site receive the money from their ticket sales. Customers pay you as before (WooCommerce or pay later); Eventora works out what each organizer earned, keeps your commission if you set one, and pays out after the event."
+msgstr ""
+
+#: includes/class-eventora-settings.php:527
+msgid "Pay organizers for their ticket sales (adds an “Earnings” tab to their dashboard and Events → Payouts)"
+msgstr ""
+
+#: includes/class-eventora-settings.php:528
+msgid "Events created by administrators are never paid out."
+msgstr ""
+
+#: includes/class-eventora-settings.php:531
+msgid "Your commission"
+msgstr ""
+
+#: includes/class-eventora-settings.php:534
+msgid "No commission – organizers get everything"
+msgstr ""
+
+#: includes/class-eventora-settings.php:537
+msgid "Percent + fixed amount per ticket"
+msgstr ""
+
+#: includes/class-eventora-settings.php:541
+msgid "You can give single organizers their own commission (or none) on their user profile."
+msgstr ""
+
+#: includes/class-eventora-settings.php:547
+msgid "Earnings can be paid out"
+msgstr ""
+
+#: includes/class-eventora-settings.php:547
+msgid "days after the event ends (time for refunds)"
+msgstr ""
+
+#: includes/class-eventora-settings.php:548
+msgid "Smallest payout"
+msgstr ""
+
+#: includes/class-eventora-settings.php:549
+msgid "Send Stripe and PayPal payouts automatically once a day (otherwise you click “Pay now” in Events → Payouts)"
+msgstr ""
+
+#: includes/class-eventora-settings.php:553
+msgid "Payout methods"
+msgstr ""
+
+#: includes/class-eventora-settings.php:556
+msgid "Stripe Connect – organizers connect their own Stripe account"
+msgstr ""
+
+#: includes/class-eventora-settings.php:557
+msgid "PayPal – sent to the organizer’s PayPal email"
+msgstr ""
+
+#: includes/class-eventora-settings.php:558
+msgid "Bank transfer – you pay by hand and mark the payout as paid"
+msgstr ""
+
+#: includes/class-eventora-settings.php:564
+msgid "Stripe Connect"
+msgstr ""
+
+#: includes/class-eventora-settings.php:565
+msgid "Needs your Stripe account with Connect switched on (Stripe dashboard → Connect). Organizers create an Express account through Stripe; payouts are Stripe transfers from your Stripe balance, so the ticket money should reach your Stripe balance (for example with the WooCommerce Stripe payment method). Try it with a test key (sk_test_…) first."
+msgstr ""
+
+#: includes/class-eventora-settings.php:567
+msgid "Secret key"
+msgstr ""
+
+#: includes/class-eventora-settings.php:567
+msgid "Use a restricted key if you like: it needs write access to Connect accounts, account links and transfers."
+msgstr ""
+
+#: includes/class-eventora-settings.php:569
+msgid "Organizers’ country"
+msgstr ""
+
+#: includes/class-eventora-settings.php:571
+msgid "Two-letter code. Leave empty to let organizers choose on Stripe."
+msgstr ""
+
+#: includes/class-eventora-settings.php:575
+msgid "PayPal Payouts"
+msgstr ""
+
+#: includes/class-eventora-settings.php:576
+msgid "Needs a PayPal Business account with Payouts switched on, and a REST app (developer.paypal.com → Apps & Credentials). Paste its client ID and secret."
+msgstr ""
+
+#: includes/class-eventora-settings.php:579
+msgid "Client ID"
+msgstr ""
+
+#: includes/class-eventora-settings.php:582
+msgid "Secret"
+msgstr ""
+
+#: includes/class-eventora-settings.php:584
+msgid "Mode"
+msgstr ""
+
+#: includes/class-eventora-settings.php:585
+msgid "Sandbox (test money). Untick for real payouts."
+msgstr ""
+
+#: includes/class-eventora-settings.php:604
 msgid "Google Maps"
 msgstr ""
 
-#: includes/class-eventora-settings.php:463
+#: includes/class-eventora-settings.php:607
 msgid "Maps"
 msgstr ""
 
-#: includes/class-eventora-settings.php:466
+#: includes/class-eventora-settings.php:610
 msgid "Show a map on event pages"
 msgstr ""
 
-#: includes/class-eventora-settings.php:467
+#: includes/class-eventora-settings.php:611
 msgid "Show a map on venue pages"
 msgstr ""
 
-#: includes/class-eventora-settings.php:468
+#: includes/class-eventora-settings.php:612
 msgid "Load maps only after the visitor clicks “Show the map” (recommended in the EU: nothing is sent to Google before that)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:470
+#: includes/class-eventora-settings.php:614
 msgid "Maps of one place work without an API key. With a key they use the official Maps Embed API, and you can also show a map of all events with [eventora_map] or the “Map of events” block."
 msgstr ""
 
-#: includes/class-eventora-settings.php:474
+#: includes/class-eventora-settings.php:618
 msgid "Zoom and height"
 msgstr ""
 
-#: includes/class-eventora-settings.php:476
+#: includes/class-eventora-settings.php:620
 msgid "Zoom"
 msgstr ""
 
-#: includes/class-eventora-settings.php:478
+#: includes/class-eventora-settings.php:622
 #: assets/blocks.js:90
 #: assets/blocks.js:118
 msgid "Height (px)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:482
+#: includes/class-eventora-settings.php:626
 msgid "Google Maps API key"
 msgstr ""
 
-#: includes/class-eventora-settings.php:486
+#: includes/class-eventora-settings.php:630
 msgid "Optional. In the Google Cloud console, create a key, turn on “Maps JavaScript API” and “Maps Embed API”, and restrict the key to your website address. The key is visible in your pages, which is normal for browser keys."
 msgstr ""
 
-#: includes/class-eventora-settings.php:487
+#: includes/class-eventora-settings.php:631
 msgid "How to get a key"
 msgstr ""
 
-#: includes/class-eventora-settings.php:492
+#: includes/class-eventora-settings.php:636
 msgid "Find places automatically"
 msgstr ""
 
-#: includes/class-eventora-settings.php:494
+#: includes/class-eventora-settings.php:638
 msgid "Look up the map position of venues and events when they are saved (uses the Geocoding API)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:496
+#: includes/class-eventora-settings.php:640
 msgid "Server key for the Geocoding API (optional)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:499
+#: includes/class-eventora-settings.php:643
 msgid "A key restricted to your website does not work from the server. Add a second key restricted to the Geocoding API (and your server IP), or leave this empty to try the key above. You can always place the pin by hand in the “Map location” box."
 msgstr ""
 
-#: includes/class-eventora-settings.php:503
+#: includes/class-eventora-settings.php:647
 msgid "Map ID"
 msgstr ""
 
-#: includes/class-eventora-settings.php:506
+#: includes/class-eventora-settings.php:650
 msgid "Optional. A Map ID from the Google Cloud console gives the map of events your own map style and modern markers."
 msgstr ""
 
-#: includes/class-eventora-settings.php:516
+#: includes/class-eventora-settings.php:660
 msgid "Add a “Google Calendar” link to ticket emails"
 msgstr ""
 
-#: includes/class-eventora-settings.php:517
+#: includes/class-eventora-settings.php:661
 msgid "Event pages, booking pages and ticket cards always offer “Google Calendar” and “Apple / Outlook (.ics)” buttons."
 msgstr ""
 
-#: includes/class-eventora-settings.php:521
+#: includes/class-eventora-settings.php:665
 msgid "Show a Google Calendar"
 msgstr ""
 
-#: includes/class-eventora-settings.php:524
+#: includes/class-eventora-settings.php:668
 msgid "ID of a public Google Calendar (Google Calendar → Settings → Integrate calendar). Show it with the “Google Calendar” block or [eventora_google_calendar]. The calendar must be shared publicly. With “Load maps only after a click” on, it also waits for a click."
 msgstr ""
 
-#: includes/class-eventora-settings.php:528
+#: includes/class-eventora-settings.php:672
 #: assets/blocks.js:95
 msgid "Calendar subscription"
 msgstr ""
 
-#: includes/class-eventora-settings.php:530
+#: includes/class-eventora-settings.php:674
 msgid "Show “Subscribe in Google Calendar / Apple / Outlook” buttons under event listings"
 msgstr ""
 
-#: includes/class-eventora-settings.php:531
+#: includes/class-eventora-settings.php:675
 msgid "Visitors who subscribe get every new event in their calendar by themselves. Google refreshes subscribed calendars every few hours. Needs the calendar feed (Event page tab). You can also place the buttons anywhere with [eventora_subscribe] or the “Calendar subscription” block."
 msgstr ""
 
-#: includes/class-eventora-settings.php:532
+#: includes/class-eventora-settings.php:676
 msgid "Try: subscribe in Google Calendar"
 msgstr ""
 
-#: includes/class-eventora-settings.php:555
+#: includes/class-eventora-settings.php:699
 msgid "Colours"
 msgstr ""
 
-#: includes/class-eventora-settings.php:556
+#: includes/class-eventora-settings.php:700
 msgid "Used for buttons, links, badges, ticket cards, the user dashboard, the check-in app, the admin dashboard and the top line of emails."
 msgstr ""
 
-#: includes/class-eventora-settings.php:557
+#: includes/class-eventora-settings.php:701
 msgid "Colour set"
 msgstr ""
 
-#: includes/class-eventora-settings.php:575
+#: includes/class-eventora-settings.php:719
 msgid "“Theme colours” uses the primary colour of your theme (from theme.json), or indigo when the theme has none."
 msgstr ""
 
-#: includes/class-eventora-settings.php:577
+#: includes/class-eventora-settings.php:721
 msgid "Main colour"
 msgstr ""
 
-#: includes/class-eventora-settings.php:578
+#: includes/class-eventora-settings.php:722
 msgid "Second colour (gradients)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:583
+#: includes/class-eventora-settings.php:727
 msgid "Light or dark"
 msgstr ""
 
-#: includes/class-eventora-settings.php:586
+#: includes/class-eventora-settings.php:730
 msgid "Light"
 msgstr ""
 
-#: includes/class-eventora-settings.php:587
+#: includes/class-eventora-settings.php:731
 msgid "Dark (for themes with a dark background)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:588
+#: includes/class-eventora-settings.php:732
 msgid "Follow the visitor’s device setting"
 msgstr ""
 
-#: includes/class-eventora-settings.php:590
+#: includes/class-eventora-settings.php:734
 msgid "Dark makes cards, forms and text dark-friendly. The page background itself comes from your theme."
 msgstr ""
 
-#: includes/class-eventora-settings.php:594
+#: includes/class-eventora-settings.php:738
 msgid "Corners"
 msgstr ""
 
-#: includes/class-eventora-settings.php:602
+#: includes/class-eventora-settings.php:746
 msgid "Shadows"
 msgstr ""
 
-#: includes/class-eventora-settings.php:604
+#: includes/class-eventora-settings.php:748
 msgid "None (flat)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:605
+#: includes/class-eventora-settings.php:749
 msgid "Soft"
 msgstr ""
 
-#: includes/class-eventora-settings.php:606
+#: includes/class-eventora-settings.php:750
 msgid "Strong"
 msgstr ""
 
-#: includes/class-eventora-settings.php:610
+#: includes/class-eventora-settings.php:754
 msgid "Event cards"
 msgstr ""
 
-#: includes/class-eventora-settings.php:611
+#: includes/class-eventora-settings.php:755
 msgid "Give each category its own colour (off: all cards use the main colour)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:616
-#: includes/class-eventora-settings.php:617
+#: includes/class-eventora-settings.php:760
+#: includes/class-eventora-settings.php:761
 #: templates/submit-preview.php:23
 msgid "Preview"
 msgstr ""
 
-#: includes/class-eventora-settings.php:622
+#: includes/class-eventora-settings.php:766
 msgid "Music"
 msgstr ""
 
-#: includes/class-eventora-settings.php:623
+#: includes/class-eventora-settings.php:767
 msgid "Dec"
 msgstr ""
 
-#: includes/class-eventora-settings.php:627
+#: includes/class-eventora-settings.php:771
 msgid "Jazz by the harbour"
 msgstr ""
 
-#: includes/class-eventora-settings.php:629
+#: includes/class-eventora-settings.php:773
 msgid "19 Dec, 8:00 pm"
 msgstr ""
 
-#: includes/class-eventora-settings.php:630
+#: includes/class-eventora-settings.php:774
 msgid "Harbour Hall"
 msgstr ""
 
-#: includes/class-eventora-settings.php:632
+#: includes/class-eventora-settings.php:776
 msgid "Concert"
 msgstr ""
 
-#: includes/class-eventora-settings.php:636
+#: includes/class-eventora-settings.php:780
 #: templates/event-details.php:134
 #: templates/event-details.php:154
 #: templates/event-hero.php:98
 msgid "Get tickets"
 msgstr ""
 
-#: includes/class-eventora-settings.php:642
-#: includes/class-eventora-woo.php:359
+#: includes/class-eventora-settings.php:786
+#: includes/class-eventora-woo.php:385
+#: includes/class-eventora-woo.php:679
+#: includes/class-eventora-woo.php:689
 #: templates/dashboard.php:31
 msgid "Your tickets"
 msgstr ""
 
-#: includes/class-eventora-settings.php:643
+#: includes/class-eventora-settings.php:787
 msgid "Hi, Anna"
 msgstr ""
 
-#: includes/class-eventora-settings.php:648
+#: includes/class-eventora-settings.php:792
 msgid "The preview updates as you choose. Fonts and the page background come from your theme. Save to apply the changes to the site."
 msgstr ""
 
-#: includes/class-eventora-settings.php:689
-#: includes/class-eventora-settings.php:752
+#: includes/class-eventora-settings.php:833
+#: includes/class-eventora-settings.php:897
 msgid "Listings"
 msgstr ""
 
-#: includes/class-eventora-settings.php:690
+#: includes/class-eventora-settings.php:834
 msgid "Submission"
 msgstr ""
 
-#: includes/class-eventora-settings.php:692
+#: includes/class-eventora-settings.php:836
 msgid "Registrations and tickets"
 msgstr ""
 
-#: includes/class-eventora-settings.php:693
+#: includes/class-eventora-settings.php:837
 msgid "Attendee emails"
 msgstr ""
 
-#: includes/class-eventora-settings.php:694
+#: includes/class-eventora-settings.php:838
 msgid "Emails"
 msgstr ""
 
-#: includes/class-eventora-settings.php:695
+#: includes/class-eventora-settings.php:839
 msgid "Appearance"
 msgstr ""
 
-#: includes/class-eventora-settings.php:696
+#: includes/class-eventora-settings.php:840
 msgid "Maps and calendars"
 msgstr ""
 
-#: includes/class-eventora-settings.php:697
+#: includes/class-eventora-settings.php:841
 msgid "PDF, Wallet, survey"
 msgstr ""
 
-#: includes/class-eventora-settings.php:698
+#: includes/class-eventora-settings.php:842
+msgid "Organizer payouts"
+msgstr ""
+
+#: includes/class-eventora-settings.php:843
 msgid "Housekeeping"
 msgstr ""
 
-#: includes/class-eventora-settings.php:717
+#: includes/class-eventora-settings.php:862
 msgid "Event dashboard page"
 msgstr ""
 
-#: includes/class-eventora-settings.php:718
+#: includes/class-eventora-settings.php:863
 msgid "My tickets page"
 msgstr ""
 
-#: includes/class-eventora-settings.php:726
+#: includes/class-eventora-settings.php:871
 msgid "— Select a page —"
 msgstr ""
 
 #. translators: %s: shortcode
-#: includes/class-eventora-settings.php:734
+#: includes/class-eventora-settings.php:879
 #, php-format
 msgid "The page should contain %s or the matching block."
 msgstr ""
 
-#: includes/class-eventora-settings.php:741
+#: includes/class-eventora-settings.php:886
 #: includes/elementor-widgets.php:111
 #: assets/blocks.js:33
 msgid "Events per page"
 msgstr ""
 
-#: includes/class-eventora-settings.php:745
+#: includes/class-eventora-settings.php:890
 msgid "Default layout"
 msgstr ""
 
-#: includes/class-eventora-settings.php:747
+#: includes/class-eventora-settings.php:892
 msgid "Grid (cards)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:748
+#: includes/class-eventora-settings.php:893
 #: includes/elementor-widgets.php:126
 #: templates/listings.php:23
 #: assets/blocks.js:34
 msgid "List"
 msgstr ""
 
-#: includes/class-eventora-settings.php:755
+#: includes/class-eventora-settings.php:900
 msgid "Hide events that have ended"
 msgstr ""
 
-#: includes/class-eventora-settings.php:756
+#: includes/class-eventora-settings.php:901
 msgid "Hide cancelled events"
 msgstr ""
 
-#: includes/class-eventora-settings.php:757
+#: includes/class-eventora-settings.php:902
 msgid "Use event categories"
 msgstr ""
 
-#: includes/class-eventora-settings.php:758
+#: includes/class-eventora-settings.php:903
 msgid "Use event types"
 msgstr ""
 
-#: includes/class-eventora-settings.php:759
+#: includes/class-eventora-settings.php:904
 msgid "Show the Free / Paid filter"
 msgstr ""
 
-#: includes/class-eventora-settings.php:764
+#: includes/class-eventora-settings.php:909
 msgid "Currency"
 msgstr ""
 
-#: includes/class-eventora-settings.php:766
+#: includes/class-eventora-settings.php:911
 msgid "Three-letter code (EUR, USD, PLN, GBP…) used for ticket prices."
 msgstr ""
 
-#: includes/class-eventora-settings.php:771
+#: includes/class-eventora-settings.php:916
 msgid "All events use the site time zone"
 msgstr ""
 
-#: includes/class-eventora-settings.php:772
+#: includes/class-eventora-settings.php:917
 msgid "Each event can have its own time zone"
 msgstr ""
 
-#: includes/class-eventora-settings.php:781
+#: includes/class-eventora-settings.php:926
 msgid "Who can submit events"
 msgstr ""
 
-#: includes/class-eventora-settings.php:785
+#: includes/class-eventora-settings.php:930
 msgid "Anyone: visitors can create an account while submitting"
 msgstr ""
 
-#: includes/class-eventora-settings.php:786
+#: includes/class-eventora-settings.php:931
 msgid "Logged-in users only"
 msgstr ""
 
-#: includes/class-eventora-settings.php:787
+#: includes/class-eventora-settings.php:932
 msgid "Only users with the roles below"
 msgstr ""
 
-#: includes/class-eventora-settings.php:788
+#: includes/class-eventora-settings.php:933
 msgid "Nobody (front-end submission off)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:802
+#: includes/class-eventora-settings.php:947
 msgid "Role for new accounts"
 msgstr ""
 
-#: includes/class-eventora-settings.php:817
+#: includes/class-eventora-settings.php:962
 msgid "Moderation"
 msgstr ""
 
-#: includes/class-eventora-settings.php:820
+#: includes/class-eventora-settings.php:965
 msgid "New events wait for approval before they are published"
 msgstr ""
 
-#: includes/class-eventora-settings.php:821
+#: includes/class-eventora-settings.php:966
 msgid "Users can edit events that are waiting for approval"
 msgstr ""
 
-#: includes/class-eventora-settings.php:826
+#: includes/class-eventora-settings.php:971
 msgid "Editing published events"
 msgstr ""
 
-#: includes/class-eventora-settings.php:828
+#: includes/class-eventora-settings.php:973
 msgid "Not allowed"
 msgstr ""
 
-#: includes/class-eventora-settings.php:829
+#: includes/class-eventora-settings.php:974
 msgid "Allowed, the event goes back to approval"
 msgstr ""
 
-#: includes/class-eventora-settings.php:830
+#: includes/class-eventora-settings.php:975
 msgid "Allowed, changes are live straight away"
 msgstr ""
 
-#: includes/class-eventora-settings.php:834
+#: includes/class-eventora-settings.php:979
 msgid "Organizers and venues"
 msgstr ""
 
-#: includes/class-eventora-settings.php:837
+#: includes/class-eventora-settings.php:982
 msgid "Users can add a new organizer from the event form"
 msgstr ""
 
-#: includes/class-eventora-settings.php:838
+#: includes/class-eventora-settings.php:983
 msgid "Users can add a new venue from the event form"
 msgstr ""
 
-#: includes/class-eventora-settings.php:843
+#: includes/class-eventora-settings.php:988
 msgid "Largest image upload (MB)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:855
+#: includes/class-eventora-settings.php:1000
 msgid "Add the event details box (date, place, tickets, organizer) to event pages"
 msgstr ""
 
-#: includes/class-eventora-settings.php:856
+#: includes/class-eventora-settings.php:1001
 msgid "Show a “Get directions” link to the map"
 msgstr ""
 
-#: includes/class-eventora-settings.php:857
+#: includes/class-eventora-settings.php:1002
 msgid "Show related events"
 msgstr ""
 
-#: includes/class-eventora-settings.php:858
+#: includes/class-eventora-settings.php:1003
 msgid "Show share links"
 msgstr ""
 
-#: includes/class-eventora-settings.php:863
+#: includes/class-eventora-settings.php:1008
 msgid "Search engines and calendars"
 msgstr ""
 
-#: includes/class-eventora-settings.php:866
+#: includes/class-eventora-settings.php:1011
 msgid "Add schema.org Event markup (turn off if your SEO plugin already adds it)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:867
+#: includes/class-eventora-settings.php:1012
 msgid "Offer a calendar feed of upcoming events that visitors can subscribe to"
 msgstr ""
 
-#: includes/class-eventora-settings.php:878
+#: includes/class-eventora-settings.php:1023
 msgid "Registrations"
 msgstr ""
 
-#: includes/class-eventora-settings.php:881
+#: includes/class-eventora-settings.php:1026
 msgid "Events can take registrations and sell tickets on this site"
 msgstr ""
 
-#: includes/class-eventora-settings.php:882
+#: includes/class-eventora-settings.php:1027
 msgid "Show how many places are left"
 msgstr ""
 
-#: includes/class-eventora-settings.php:883
+#: includes/class-eventora-settings.php:1028
 msgid "Attendees can cancel their own booking before the event (not for tickets paid online)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:884
+#: includes/class-eventora-settings.php:1029
 msgid "Email the event author and the site owner about new and cancelled bookings"
 msgstr ""
 
-#: includes/class-eventora-settings.php:886
+#: includes/class-eventora-settings.php:1031
 msgid "Switch registrations on per event in “Tickets and registration”."
 msgstr ""
 
-#: includes/class-eventora-settings.php:890
+#: includes/class-eventora-settings.php:1035
 msgid "Paid tickets"
 msgstr ""
 
-#: includes/class-eventora-settings.php:892
+#: includes/class-eventora-settings.php:1037
 msgid "Pay online through WooCommerce (any payment method set up in WooCommerce)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:893
+#: includes/class-eventora-settings.php:1038
 msgid "Reserve now, pay later (bank transfer, at the door…); you confirm the payment in Attendees"
 msgstr ""
 
-#: includes/class-eventora-settings.php:895
+#: includes/class-eventora-settings.php:1040
 msgid "WooCommerce is not active, so paid tickets are reserved and paid later until you install it."
 msgstr ""
 
-#: includes/class-eventora-settings.php:898
+#: includes/class-eventora-settings.php:1043
 msgid "Hold places for an unfinished online payment for"
 msgstr ""
 
-#: includes/class-eventora-settings.php:899
+#: includes/class-eventora-settings.php:1044
 msgid "hours"
 msgstr ""
 
-#: includes/class-eventora-settings.php:904
+#: includes/class-eventora-settings.php:1049
+msgid "WooCommerce"
+msgstr ""
+
+#: includes/class-eventora-settings.php:1052
+msgid "“Event tickets” tab in My account, with QR codes, PDF and Wallet"
+msgstr ""
+
+#: includes/class-eventora-settings.php:1054
+msgid "Add the tickets (codes, seats, PDF attachment) to WooCommerce order emails"
+msgstr ""
+
+#: includes/class-eventora-settings.php:1056
+msgid "Also send Eventora’s own ticket email for WooCommerce orders"
+msgstr ""
+
+#: includes/class-eventora-settings.php:1058
+msgid "Mark paid orders with only tickets as Completed"
+msgstr ""
+
+#: includes/class-eventora-settings.php:1060
+msgid "Show the tickets and their check-in state on the order screen"
+msgstr ""
+
+#: includes/class-eventora-settings.php:1062
+msgid "WooCommerce coupons work on tickets too: the discount is saved on each ticket. A partial refund of ticket lines cancels that many tickets."
+msgstr ""
+
+#: includes/class-eventora-settings.php:1066
 msgid "Payment instructions"
 msgstr ""
 
-#: includes/class-eventora-settings.php:906
+#: includes/class-eventora-settings.php:1068
 msgid "Shown and emailed when tickets are reserved and paid later (for example your bank details)."
 msgstr ""
 
-#: includes/class-eventora-settings.php:909
+#: includes/class-eventora-settings.php:1071
 msgid "Most tickets per booking"
 msgstr ""
 
-#: includes/class-eventora-settings.php:913
+#: includes/class-eventora-settings.php:1075
 msgid "Booking form"
 msgstr ""
 
-#: includes/class-eventora-settings.php:915
+#: includes/class-eventora-settings.php:1077
 msgid "Phone number"
 msgstr ""
 
-#: includes/class-eventora-settings.php:917
+#: includes/class-eventora-settings.php:1079
 msgid "Do not ask"
 msgstr ""
 
-#: includes/class-eventora-settings.php:921
+#: includes/class-eventora-settings.php:1083
 msgid "Show a “Send me news about future events” checkbox (the answer is in the CSV export)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:922
+#: includes/class-eventora-settings.php:1084
 msgid "Terms page to accept"
 msgstr ""
 
-#: includes/class-eventora-settings.php:924
+#: includes/class-eventora-settings.php:1086
 msgid "— None —"
 msgstr ""
 
-#: includes/class-eventora-settings.php:935
+#: includes/class-eventora-settings.php:1097
 msgid "Open this address on a phone (logged in as the event author or an editor). Scanning a ticket QR code with any phone camera also opens it."
 msgstr ""
 
-#: includes/class-eventora-settings.php:945
+#: includes/class-eventora-settings.php:1107
 msgid "Email the tickets with QR codes when a booking is confirmed"
 msgstr ""
 
-#: includes/class-eventora-settings.php:948
+#: includes/class-eventora-settings.php:1110
 msgid "Reminder before the event"
 msgstr ""
 
-#: includes/class-eventora-settings.php:950
+#: includes/class-eventora-settings.php:1112
 msgid "hours before the start (0 = off)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:951
+#: includes/class-eventora-settings.php:1113
 msgid "Reminder subject"
 msgstr ""
 
-#: includes/class-eventora-settings.php:952
+#: includes/class-eventora-settings.php:1114
 msgid "Reminder text"
 msgstr ""
 
-#: includes/class-eventora-settings.php:956
+#: includes/class-eventora-settings.php:1118
 msgid "Follow-up after the event"
 msgstr ""
 
-#: includes/class-eventora-settings.php:958
+#: includes/class-eventora-settings.php:1120
 msgid "hours after the end (0 = off)"
 msgstr ""
 
-#: includes/class-eventora-settings.php:959
+#: includes/class-eventora-settings.php:1121
 msgid "Only to people who checked in"
 msgstr ""
 
-#: includes/class-eventora-settings.php:960
+#: includes/class-eventora-settings.php:1122
 msgid "Follow-up subject"
 msgstr ""
 
-#: includes/class-eventora-settings.php:961
+#: includes/class-eventora-settings.php:1123
 msgid "Follow-up text"
 msgstr ""
 
-#: includes/class-eventora-settings.php:963
+#: includes/class-eventora-settings.php:1125
 msgid "To email the attendees of one event right away, open Events → Attendees and pick the event."
 msgstr ""
 
-#: includes/class-eventora-settings.php:972
+#: includes/class-eventora-settings.php:1134
 msgid "Notify the site owner"
 msgstr ""
 
-#: includes/class-eventora-settings.php:974
+#: includes/class-eventora-settings.php:1136
 msgid "Email me when a new event is submitted"
 msgstr ""
 
-#: includes/class-eventora-settings.php:980
+#: includes/class-eventora-settings.php:1142
 msgid "Notify the person who submitted"
 msgstr ""
 
-#: includes/class-eventora-settings.php:983
+#: includes/class-eventora-settings.php:1145
 msgid "Confirmation that the event was received"
 msgstr ""
 
-#: includes/class-eventora-settings.php:984
+#: includes/class-eventora-settings.php:1146
 msgid "Message when the event is approved and published"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1000
+#: includes/class-eventora-settings.php:1164
 msgid "Events that have ended"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1003
+#: includes/class-eventora-settings.php:1167
 msgid "Keep them published"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1004
+#: includes/class-eventora-settings.php:1168
 msgid "Move them to drafts"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1005
+#: includes/class-eventora-settings.php:1169
 msgid "Move them to the trash"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1007
+#: includes/class-eventora-settings.php:1171
 msgid "after"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1009
+#: includes/class-eventora-settings.php:1173
 msgid "days"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1013
+#: includes/class-eventora-settings.php:1177
 msgid "Uninstall"
 msgstr ""
 
-#: includes/class-eventora-settings.php:1014
+#: includes/class-eventora-settings.php:1178
 msgid "Delete all events, organizers, venues and settings when the plugin is deleted"
 msgstr ""
 
@@ -4350,10 +4738,6 @@ msgstr ""
 msgid "Joined"
 msgstr ""
 
-#: includes/class-eventora-waitlist.php:487
-msgid "Remove"
-msgstr ""
-
 #: includes/class-eventora-waitlist.php:492
 msgid "When tickets are cancelled or you add places, the next people in line get an email automatically."
 msgstr ""
@@ -4424,16 +4808,45 @@ msgstr ""
 msgid "Show images"
 msgstr ""
 
-#: includes/class-eventora-woo.php:63
+#: includes/class-eventora-woo.php:86
 msgid "Event ticket"
 msgstr ""
 
-#: includes/class-eventora-woo.php:69
+#: includes/class-eventora-woo.php:92
 msgid "Used by Eventora for event tickets. Do not delete."
 msgstr ""
 
-#: includes/class-eventora-woo.php:340
+#: includes/class-eventora-woo.php:366
 msgid "Your ticket reservation expired. Please book again."
+msgstr ""
+
+#. translators: %s: ticket codes
+#: includes/class-eventora-woo.php:494
+#, php-format
+msgid "Eventora: tickets cancelled after the refund: %s"
+msgstr ""
+
+#: includes/class-eventora-woo.php:591
+#: includes/class-eventora-woo.php:595
+#: includes/class-eventora-woo.php:607
+#: includes/class-eventora-woo.php:794
+msgid "Event tickets"
+msgstr ""
+
+#: includes/class-eventora-woo.php:708
+msgid "Show tickets with QR codes"
+msgstr ""
+
+#: includes/class-eventora-woo.php:710
+msgid "Download PDF"
+msgstr ""
+
+#: includes/class-eventora-woo.php:809
+msgid "This order has no event tickets."
+msgstr ""
+
+#: includes/class-eventora-woo.php:826
+msgid "Open in Attendees"
 msgstr ""
 
 #: includes/elementor-widgets.php:65
@@ -4533,6 +4946,95 @@ msgstr ""
 
 #: includes/elementor-widgets.php:435
 msgid "Logged-in users see and manage their own events, organizers and venues here."
+msgstr ""
+
+#: templates/admin-payouts.php:32
+msgid "Payout settings"
+msgstr ""
+
+#. translators: %d: number
+#: templates/admin-payouts.php:36
+#, php-format
+msgid "%d payout made."
+msgid_plural "%d payouts made."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/admin-payouts.php:44
+msgid "ready to pay out"
+msgstr ""
+
+#: templates/admin-payouts.php:45
+msgid "commission kept"
+msgstr ""
+
+#: templates/admin-payouts.php:46
+msgid "site commission"
+msgstr ""
+
+#: templates/admin-payouts.php:52
+msgid "No organizer has sold paid tickets yet. Events created by administrators are not paid out."
+msgstr ""
+
+#: templates/admin-payouts.php:59
+#: templates/dashboard-earnings.php:39
+msgid "Ready to pay out"
+msgstr ""
+
+#: templates/admin-payouts.php:60
+#: templates/admin-payouts.php:113
+msgid "Paid out"
+msgstr ""
+
+#. translators: %d: tickets
+#: templates/admin-payouts.php:71
+#, php-format
+msgid "%d ticket"
+msgid_plural "%d tickets"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/admin-payouts.php:75
+msgid "Not set up yet"
+msgstr ""
+
+#: templates/admin-payouts.php:93
+msgid "Transfer reference"
+msgstr ""
+
+#. translators: 1: amount, 2: name
+#: templates/admin-payouts.php:96
+#, php-format
+msgid "Send %1$s to %2$s now?"
+msgstr ""
+
+#. translators: %s: method
+#: templates/admin-payouts.php:96
+#, php-format
+msgid "Pay now (%s)"
+msgstr ""
+
+#: templates/admin-payouts.php:107
+msgid "History"
+msgstr ""
+
+#: templates/admin-payouts.php:110
+#: templates/dashboard-earnings.php:121
+msgid "No payouts yet."
+msgstr ""
+
+#: templates/admin-payouts.php:113
+#: templates/dashboard-earnings.php:125
+msgid "Sales"
+msgstr ""
+
+#: templates/admin-payouts.php:113
+#: templates/dashboard-earnings.php:125
+msgid "Method"
+msgstr ""
+
+#: templates/admin-payouts.php:113
+msgid "Reference"
 msgstr ""
 
 #: templates/booking.php:41
@@ -4640,6 +5142,98 @@ msgstr ""
 #: templates/dashboard-booking.php:64
 #: templates/dashboard-booking.php:67
 msgid "Show tickets"
+msgstr ""
+
+#: templates/dashboard-earnings.php:22
+msgid "Your payout details were saved."
+msgstr ""
+
+#: templates/dashboard-earnings.php:23
+msgid "Your Stripe account is connected. Payouts will go there."
+msgstr ""
+
+#: templates/dashboard-earnings.php:24
+msgid "Stripe still needs some details from you. Click “Continue with Stripe” to finish."
+msgstr ""
+
+#: templates/dashboard-earnings.php:44
+msgid "From upcoming events"
+msgstr ""
+
+#: templates/dashboard-earnings.php:49
+msgid "Paid out so far"
+msgstr ""
+
+#. translators: %s: commission rule
+#: templates/dashboard-earnings.php:56
+#, php-format
+msgid "Site commission: %s."
+msgstr ""
+
+#. translators: %d: days
+#: templates/dashboard-earnings.php:61
+#, php-format
+msgid "Earnings can be paid out %d day after the event ends."
+msgid_plural "Earnings can be paid out %d days after the event ends."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/dashboard-earnings.php:66
+msgid "Payouts are sent automatically."
+msgstr ""
+
+#: templates/dashboard-earnings.php:66
+msgid "The site owner sends the payouts."
+msgstr ""
+
+#. translators: %s: amount
+#: templates/dashboard-earnings.php:69
+#, php-format
+msgid "Tickets refunded after an earlier payout: %s will be taken from the next payout."
+msgstr ""
+
+#: templates/dashboard-earnings.php:76
+msgid "How do you want to be paid?"
+msgstr ""
+
+#: templates/dashboard-earnings.php:78
+msgid "The site owner has not set up payouts yet."
+msgstr ""
+
+#: templates/dashboard-earnings.php:85
+msgid "Connected"
+msgstr ""
+
+#: templates/dashboard-earnings.php:86
+msgid "Open Stripe dashboard"
+msgstr ""
+
+#: templates/dashboard-earnings.php:88
+msgid "Money goes straight to your bank through Stripe. Stripe asks for your details once."
+msgstr ""
+
+#: templates/dashboard-earnings.php:89
+msgid "Continue with Stripe"
+msgstr ""
+
+#: templates/dashboard-earnings.php:89
+msgid "Connect with Stripe"
+msgstr ""
+
+#: templates/dashboard-earnings.php:105
+msgid "Account holder, IBAN and bank (only the site owner sees this)"
+msgstr ""
+
+#: templates/dashboard-earnings.php:111
+msgid "Save payout details"
+msgstr ""
+
+#: templates/dashboard-earnings.php:113
+msgid "Choose a method and fill in its details so that we can pay you."
+msgstr ""
+
+#: templates/dashboard-earnings.php:125
+msgid "Paid to you"
 msgstr ""
 
 #: templates/dashboard-events.php:27

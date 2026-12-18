@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 
 class Eventora_Attendees
 {
-    const DB_VERSION = '3';
+    const DB_VERSION = '4';
 
     /**
      * Table name.
@@ -63,6 +63,9 @@ class Eventora_Attendees
             coupon varchar(40) NOT NULL DEFAULT '',
             rating tinyint(1) NOT NULL DEFAULT 0,
             feedback text NULL,
+            fee decimal(12,2) NOT NULL DEFAULT 0,
+            payout_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            payout_back tinyint(1) NOT NULL DEFAULT 0,
             created datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
             PRIMARY KEY  (id),
             UNIQUE KEY code (code),
@@ -71,10 +74,12 @@ class Eventora_Attendees
             KEY email (email),
             KEY order_id (order_id),
             KEY created (created),
-            KEY coupon (coupon)
+            KEY coupon (coupon),
+            KEY payout_id (payout_id)
             ) {$charset};"
         );
         Eventora_Waitlist::install();
+        Eventora_Payouts::install();
         update_option('eventora_db_version', self::DB_VERSION);
     }
 

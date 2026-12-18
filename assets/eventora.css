@@ -648,3 +648,14 @@ img.eventora-ud-hero__avatar { object-fit: cover; }
 .eventora-pf-section .eventora-input { width: 100%; box-sizing: border-box; }
 .eventora-pf-photo { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .eventora-pf-photo img { border-radius: 50%; }
+/* Organizer earnings. */
+.eventora-earn__rule { margin: 0 0 1.25rem; padding: .8rem 1rem; border-radius: var(--eventora-radius-sm, 8px); background: var(--eventora-soft); font-size: .92em; }
+.eventora-earn__method { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0 0 1rem; padding: 0 0 1rem; border-bottom: 1px dashed var(--eventora-border); }
+.eventora-earn__method > label:first-child { min-width: 9rem; }
+.eventora-earn__field { flex: 1 1 18rem; }
+.eventora-earn__field .eventora-input { width: 100%; box-sizing: border-box; }
+.eventora-earn__ok { padding: .2em .7em; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .82em; font-weight: 700; }
+.eventora-earn__status { padding: .15em .6em; border-radius: 999px; background: var(--eventora-soft); font-size: .82em; font-weight: 700; white-space: nowrap; }
+.eventora-earn__status.is-paid { background: #dcfce7; color: #166534; }
+.eventora-earn__status.is-failed { background: #fee2e2; color: #991b1b; }
+.eventora-earn__status.is-sent, .eventora-earn__status.is-processing { background: #fef3c7; color: #92400e; }

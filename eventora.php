@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Eventora
  * Description: Events for any WordPress site: listings with filters, a month calendar, repeating events, front-end submission, registrations and tickets with QR codes (paid through WooCommerce), phone check-in and attendee emails.
- * Version: 1.7.0
+ * Version: 1.8.0
  * Author: SmartSite.ie
  * Author URI: https://smartsite.ie/
  * License: GPL-2.0-or-later
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('EVENTORA_VERSION', '1.7.0');
+define('EVENTORA_VERSION', '1.8.0');
 define('EVENTORA_FILE', __FILE__);
 define('EVENTORA_DIR', plugin_dir_path(__FILE__));
 define('EVENTORA_URL', plugin_dir_url(__FILE__));

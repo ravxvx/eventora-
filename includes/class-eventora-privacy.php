@@ -94,6 +94,24 @@ class Eventora_Privacy
                 ],
             ];
         }
+        $eventora_user = 1 === (int) $page ? get_user_by('email', $email) : false;
+        if ($eventora_user) {
+            $data = [];
+            foreach (['eventora_payout_method' => __('Payout method', 'eventora'), 'eventora_paypal_email' => __('PayPal email', 'eventora'), 'eventora_bank_details' => __('Bank details', 'eventora'), 'eventora_stripe_account' => __('Stripe account', 'eventora')] as $key => $label) {
+                $value = (string) get_user_meta($eventora_user->ID, $key, true);
+                if ('' !== $value) {
+                    $data[] = ['name' => $label, 'value' => $value];
+                }
+            }
+            if ($data) {
+                $items[] = [
+                    'group_id'    => 'eventora-payouts',
+                    'group_label' => __('Event payouts', 'eventora'),
+                    'item_id'     => 'eventora-payout-settings',
+                    'data'        => $data,
+                ];
+            }
+        }
         if (1 === (int) $page && class_exists('Eventora_Waitlist')) {
             foreach (Eventora_Waitlist::by_email($email) as $entry) {
                 $items[] = [

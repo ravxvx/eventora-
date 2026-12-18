@@ -4,7 +4,7 @@ Tags: events, event calendar, event tickets, event registration, check-in
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,7 @@ Everything listed below is in the free plugin. There are no paid add-ons and no 
 * Switch on registrations per event and add ticket types: name, price (0 = free), quantity and a short description
 * Total number of places across all ticket types, "places left" and "Sold out"
 * Booking form on the event page: several ticket types in one booking, a live total, optional phone number, "news about future events" opt-in and a terms checkbox
+* WooCommerce: an "Event tickets" tab in My account, tickets and PDF in the order emails, WooCommerce coupons on tickets, partial refunds cancel tickets, ticket-only orders completed automatically
 * Paid tickets: pay online through WooCommerce, with any payment method you set up there (cards, PayPal, Przelewy24, bank transfer…), or reserve now and pay later (you confirm the payment in Attendees)
 * Every ticket has its own QR code and a short code, on the booking page (printable) and in the confirmation email
 * Attendees can cancel their own free or unpaid booking before the event
@@ -43,6 +44,10 @@ Everything listed below is in the free plugin. There are no paid add-ons and no 
 * Early bird price per ticket type until a date, shown with the regular price struck through
 * Discount codes: percent or amount, chosen events, use limit, end date, minimum tickets. Checked live in the form and passed on to WooCommerce checkout
 * Seating plan: describe the rows ("A 10", "C 4-8-4" for aisles) and visitors pick their seats on a clickable plan. Seats appear on tickets, PDFs and Wallet passes
+
+= Pay your organizers =
+
+Let other people publish events on your site and get paid for their ticket sales. You choose your commission (none, a percent, a fixed amount per ticket, or both, also per organizer). After each event Eventora pays organizers through Stripe Connect, PayPal Payouts or a bank transfer you mark as paid, by hand or automatically. Organizers see their earnings and payouts in an "Earnings" tab; refunds after a payout come off the next one.
 
 = Waiting list =
 
@@ -154,12 +159,6 @@ Shortcodes for any page builder are listed under Eventora > Shortcodes (see FAQ)
 
 A classic "Upcoming events" widget is included for older themes.
 
-= Privacy =
-
-Eventora does not send any data to SmartSite.ie. Visitors' browsers contact other services only for links they click (Google Maps, Google Calendar, share links) and for Google maps, which by default load only after the visitor clicks "Show the map". If you add a Google API key, your site can also send venue and event addresses to Google to find their map position. See "External services" below. QR codes are made on your own server.
-
-Bookings (name, email, optional phone, tickets, seats, discount codes, check-in times, survey answers) and waiting list entries are stored in your database. They are included in WordPress's Export Personal Data and Erase Personal Data tools, and a suggested text is added to the privacy policy guide.
-
 == External services ==
 
 Eventora can use these Google services. None of them is used until you or your visitors use the feature, and no booking or attendee data is ever sent.
@@ -184,6 +183,12 @@ Used only when you add a Google Wallet issuer ID and service account key. Your s
 
 **Apple Wallet**
 The .pkpass file is made and signed on your own server with your Apple certificate. Nothing is sent to Apple by the plugin; the attendee's device adds the pass to Apple Wallet. Apple's [Privacy Policy](https://www.apple.com/legal/privacy/) applies on the device.
+
+**Stripe (organizer payouts)**
+Used only when you switch on organizer payouts with Stripe and add your Stripe secret key. Your server sends to api.stripe.com: the organizer's email and your site address (to create their connected account), and for each payout the amount, currency and connected account. Organizers enter their own details on Stripe's pages. [Stripe Services Agreement](https://stripe.com/legal/ssa), [Connected Account Agreement](https://stripe.com/legal/connect-account), [Privacy Policy](https://stripe.com/privacy).
+
+**PayPal (organizer payouts)**
+Used only when you switch on PayPal payouts and add your PayPal REST credentials. Your server sends to api-m.paypal.com (or the sandbox) the organizer's PayPal email, the amount and currency of each payout. [PayPal User Agreement](https://www.paypal.com/legalhub/useragreement-full), [Privacy Statement](https://www.paypal.com/myaccount/privacy/privacyhub).
 
 These services are provided by Google LLC: [Google Terms of Service](https://policies.google.com/terms), [Google Maps/Google Earth Additional Terms of Service](https://maps.google.com/help/terms_maps/), [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms), [Google Privacy Policy](https://policies.google.com/privacy).
 
@@ -261,8 +266,19 @@ Yes. Fill in the "Seating plan" box on the event (for example "A 10" for a row o
 * Every front-end template can be overridden by copying it to `yourtheme/eventora/`
 * Filters: `eventora_fields`, `eventora_query_args`, `eventora_schema`, `eventora_email`, `eventora_price_text`, `eventora_template_file`, `eventora_add_content`
 * Actions: `eventora_frontend_saved`, `eventora_user_registered`, `eventora_booking_created`, `eventora_booking_status`, `eventora_attendee_checked`, `eventora_event_fields_saved`
+* Payouts: filters `eventora_commission_rule`, `eventora_is_payee`, action `eventora_payout_created`
 * More filters: `eventora_can_check_in`, `eventora_attendee_email`, `eventora_max_repeat_dates`, `eventora_hue`, `eventora_color_presets`, `eventora_appearance_css`, `eventora_map_pins`, `eventora_map_embed_url`, `eventora_map_needs_consent`, `eventora_apple_pass`
 * Event dates are stored as UTC timestamps in `_eventora_start_ts` and `_eventora_end_ts`, and exposed in the REST API
+
+= Can organizers get the money for their tickets? =
+
+Yes. Switch on Settings → Organizer payouts, choose your commission (or none) and the payout methods. Stripe needs your Stripe account with Connect and a secret key, and the ticket money should reach your Stripe balance (for example with the WooCommerce Stripe payment method). PayPal needs a Business account with Payouts and a REST app. Try both in test/sandbox mode first. Events created by administrators are not paid out.
+
+= What about privacy? =
+
+Eventora does not send any data to SmartSite.ie. Visitors' browsers contact other services only for links they click (Google Maps, Google Calendar, share links) and for Google maps, which by default load only after the visitor clicks "Show the map". If you add a Google API key, your site can also send venue and event addresses to Google to find their map position. See "External services" below. QR codes are made on your own server.
+
+Bookings (name, email, optional phone, tickets, seats, discount codes, check-in times, survey answers) and waiting list entries are stored in your database. They are included in WordPress's Export Personal Data and Erase Personal Data tools, and a suggested text is added to the privacy policy guide.
 
 = Is it translation ready? =
 
@@ -286,12 +302,23 @@ Yes. All text can be translated, and a translation template (eventora.pot) is in
 14. PDF tickets.
 15. Certificate of attendance.
 16. User profile in the dashboard.
+17. Organizer earnings and payout details.
+18. Payouts screen in the admin.
 
 == Credits ==
 
 PDF tickets and certificates use a subset of the GNU FreeFont (FreeSans) typeface, licensed under the GNU GPL version 3 or later with the font exception (see assets/fonts/README.txt).
 
 == Changelog ==
+
+= 1.8.0 =
+* New: organizer payouts through Stripe Connect, PayPal Payouts or bank transfer, by hand or automatically once a day, after a waiting time you choose.
+* New: site commission of your choice: none, percent, fixed amount per ticket or both, with a per-organizer override on the user profile.
+* New: "Earnings" tab in the organizer dashboard and Events → Payouts screen with history; tickets refunded after a payout come off the next one.
+* New: WooCommerce "Event tickets" tab in My account.
+* New: tickets, PDF and Wallet buttons in WooCommerce order emails (one email instead of two by default).
+* New: WooCommerce coupons are saved on the tickets; partial refunds cancel that many tickets; orders with only tickets are completed automatically; tickets box on the order screen.
+* Fixed: tickets are confirmed before WooCommerce sends the order email.
 
 = 1.7.0 =
 * New: early bird prices per ticket type, valid until a date.
@@ -362,6 +389,9 @@ PDF tickets and certificates use a subset of the GNU FreeFont (FreeSans) typefac
 * First release.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Organizer payouts (Stripe Connect, PayPal, bank transfer) with optional commission, and a deeper WooCommerce integration.
 
 = 1.7.0 =
 Discount codes, early bird prices, seat choice, waiting list, PDF tickets, Wallet passes, survey, certificates, a new event header and a user profile.
